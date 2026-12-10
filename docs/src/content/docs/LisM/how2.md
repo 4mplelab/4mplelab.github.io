@@ -1,7 +1,7 @@
 ---
 slug: LisM/how2
 title: 使い方
-description: LisMの使い方。電源・充電・Bluetooth接続、LED表示、モジュールの取り付け・取り外し、キーマップ変更を案内します。
+description: LisMの使い方。電源・充電・無線（BLE）接続、LED表示、モジュールの取り付け・取り外し、キーボードの設定の変更を案内します。
 ---
 
 ## 電源ON/OFF
@@ -13,24 +13,36 @@ ONにするとLEDインジケーターが点灯し、起動状態を示します
 
 ## 充電
 電源スイッチをONの状態でUSB接続すると充電されます。  
-充電中は電池残量に応じてインジケーターが変化します。  
-![充電インジケーターの色](img/charge-indicator-levels.svg)
+充電中は、電池残量に応じた色で LED が点いたままになります（充電中だけの表示で、起動時の電池残量の表示とは区切りが違います）。  
+<div class="rich rich-in swatches">
+<div class="swatch"><i class="c-green"></i><div><b>緑</b><span>80% 以上</span></div></div>
+<div class="swatch"><i class="c-yellow"></i><div><b>黄</b><span>20〜79%</span></div></div>
+<div class="swatch"><i class="c-red"></i><div><b>赤</b><span>5〜19%</span></div></div>
+<div class="swatch"><i class="c-magenta"></i><div><b>マゼンタ</b><span>5% 未満</span></div></div>
+</div>
+<span class="rich-caption">充電中の LED の色と電池残量（標準の設定。4mple Keeb Studio の「LED」で変えられます）</span>
 
 ---
 
 ## デバイスへの接続
-`LisM`は、Bluetooth（最大5台）でデバイスに接続できます。
+`LisM`は、無線（BLE）で最大5台のデバイスに接続できます。
 
-### 1台目のデバイスを接続する (Bluetooth)
-1.  キーボードの電源をONにします。
-2.  接続したいデバイス（PCなど）のBluetooth設定画面を開き、検出された「LisM」を選択してペアリングします。
-3.  ペアリングが完了すると、デバイスは自動的に1番目のスロット（`BT_SEL 0`）に登録されます。
+### 1台目のデバイスを接続する (BLE)
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">電源を入れる</span><span class="flow-d">左右ともスライドスイッチを ON に</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">Bluetooth の設定を開く</span><span class="flow-d">パソコン・スマホ・タブレットで</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">「LisM」を選ぶ</span><span class="flow-d">一覧から選んでペアリング</span></div>
+</div>
+
+ペアリングが完了すると、デバイスは自動的に1番目のスロット（`BT_SEL 0`）に登録されます。  
+一度ペアリングすれば、次からは電源を入れると自動でつながります。
 
 ### 2台目以降のデバイスを接続する (マルチペアリング)
 1.  **キーボードの接続先スロットを切り替える**  
-    `BT_SEL 1` など、まだ使われていないスロットに切り替えます。（キーマップで設定したキーを押してください）
+    `BT_SEL 1` など、まだ使われていないスロットに切り替えます。  
+    標準のキーマップでは、Device レイヤー（最下段・一番外側のキーを長押し）の右手の上段にあります（`BT_SEL 1` は U の位置）。
 2.  **他のデバイスのBluetoothをOFFにする**  
-    安定したペアリングのため、すでにLisMと接続済みのデバイス（1台目のPCなど）のBluetoothを一時的にOFFにします。
+    安定したペアリングのため、すでにLisMと接続済みのデバイス（1台目のパソコンなど）のBluetoothを一時的にOFFにします。
 3.  **新しいデバイスとペアリングする**  
     新しく接続したいデバイス（スマートフォンやタブレットなど）のBluetooth設定画面から「LisM」を選択し、ペアリングします。
 4.  **他のデバイスも同様に登録する**  
@@ -39,35 +51,87 @@ ONにするとLEDインジケーターが点灯し、起動状態を示します
 ### 接続先を切り替える
 一度ペアリングしたデバイス間は、キーマップで設定した `BT_SEL 0` 〜 `BT_SEL 4` のキーを押すだけで、瞬時に接続先を切り替えることができます。
 
+<div class="rich rich-in slots">
+<div class="slot"><b>BT_SEL 0</b><span>Y の位置</span></div>
+<div class="slot"><b>BT_SEL 1</b><span>U の位置</span></div>
+<div class="slot"><b>BT_SEL 2</b><span>I の位置</span></div>
+<div class="slot"><b>BT_SEL 3</b><span>O の位置</span></div>
+<div class="slot"><b>BT_SEL 4</b><span>P の位置</span></div>
+</div>
+<span class="rich-caption">標準のキーマップでは、Device レイヤー（最下段・一番外側のキーを長押し）の右手の上段にあります。</span>
+
 ### 登録デバイスの削除
-キーマップで設定した `BT_CLR` キーを押すと、現在選択しているスロットのペアリング情報が削除されます。
+キーマップで設定した `BT_CLR` キーを **1 秒長押し** すると、現在選択しているスロットのペアリング情報が削除されます。  
+`BT_CLR_ALL` キーを 1 秒長押しすると、すべてのスロットのペアリング情報が削除されます（左右間の接続は残ります）。
+
+- 間違って押しても消えないよう、短く押したときは何もしません。標準のキーマップでは、どちらも Device レイヤーにあります。
+- 4mple Keeb Studio の「接続」画面からも削除できます。
+
+削除したあとは、接続先のデバイス側でも `LisM` の登録を削除してから、ペアリングし直してください。
 
 ---
 
 ## LEDインジケーター
 
-LisMは[RGBLED Widget](https://github.com/caksoylar/zmk-rgbled-widget)を使用して、キーボードのLEDでバッテリー残量やBluetooth接続状態を視覚的に通知します。  
-キーボードの起動時に**電池残量→接続状態の順**で表示されます。
+LisM は、キーボードの LED で電池残量や接続状態を知らせます。  
+キーボードの起動時に、左右それぞれの LED で**電池残量→接続状態の順**で表示します。
+
+下の色は標準の設定です。色・明るさ・表示する時間・知らせ方は、[4mple Keeb Studio](https://4mple-keeb-studio.pages.dev/) の「LED」で変えられます。
 
 ### 電池残量の表示
-起動時やバッテリーレベルの変動時に、現在の電池残量をLEDの色で示します。  
-![RGBLED Widget 電池残量](img/rgbled-widget-battery.svg)
+起動時に、現在の電池残量をLEDの色で示します。
+
+<div class="rich rich-in swatches">
+<div class="swatch"><i class="c-green"></i><div><b>緑</b><span>30% 以上</span></div></div>
+<div class="swatch"><i class="c-yellow"></i><div><b>黄</b><span>20〜29%</span></div></div>
+<div class="swatch"><i class="c-red"></i><div><b>赤</b><span>20% 未満</span></div></div>
+</div>
+<span class="rich-caption">使っている間に 10% 以下になると、赤く 3 回点滅して知らせます。</span>
 
 ### 接続状態の表示
-起動時やBluetoothプロファイルの切り替え時に、現在の接続状態をLEDの色で示します。  
-![RGBLED Widget 接続状態](img/rgbled-widget-connection.svg)
+起動時やBLEの接続先（プロファイル）の切り替え時に、現在の接続状態をLEDの色で示します。
+
+<div class="rich rich-in swatches">
+<div class="swatch"><i class="c-blue"></i><div><b>青</b><span>接続済み</span></div></div>
+<div class="swatch"><i class="c-yellow"></i><div><b>黄</b><span>ペアリング待機中</span></div></div>
+<div class="swatch"><i class="c-red"></i><div><b>赤</b><span>未接続（登録はある）</span></div></div>
+</div>
+<span class="rich-caption">ペアリング待機中は、まだ登録していない接続先を選んでいるときです。左手は、右手とつながっているか（青・赤）を示します。</span>
+
+### 4mple Keeb Studio で足せる表示
+標準では出しませんが、4mple Keeb Studio の「LED」で次の表示も使えます。
+
+- **レイヤー**：レイヤーごとの色で、ずっと点ける・切り替えたときに少しだけ点ける・番号の回数だけ点滅する、から選べます。左手にも出せます。
+- **Caps Lock・Studio のロック解除中**：その間、決めた色で点けます（右手だけ）。
+- **接続先の番号**：接続先を切り替えたとき、番号の回数だけ点滅します（接続先 2 なら 2 回）。
+- **キーで表示**：キーの割り当てで「そのほかの動作」→「LED」を選ぶと、押したときに電池残量や接続状態を表示するキーを作れます。
+
+ずっと点ける表示（充電中・レイヤーなど）は、電池を長持ちさせるため、標準では暗め（30%）に点きます。
+
+---
+
+## 省電力とスリープ
+しばらく操作しないと、電池を長持ちさせるために省電力になり、そのあと眠ります。
+
+<div class="rich rich-in timeline"><div class="tl-wrap"><div class="tl-bar"><i></i><i></i><i></i></div><span class="tl-dot"></span></div>
+<div class="tl-labels"><span><b>使っている</b>ふつうに動く</span><span><b>5 分 操作なし → 省電力</b>光る部品・トラックボールを止める</span><span><b>30 分 → 眠る</b>キーを押すと起きる</span></div></div>
+<span class="rich-caption">時間は 4mple Keeb Studio の「本体」の「省電力」で変えられます。</span>
+
+眠ったあとは、キーを押すと起きます。起きてから接続し直すまで、少し待ってください。
 
 ---
 
 ## リセット
-接続がうまくいかない・モジュールが動かない場合などは、**リセット用ファームウェアを書き込んで設定を初期化**します。
+接続がうまくいかない・モジュールが動かない場合などは、**設定を消すファームウェア（`lism-settings-reset-<版>.uf2`）を書き込んで、設定を初期化**します。
 
-1. [ファームウェアの書き込み手順](../firmware#ファームウェアの書き込み手順)に従い、左右それぞれにリセット用ファームウェアを書き込んでください。
-2. リセット後、左右それぞれに[モジュール構成に合ったファームウェア](../firmware#モジュール構成とファームウェア)を書き込み直してください。
-3. PCなどの接続先に保存されているLisMのBluetooth登録を削除し、再度ペアリングしてください。
+1. [ファームウェアの書き込み手順](../firmware#ファームウェアの書き込み手順)に従い、左右それぞれに設定を消すファームウェアを書き込んでください。
+2. そのあと、左右それぞれに[通常のファームウェア](../firmware#ビルド済みファームウェア)を書き込み直してください。
+3. パソコンなどの接続先に保存されているLisMの登録（ペアリング情報）を削除し、再度ペアリングしてください。
 
 :::caution[保存済みの設定が初期化されます]
-Bluetoothのペアリング情報などが消去されます。リセット用ファームウェアを書き込んだままでは通常使用できないため、必ず使用するファームウェアを書き込み直してください。
+BLEのペアリング情報と、4mple Keeb Studio で変えた設定（キーマップ・モジュールなど）が消えます。  
+設定を残したいときは、先に 4mple Keeb Studio の「バックアップ」で「ファイルに保存」してください。  
+設定を消すファームウェアを書き込んだままでは使えないため、必ず通常のファームウェアを書き込み直してください。
 :::
 
 ---
@@ -75,6 +139,18 @@ Bluetoothのペアリング情報などが消去されます。リセット用�
 ## モジュール付け替え
 
 LisMは、用途に応じてモジュールを付け替えることができます。
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">モジュールを選ぶ</span><span class="flow-d">4mple Keeb Studio で選んで保存</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">電源を OFF</span><span class="flow-d">左右とも</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">外して付け替える</span><span class="flow-d">FFC を差し替える</span></div>
+<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">電源を ON</span><span class="flow-d">新しいモジュールで動きます</span></div>
+</div>
+
+:::tip[付け替える前に、4mple Keeb Studio でモジュールを選びます]
+[4mple Keeb Studio](https://4mple-keeb-studio.pages.dev/) の「モジュール」で付けるモジュールを選び、画面の右上の保存ボタンで保存してください。  
+そのあと下の手順で付け替えて電源を入れると、新しいモジュールで動きます。ファームウェアの書き換えは不要です。
+:::
 
 :::caution[ケースの固定方式を確認してください]
 2026年10月1日販売分から、本体とモジュールの固定は**はめ込み式**です。  
@@ -137,14 +213,27 @@ FFCをケース内へ収め、挟まないように避けてください。
 
 **旧マグネット式**：位置を合わせ、マグネットで固定してください。
 
-### 5. ファームウェアを書き換える
-使用するモジュールの構成に合わせて、適切なファームウェアを書き込む必要があります。  
-詳細は[ファームウェア](/LisM/firmware/)を参照してください。
+### 5. 電源をONにする
+電源をONにして、動作を確認してください。
 
-### 6. 電源をONにする
-ファームウェアの書き込みが完了したら、電源をONにして動作を確認してください。
+<details class="details-card">
+    <summary>公式 ZMK 版のファームウェアを使っている場合</summary>
+
+公式 ZMK 版（ZMK Studio 用）は、モジュールごとにファームウェアが分かれています。  
+付け替えたら、左右それぞれのモジュールに合ったファームウェアを書き込んでください。  
+ファームウェアは [zmk-config-LisM のリリース](https://github.com/4mplelab/zmk-config-LisM/releases)の、名前が `-zmk` で終わる版にあります。
+
+| モジュール | 左手側ファームウェア | 右手側ファームウェア |
+| :--- | :--- | :--- |
+| トラックボール | `lism-left-per-trackball-<版>.uf2` | `lism-right-cen-trackball-<版>.uf2` |
+| 4wayスティック | `lism-left-per-4waystick-<版>.uf2` | `lism-right-cen-4waystick-<版>.uf2` |
+| 非トラックボール（エンコーダー・キースイッチ） | `lism-left-per-non-trackball-<版>.uf2` | `lism-right-cen-non-trackball-<版>.uf2` |
+
+書き込み方は[ファームウェアの書き込み手順](../firmware#ファームウェアの書き込み手順)を参照してください。
+
+</details>
 
 ---
 
-## キーマップ変更
-キーマップの変更方法は、[ファームウェア](../firmware#キーマップの変更方法)のページを参照してください。
+## キーボードの設定の変更
+キーマップなどの設定の変更方法は、[ファームウェア](../firmware#キーボードの設定を変える)のページを参照してください。

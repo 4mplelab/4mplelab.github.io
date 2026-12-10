@@ -190,3 +190,30 @@ details.details-card > *:not(summary) > *:first-child {
   white-space: nowrap;
   vertical-align: middle;
 }
+
+/* よくある質問（LisM/faq）：Q と A の折りたたみ */
+.faq-lead { color: var(--sl-color-gray-2); }
+.faq-desc { margin-top: .25rem; font-size: 11px; color: var(--sl-color-gray-3); }
+.faq-group { margin-top: 1.75rem !important; font-size: .85rem; font-weight: 600; color: var(--sl-color-gray-2); }
+.faq-steps, .faq-list { display: flex; flex-direction: column; gap: .6rem; margin-top: .75rem !important; }
+.faq-steps > *, .faq-list > * { margin-top: 0 !important; }
+details.faq-item { border: 1px solid var(--sl-color-gray-5); border-radius: 10px; background: var(--sl-color-gray-7, var(--sl-color-black)); }
+details.faq-item > summary { display: flex; align-items: center; gap: .85rem; padding: .85rem 2.75rem .85rem 1rem; position: relative; cursor: pointer; list-style: none; font-weight: 600; line-height: 1.5; color: var(--sl-color-white); }
+details.faq-item > summary::marker,
+details.faq-item > summary::-webkit-details-marker { display: none; }
+.sl-markdown-content details.faq-item > summary::before { display: none; content: none; }
+details.faq-item > summary::after { content: ""; position: absolute; right: 1.1rem; top: 50%; width: .5rem; height: .5rem; border-right: 1.5px solid var(--sl-color-gray-3); border-bottom: 1.5px solid var(--sl-color-gray-3); transform: translateY(-70%) rotate(45deg); transition: transform .2s ease; }
+details.faq-item[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+details.faq-item > summary:hover { color: var(--sl-color-text-accent); }
+.faq-mark { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: .8rem; font-weight: 700; color: var(--sl-color-gray-2); background: var(--sl-color-gray-6); }
+details.faq-item .faq-a { margin: 0 1rem; padding: .9rem 0 1.1rem 2.45rem; border-top: 1px solid var(--sl-color-gray-5); }
+details.faq-item .faq-a > :first-child { margin-top: 0; }
+details.faq-item:target { border-color: var(--sl-color-accent); }
+.faq-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.5rem !important; }
+.faq-nav a { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border: 1px solid var(--sl-color-gray-5); border-radius: 999px; font-size: .85rem; color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
+.faq-nav a:hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-3); }
+.faq-nav a span { font-size: 11px; color: var(--sl-color-gray-3); }
+.faq-help { padding: 1.25rem 1.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 10px; }
+@media (max-width: 50rem) {
+  details.faq-item .faq-a { padding-left: 0; }
+}

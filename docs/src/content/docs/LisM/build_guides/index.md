@@ -8,6 +8,29 @@ description: LisMの組み立てガイド。本体・各モジュール・トラ
 購入時に組み立てオプションがない・選択しなかった場合はご自身での組み立てが必要です。   
 本ドキュメントを参照し、組み立ててください。
 
+## ガイドの一覧
+
+<div class="rich rich-in cards">
+<a class="card" href="/LisM/build_guides/main/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span><b>本体</b><span>キーボード本体の組み立てと、ファームウェアの書き込み</span></a>
+<a class="card" href="/LisM/build_guides/modules/trackball_sensor/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></span><b>トラックボールセンサー</b><span>トラックボールのセンサーのモジュール</span></a>
+<a class="card" href="/LisM/build_guides/modules/4way_stick/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 3l2 3h-4zM12 21l-2-3h4zM3 12l3-2v4zM21 12l-3 2v-4z"/></svg></span><b>4wayスティック</b><span>4 方向スティックのモジュール</span></a>
+<a class="card" href="/LisM/build_guides/modules/horizontal_rotary_encoder/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/></svg></span><b>水平ロータリーエンコーダー</b><span>横向きに回すエンコーダーのモジュール</span></a>
+<a class="card" href="/LisM/build_guides/modules/vertical_rotary_encoder/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/></svg></span><b>垂直ロータリーエンコーダー</b><span>縦向きに回すエンコーダーのモジュール</span></a>
+<a class="card" href="/LisM/build_guides/modules/key/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="8" y="8" width="8" height="6" rx="1.5"/></svg></span><b>キースイッチ</b><span>キースイッチのモジュール</span></a>
+<a class="card" href="/LisM/build_guides/units/trackball_10-14mm/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 9.5a4 4 0 0 1 3-2"/></svg></span><b>トラックボール (10-14mm)</b><span>10・12・14mm ボールのユニット</span></a>
+<a class="card" href="/LisM/build_guides/units/trackball_19mm/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 9.5a4 4 0 0 1 3-2"/></svg></span><b>トラックボール (19mm)</b><span>19mm ボールのユニット</span></a>
+<a class="card" href="/LisM/build_guides/units/trackball_20mm/"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 9.5a4 4 0 0 1 3-2"/></svg></span><b>トラックボール (20mm)</b><span>20mm ボールのユニット</span></a>
+</div>
+
+### 組み立ての流れ
+
+<div class="rich rich-in flow">
+<a class="flow-step" href="/LisM/build_guides/main/"><span class="flow-n">1</span><span class="flow-t">本体を組み立てる</span><span class="flow-d">ファームウェアの書き込みまで</span></a>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">モジュールを組み立てる</span><span class="flow-d">使うモジュールのガイドで</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">トラックボールユニット</span><span class="flow-d">トラックボールを使う場合</span></div>
+<a class="flow-step" href="/LisM/how2/#モジュール付け替え"><span class="flow-n">4</span><span class="flow-t">本体に取り付ける</span><span class="flow-d">モジュール付け替えの手順で</span></a>
+</div>
+
 ## 組み立て前の確認
 
 ### モジュールの固定方式

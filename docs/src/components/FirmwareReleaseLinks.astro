@@ -1,8 +1,7 @@
 ---
 // ビルド時にzmk-config-LisMのGitHub Releasesを取得し、
-// 通常版/DYA Studio版それぞれの最新ダウンロードリンクを埋め込む。
-// タグは同一リポジトリ内で `vX.Y.Z`（通常版）と `vX.Y.Z-dya`（DYA Studio版）が
-// 別々に公開されるため、GitHub標準の `releases/latest` は使えない。
+// 版の種類ごとに、最新のダウンロードリンクを埋め込む。
+// 種類の違うタグが同じリポジトリで公開されるため、GitHub標準の `releases/latest` は使えない。
 
 const REPO = '4mplelab/zmk-config-LisM';
 
@@ -24,34 +23,48 @@ if (!res.ok) {
 }
 const releases: GitHubRelease[] = await res.json();
 
-function latestRelease(isDya: boolean): GitHubRelease {
-	const candidates = releases
-		.filter((r) => !r.prerelease && /-dya(\.\d+)?$/.test(r.tag_name) === isDya)
-		.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+// タグの種類：`vX.Y.Z`（4mple Keeb Studio 対応版。v2.0.0 から）、`vX.Y.Z-zmk`（公式 ZMK 版）、`vX.Y.Z-dya`（以前の DYA Studio 対応版）。
+type Kind = 'keeb' | 'zmk' | 'dya';
+// 印のない `vX.Y.Z` は、v2 から 4mple Keeb Studio 対応版。それより前（v0・v1 の通常版）は公式 ZMK 版。
+const kindOf = (tag: string): Kind =>
+	/-zmk(\.\d+)?$/.test(tag) ? 'zmk' : /-dya(\.\d+)?$/.test(tag) ? 'dya' : Number(/^v(\d+)/.exec(tag)?.[1] ?? 0) >= 2 ? 'keeb' : 'zmk';
 
-	const latest = candidates[0];
-	if (!latest) {
-		throw new Error(`${REPO} に${isDya ? 'DYA Studio版' : '通常版'}のリリースが見つかりません`);
-	}
-	return latest;
+function latestRelease(kind: Kind): GitHubRelease | undefined {
+	return releases
+		.filter((r) => !r.prerelease && kindOf(r.tag_name) === kind)
+		.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime())[0];
 }
 
-function assetUrl(release: GitHubRelease, assetName: string): string {
-	const asset = release.assets.find((a) => a.name === assetName);
+// 配布の zip：v2.0.0 からは lism-<版>.zip。それより前は firmware.zip / firmware-dya.zip。
+function zipUrl(release: GitHubRelease): string {
+	const names = [`lism-${release.tag_name}.zip`, 'firmware.zip', 'firmware-dya.zip'];
+	const asset = names.map((n) => release.assets.find((a) => a.name === n)).find(Boolean);
 	if (!asset) {
-		throw new Error(`${REPO}@${release.tag_name} に ${assetName} が見つかりません`);
+		throw new Error(`${REPO}@${release.tag_name} に ${names.join(' / ')} が見つかりません`);
 	}
 	return asset.browser_download_url;
 }
 
-const standard = latestRelease(false);
-const dya = latestRelease(true);
-
-const standardUrl = assetUrl(standard, 'firmware.zip');
-const dyaUrl = assetUrl(dya, 'firmware-dya.zip');
+// ページには 4mple Keeb Studio 対応版だけを出す（公式 ZMK 版は HowTo の折りたたみからリリースのページへ）。
+const links = (
+	[
+		['keeb', '4mple Keeb Studio 対応版'],
+	] as const
+)
+	.map(([kind, label]) => ({ label, release: latestRelease(kind) }))
+	.filter((l): l is { label: string; release: GitHubRelease } => !!l.release)
+	.map((l) => ({ ...l, url: zipUrl(l.release) }));
+// 4mple Keeb Studio 対応版をまだ公開していないときは、リリースのページへのリンクだけ出す。
+const releasesUrl = `https://github.com/${REPO}/releases`;
 ---
 
 <ul>
-	<li><a href={standardUrl} target="_blank" rel="noopener noreferrer">{standard.tag_name}</a></li>
-	<li><a href={dyaUrl} target="_blank" rel="noopener noreferrer">DYA Studio対応版</a></li>
+	{links.length === 0 && (
+		<li><a href={releasesUrl} target="_blank" rel="noopener noreferrer">リリースのページ</a></li>
+	)}
+	{links.map((l) => (
+		<li>
+			<a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}（{l.release.tag_name}）</a>
+		</li>
+	))}
 </ul>

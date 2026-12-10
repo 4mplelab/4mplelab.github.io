@@ -59,7 +59,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`TrackBallSensor_SnapFit.step`を参照ください。
+[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の、基板 `ver1.x.x` 系は`TrackBallSensor_v1.step`、`ver2.x.x` 系は`TrackBallSensor_v2.step`をご使用ください。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -73,7 +73,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`TrackBallSensor_SnapFit.step`を参照ください。
+[旧マグネット式のケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type/modules)の、基板 `ver1.x.x` 系は`TrackBallSensor.step`、`ver2.x.x` 系は`TrackBallSensor_v2.0.step`をご使用ください。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -87,7 +87,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`TrackBallSensor.step`を参照ください。
+[旧ネジ式のケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type/old_type)の`TrackBallSensor.step`をご使用ください。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -108,8 +108,16 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 組み立て手順 
 
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-トップケースへマグネット取り付け"><span class="flow-n">1</span><span class="flow-t">トップケースへマグネット取り付け</span></a>
+<a class="flow-step" href="#2-ケース組み立て"><span class="flow-n">2</span><span class="flow-t">ケース組み立て</span></a>
+<a class="flow-step" href="#本体への取り付け"><span class="flow-n">3</span><span class="flow-t">本体への取り付け</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
+
 ### 1. トップケースへマグネット取り付け
-1. 4カ所へマグネット(φ2mm)を取り付けてください。
+1. 4か所へマグネット(φ2mm)を取り付けてください。
    
     :::caution[トラックボールユニットのマグネットの極性に合わせる必要があります]
     ![ケース](img/sensor-build01-01.jpeg)
@@ -128,7 +136,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 2. トップケースとボトムケースを合わせて嵌めてください。
     ![ケース](img/sensor-build-hamekomi-2174.jpg)  
 
-完成
+**完成した状態**
 
 ![ケース](img/sensor-build-hamekomi-2175.jpg)
 </TabItem>
@@ -146,7 +154,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 1. トップケースとボトムケースを合わせて嵌めてください。
     ![ケース](img/sensor-build02-02-mag.jpeg)  
 
-完成
+**完成した状態**
 
 ![ケース](img/sensor-build02-03.jpeg)
 </TabItem>
@@ -156,7 +164,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 2. ボトムケースをM2ネジで固定して完成です。(締め過ぎ注意)  
     ![ケース](img/sensor-build02-02.jpeg)  
 
-完成
+**完成した状態**
 
 ![ケース](img/sensor-build02-03.jpeg)
 </TabItem>
@@ -172,4 +180,5 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 ---
 
 ## 本体への取り付け
-組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。
+組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。  
+付けたあとは、[4mple Keeb Studio](../../../firmware#キーボードの設定を変える) の「モジュール」で付けたモジュールを選んで保存してください。

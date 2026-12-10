@@ -28,7 +28,7 @@ description: LisMのトラックボールユニット (20mm)の組み立て手�
 ![ケース](img/ball20_02.jpg)
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/old_type)の`TrackBall20mm.step`をご使用ください。
+[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type/old_type)の`TrackBall20mm.step`をご使用ください。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -49,12 +49,22 @@ description: LisMのトラックボールユニット (20mm)の組み立て手�
 
 ## 必要な工具
 
-*   ピンセット or 先端が細いペンチ
+*   ピンセット または 先端が細いペンチ
 *   ドライバー (+)
 
 ---
 
 ## 組み立て手順
+
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-センサー固定用マグネット取り付け"><span class="flow-n">1</span><span class="flow-t">センサー固定用マグネット取り付け</span></a>
+<a class="flow-step" href="#2-ベアリング取り付け"><span class="flow-n">2</span><span class="flow-t">ベアリング取り付け</span></a>
+<a class="flow-step" href="#3-ブラケット組み立て"><span class="flow-n">3</span><span class="flow-t">ブラケット組み立て</span></a>
+<a class="flow-step" href="#4-ブラケットとトラックボールケースの固定"><span class="flow-n">4</span><span class="flow-t">ブラケットとトラックボールケースの固定</span></a>
+<a class="flow-step" href="#5-トラックボール取り付け"><span class="flow-n">5</span><span class="flow-t">トラックボール取り付け</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
 
 ### 1. センサー固定用マグネット取り付け
 1. トラックボールケースの側面へマグネットを取り付けてください。
@@ -68,10 +78,10 @@ description: LisMのトラックボールユニット (20mm)の組み立て手�
    ![ベアリング](img/ball20-build02-01.jpeg)
    
 2. 両端から同じ長さが出ていることを確認し、ケースへ取り付けてください。  
-   シャフトをピンセット等で押すと嵌ると思います。  
+   シャフトをピンセット等で押すと嵌ります。  
    ![ベアリング](img/ball20-build02-02.jpeg)
 
-3. 他2カ所はM1.4のネジで固定してください。
+3. 他2か所はM1.4のネジで固定してください。
    
     :::caution[ネジは垂直に入れてください]
     斜めに固定されるとベアリングがボールに当たりません。
@@ -86,7 +96,7 @@ description: LisMのトラックボールユニット (20mm)の組み立て手�
    
 
 ### 3. ブラケット組み立て
-1. 底面の4カ所へマグネットを取り付けてください。
+1. 底面の4か所へマグネットを取り付けてください。
    
     :::caution[本体のマグネットの極性に合わせる必要があります]
     ![マグネット](img/ball20-build03-01.jpeg)

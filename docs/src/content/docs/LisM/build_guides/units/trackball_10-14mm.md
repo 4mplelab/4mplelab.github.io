@@ -55,17 +55,25 @@ description: LisMのトラックボールユニット(10, 12, 14mm)の組み立�
 
 ## 必要な工具
 
-*   ピンセット or 先端が細いペンチ
+*   ピンセット または 先端が細いペンチ
 
 ---
 
 ## 組み立て手順
 
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-マグネット取り付け"><span class="flow-n">1</span><span class="flow-t">マグネット取り付け</span></a>
+<a class="flow-step" href="#2-ベアリング取り付け"><span class="flow-n">2</span><span class="flow-t">ベアリング取り付け</span></a>
+<a class="flow-step" href="#3-pom球取り付け"><span class="flow-n">3</span><span class="flow-t">POM球取り付け</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
+
 :::note[ボールサイズによってケースの形状が多少異なりますが、どのサイズでも手順は同じです]
 :::
 
 ### 1. マグネット取り付け
-1. 底面の4カ所へマグネットを取り付けてください。
+1. 底面の4か所へマグネットを取り付けてください。
    
     :::caution[センサーモジュールのマグネットの極性に合わせる必要があります]
     ![マグネット](img/ball-build01-01.jpeg)
@@ -75,7 +83,7 @@ description: LisMのトラックボールユニット(10, 12, 14mm)の組み立�
 1. ベアリングへベアリングシャフトを挿入します。(3個)  
     ![ベアリング](img/ball-build02-01.jpeg)
    
-2. 両端から同じ長さが出るように調整し、ケースの3カ所へ取り付けてください。  
+2. 両端から同じ長さが出るように調整し、ケースの3か所へ取り付けてください。  
    シャフトをピンセット等で押すと嵌ります。  
 
     :::tip[最終的にボールで押し込まれるので、この時点で奥まで入れる必要はありません]

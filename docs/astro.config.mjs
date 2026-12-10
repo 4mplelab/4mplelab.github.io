@@ -5,6 +5,8 @@ import starlight from '@astrojs/starlight';
 import rehypeExternalLinks from 'rehype-external-links';
 import lismTheme from './src/theme/index.mjs'
 import stepHeadings from './src/theme/rehype-step-headings.mjs'
+import sectionLabels from './src/theme/rehype-section-labels.mjs'
+import { rehypeKeyHint } from './src/theme/keyhint.mjs'
 import starlightImageZoom from 'starlight-image-zoom'
 
 // https://astro.build/config
@@ -64,6 +66,7 @@ export default defineConfig({
 			],
 			customCss: [
 				'./src/styles/custom.css',
+				'./src/styles/rich.css',
 			],
 			components: {
 				Footer: './src/components/Footer.astro',
@@ -75,6 +78,24 @@ export default defineConfig({
                 PageSidebar: './src/components/GuidePageSidebar.astro',
 			},
 			head: [
+				{
+					// A link to a heading inside a folded <details> (e.g. firmware#ファームウェアの書き込み手順) opens the fold first.
+					tag: 'script',
+					content: `
+						(() => {
+							const open = () => {
+								if (!location.hash) return;
+								const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+								if (!el) return;
+								let d = el.closest('details'), opened = false;
+								while (d) { if (!d.open) { d.open = true; opened = true; } d = d.parentElement && d.parentElement.closest('details'); }
+								if (opened) el.scrollIntoView();
+							};
+							document.addEventListener('DOMContentLoaded', open);
+							window.addEventListener('hashchange', open);
+						})();
+					`,
+				},
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://4mplelab.github.io/LisM/img/ogp_lism.png' } },
                 { tag: 'meta', attrs: { property: 'og:image:alt', content: 'モジュール式分割キーボード LisM' } },
 				{
@@ -109,12 +130,19 @@ export default defineConfig({
   markdown: {
     rehypePlugins: [
       stepHeadings,
+      sectionLabels,
+      rehypeKeyHint,
       [
         rehypeExternalLinks,
         {
           target: '_blank', // 外部リンクを新しいタブで開く
           rel: ['noopener', 'noreferrer'], // セキュリティ対策
-          content: { type: 'text', value: ' 🔗' }, // 外部リンクアイコン（オプション）
+          // Same mark as Keeb Studio (Material Design Icons: open-in-new)
+          content: {
+            type: 'element', tagName: 'svg',
+            properties: { className: ['ext-icon'], viewBox: '0 0 24 24', ariaHidden: 'true' },
+            children: [{ type: 'element', tagName: 'path', properties: { fill: 'currentColor', d: 'M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z' }, children: [] }],
+          },
         },
       ],
     ],

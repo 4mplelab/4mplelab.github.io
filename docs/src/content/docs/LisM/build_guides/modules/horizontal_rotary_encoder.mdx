@@ -25,7 +25,8 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 ![ケース](img/henc02.jpg)
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`HorizontalRotaryEncoder.step`を参照ください。
+[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`HorizontalRotaryEncoder.step`をご使用ください。  
+旧マグネット式は、[旧マグネット式のケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type/modules)の同じ名前のファイルです。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -54,18 +55,26 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 ---
 
 ## 組み立て手順
+
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-はんだ付け"><span class="flow-n">1</span><span class="flow-t">はんだ付け</span></a>
+<a class="flow-step" href="#2-ケース組み立て"><span class="flow-n">2</span><span class="flow-t">ケース組み立て</span></a>
+<a class="flow-step" href="#本体への取り付け"><span class="flow-n">3</span><span class="flow-t">本体への取り付け</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
 ### 1. はんだ付け
 
-:::tip[細い小手先の方がやりやすいと思います]
+:::tip[細いこて先の方が作業しやすいです]
 :::
 
-1. エンコーダーを画像の様に配置してください。(テープ等で固定した方がやりやすいです)  
+1. エンコーダーを画像のように配置してください。(テープ等で固定した方がやりやすいです)  
     ![はんだ付け](img/henc-build01-01.jpeg)
    
-2. 両端のはんだ付けを行なってください。  
+2. 両端のはんだ付けを行ってください。  
     ![はんだ付け](img/henc-build01-02.jpg)
    
-3. 端子のはんだ付けを行なってください。  
+3. 端子のはんだ付けを行ってください。  
 4. スイッチの両端をはんだ付けしてください。  
     ![はんだ付け](img/henc-build01-03.jpeg)
 
@@ -76,7 +85,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 <details class="details-card">
 <summary>旧マグネット式ケースのみ：3mmマグネットの取り付け（2個）</summary>
 
-1. 底面(手前側)2カ所へマグネットを取り付けてください。
+1. 底面(手前側)2か所へマグネットを取り付けてください。
    
     :::caution[本体のマグネットの極性に合わせる必要があります]
     :::
@@ -86,7 +95,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 ### 2. ケース組み立て
-1. ホイールを置き、スイッチ側からホイールの穴をステムで通し、ステムの先端をロータリーエンコーダに差し込んでください。  
+1. ホイールを置き、スイッチ側からホイールの穴をステムで通し、ステムの先端をロータリーエンコーダーに差し込んでください。  
     
     :::tip[嵌め合いがゆるい場合]
     ステムにテープを巻き、調整してください。  
@@ -110,4 +119,5 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 ---
 
 ## 本体への取り付け
-組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。
+組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。  
+付けたあとは、[4mple Keeb Studio](../../../firmware#キーボードの設定を変える) の「モジュール」で付けたモジュールを選んで保存してください。

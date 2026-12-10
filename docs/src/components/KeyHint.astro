@@ -1,0 +1,7 @@
+---
+/** Which keys to press (Keeb Studio style). kind: 'unlock' | 'bootloader'. See src/theme/keyhint.mjs. */
+import { keyHintHtml } from '../theme/keyhint.mjs';
+interface Props { kind: 'unlock' | 'bootloader' }
+const { kind } = Astro.props;
+---
+<Fragment set:html={keyHintHtml(kind)} />

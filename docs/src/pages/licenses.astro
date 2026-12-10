@@ -1,0 +1,40 @@
+---
+import BrandPage from '../layouts/BrandPage.astro';
+// 各製品・アプリのライセンス一覧（それぞれのリポジトリでビルドから作っている）へのリンク。ここで一元的に案内する。
+const firmware = [
+	{ product: 'LisM', edition: '4mple Keeb Studio 対応版', url: 'https://github.com/4mplelab/zmk-config-LisM/blob/main/THIRD-PARTY-LICENSES.txt' },
+	{ product: 'LisM', edition: '公式 ZMK 版', url: 'https://github.com/4mplelab/zmk-config-LisM/blob/zmk-official/THIRD-PARTY-LICENSES.txt' },
+];
+---
+<BrandPage title="ライセンス" description="4mple Labの製品・アプリに入っているソフトウェアと、そのライセンスの一覧です。">
+<section class="prose">
+<h1>使っているソフトウェアのライセンス</h1>
+<p>4mple Labの製品・アプリには、ZMK・Zephyrなどのオープンソースソフトウェアが入っています。<br />それぞれの一覧に、名前・版・ライセンスと、ライセンス文を載せています。</p>
+
+<h2>ファームウェア</h2>
+<table>
+<thead><tr><th>製品</th><th>版</th><th>一覧</th></tr></thead>
+<tbody>
+{firmware.map((f) => <tr><td>{f.product}</td><td>{f.edition}</td><td><a href={f.url} target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.txt</a></td></tr>)}
+</tbody>
+</table>
+<p class="note">リリースのzip（<code>lism-&lt;版&gt;.zip</code>）にも、その版の一覧が入っています。<br />ファームウェアを書き込んで出荷した製品にも、この一覧のソフトウェアが入っています。</p>
+
+<h2>アプリ</h2>
+<ul>
+<li>4mple Keeb Studio：最初の画面の下と、「設定」ページのいちばん下の「Open source licenses」</li>
+<li>Chirakey：設定窓のいちばん下の「ライセンス」</li>
+</ul>
+</section>
+</BrandPage>
+<style>
+ .prose { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+ .prose h1 { font-size: 28px; margin: 0 0 16px; }
+ .prose h2 { font-size: 20px; margin: 40px 0 12px; }
+ .prose p { line-height: 1.8; }
+ .prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+ .prose th, .prose td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+ .prose .note { font-size: 11px; color: var(--muted); margin-top: 12px; }
+ .prose li { line-height: 2; }
+ @media (max-width: 799px) { .prose { padding: 32px 16px; } }
+</style>

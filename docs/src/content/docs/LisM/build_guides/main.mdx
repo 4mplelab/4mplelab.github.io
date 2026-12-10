@@ -91,7 +91,8 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 ### ケース
 <Aside type="note" title="ケースをご自身で用意される方は">
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case)の`LisM_vx.x.x.step`をご使用ください。
+[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case)の`LisM_vx.x.x.step`をご使用ください。  
+旧マグネット式は、[旧マグネット式のケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type)の同じ名前のファイルです。
 </Aside>
 
 ケースは`フローティングデザイン`と`フラットデザイン`の2種類あります。  
@@ -161,7 +162,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 | バッテリー | 2 | 下記参照 |
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
-| USB-C ケーブル | 1 | PCとの接続用 |
+| USB-C ケーブル | 1 | パソコンとの接続用 |
 | <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
 | <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ<br />(オプション未選択の方)  |
 
@@ -178,7 +179,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 | 3.7Vリチウムポリマーバッテリー | 2 | 302040 ~ 302030型を推奨 (組み立てOP3を選択された方は取り付け済)|
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
-| USB-C ケーブル | 1 | PCとの接続用 |
+| USB-C ケーブル | 1 | パソコンとの接続用 |
 | <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
 | <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ |
 | <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([オススメ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
@@ -191,7 +192,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 | 3.7Vリチウムポリマーバッテリー | 2 | 302035型 or 302030型を推奨 (組み立てOP4を選択された方はキットに同梱)|
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
-| USB-C ケーブル | 1 | PCとの接続用 |
+| USB-C ケーブル | 1 | パソコンとの接続用 |
 | <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
 | <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ |
 | <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([オススメ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
@@ -220,6 +221,20 @@ import { LinkButton } from '@astrojs/starlight/components';
 --- 
 
 ## 組み立て手順
+
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-xiaoとjstコネクタのリフロー"><span class="flow-n">1</span><span class="flow-t">XIAOとJSTコネクタのリフロー</span></a>
+<a class="flow-step" href="#2-基板の切り離し"><span class="flow-n">2</span><span class="flow-t">基板の切り離し</span></a>
+<a class="flow-step" href="#3-各種部品のはんだ付け"><span class="flow-n">3</span><span class="flow-t">各種部品のはんだ付け</span></a>
+<a class="flow-step" href="#4-バッテリーの準備"><span class="flow-n">4</span><span class="flow-t">バッテリーの準備</span></a>
+<a class="flow-step" href="#5-ffcケーブルの取り付け"><span class="flow-n">5</span><span class="flow-t">FFCケーブルの取り付け</span></a>
+<a class="flow-step" href="#6-ケースの組み立て"><span class="flow-n">6</span><span class="flow-t">ケースの組み立て</span></a>
+<a class="flow-step" href="#7-ffcケーブル収納"><span class="flow-n">7</span><span class="flow-t">FFCケーブル収納</span></a>
+<a class="flow-step" href="#8-仕上げ"><span class="flow-n">8</span><span class="flow-t">仕上げ</span></a>
+<a class="flow-step" href="#ファームウェアの書き込み"><span class="flow-n">9</span><span class="flow-t">ファームウェアの書き込み</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
 
 <Aside type="note" title="組み立てオプションに応じて必要な項目をご参照ください">
 </Aside>
@@ -344,11 +359,11 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 1. 左右連結用マグネット(10mm x 1mm)  
     <Tabs>
         <TabItem label="取り付ける場合">
-        1. 左右が引っ付くように極性に注意して左右4ヶ所ずつ押し込んで取り付けてください。  
+        1. 左右が引っ付くように極性に注意して左右4か所ずつ押し込んで取り付けてください。  
             ![magnet_set](img/main-build06-202603-bottom-mag01.jpeg)  
         </TabItem>
         <TabItem label="取り付けない場合">
-        1. マグネットカバーを左右4ヶ所ずつ押し込んで取り付けてください。  
+        1. マグネットカバーを左右4か所ずつ押し込んで取り付けてください。  
            取り外し用の切り欠きの向きはどの向きでも問題ありません。  
             ![magnet_set](img/main-build06-202603-bottom-mag02.jpeg)  
         </TabItem>
@@ -403,7 +418,7 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
     </Aside>
 
 #### 6-2 スイッチプレート・マイコンカバー
-1. スイッチプレートを載せ、ツメ8箇所で固定します。
+1. スイッチプレートを載せ、ツメ8か所で固定します。
     ![switch_plate](img/main-build06-202603-08.jpeg)  
     ![ツメ](img/main-build06-202603-tsume.png)
 
@@ -505,6 +520,6 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 ---
 
 ## ファームウェアの書き込み
-PCに接続してファームウェアを書き込みます。  
-使用するモジュールに応じて、書き込むファームウェアが異なります。  
-詳細は[`ファームウェア`](../../firmware)を参照してください。
+パソコンに接続して、左右それぞれにファームウェアを書き込みます。  
+ファームウェアは、どのモジュールを使う場合も同じです。モジュールの違いは、書き込んだあとに [4mple Keeb Studio](../../firmware#キーボードの設定を変える) で選びます。  
+ダウンロードと書き込みの手順は、[ファームウェアの更新](../../firmware#ファームウェアの更新)の「ファームウェアの書き換え方」を参照してください。

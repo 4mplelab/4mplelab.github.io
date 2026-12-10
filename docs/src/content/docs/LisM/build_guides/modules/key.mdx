@@ -23,7 +23,8 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 ![ケース](img/key02.jpg)
 
 :::note[ケースをご自身で用意される方は]
-[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`KeySwitch.step`をご使用ください。
+[ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`KeySwitch.step`をご使用ください。  
+旧マグネット式は、[旧マグネット式のケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/__old_magnets_type/modules)の同じ名前のファイルです。
 :::
 
 | 部品名 | モデル名 | 備考 |
@@ -51,6 +52,14 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 
 ## 組み立て手順
 
+<div class="rich rich-in flow">
+<a class="flow-step" href="#1-はんだ付け"><span class="flow-n">1</span><span class="flow-t">はんだ付け</span></a>
+<a class="flow-step" href="#2-ケース組み立て"><span class="flow-n">2</span><span class="flow-t">ケース組み立て</span></a>
+<a class="flow-step" href="#本体への取り付け"><span class="flow-n">3</span><span class="flow-t">本体への取り付け</span></a>
+</div>
+<span class="rich-caption">押すと、その手順へ移動します。</span>
+
+
 ### 1. はんだ付け
 1. キースイッチにスイッチプレートを取り付けます。  
     ![スイッチプレート](img/key-build01-01.jpeg)
@@ -59,7 +68,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
     ![はんだ付け](img/key-build01-02.jpeg)
 
     :::danger[スイッチプレートの変形に注意]
-    スイッチプレートの素材は熱に弱いので、素早くはんだ付けを行なってください。
+    スイッチプレートの素材は熱に弱いので、素早くはんだ付けを行ってください。
     :::
    
    
@@ -71,7 +80,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 組み立て（特にマグネット取り付け）時は壁面に力が加わらないように細心の注意を払ってください。
 :::
 
-1.  ケース底面4カ所へマグネットを取り付けてください。
+1.  ケース底面4か所へマグネットを取り付けてください。
     ![マグネット](img/key-build02-01.jpeg)
 
     :::caution[本体のマグネットの極性に合わせる必要があります]
@@ -80,7 +89,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 ### 2. ケース組み立て
-1. FFCコネクタが奥になる様に、キースイッチをケースへ差し込んで完成です。
+1. FFCコネクタが奥になるように、キースイッチをケースへ差し込んで完成です。
     ![fin](img/key-build03-01.jpeg)
    
     :::tip[緩い場合はテープ等で隙間を埋めてください]
@@ -89,4 +98,5 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 ---
 
 ## 本体への取り付け
-組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。
+組み立てたモジュールは、[モジュール付け替えの手順](../../../how2#モジュール付け替え)を参考に本体に取り付けてください。  
+付けたあとは、[4mple Keeb Studio](../../../firmware#キーボードの設定を変える) の「モジュール」で付けたモジュールを選んで保存してください。

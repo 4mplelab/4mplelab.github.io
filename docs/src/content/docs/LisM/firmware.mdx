@@ -1,147 +1,178 @@
 ---
 slug: LisM/firmware
 title: ファームウェア
-description: LisMのファームウェア設定ガイド。使用するモジュールに合ったファームウェアの選択、書き込み、キーマップ変更を案内します。
+description: LisMのファームウェア設定ガイド。4mple Keeb Studio でのキーボードの設定の変更、ファームウェアの更新・ビルドを案内します。
 ---
 
-LisMはZMKファームウェアを使用しています。  
-DYA Studioを使用しない場合、キーマップの変更やモジュールの構成変更にはファームウェアの書き換えが必要です。
-
-- **[zmk-config-LisM](https://github.com/4mplelab/zmk-config-LisM)**  
-
-:::note[組み立てOPのファームウェアは、DYA Studio対応板を導入済み]
-（2026/03販売分から）  
-ファームウェアの書き換えなしで、キーマップの変更が行える状態になっています。  
-:::
-
----
-
-## セントラルとペリフェラル
-デフォルトでは、`右がセントラル`、`左がペリフェラル`です。  
-`build.yaml`を編集してビルドすることで逆にすることも可能です。
-
----
-
-## 主な編集箇所
-
-- キーマップやコンボ  
-  `config/lism.keymap`を編集します。  
-  （KeymapEditorで変更できる内容です）
-
-- ハードウェア構成など  
-  `boards/`や`snippets/`内のファイルを編集します。  
-  （例えば、デュアルトラボで片側をスクロール固定にしたい場合など）
-
----
-
-## ビルド済みファームウェア
-
+import KeyHint from '../../../components/KeyHint.astro';
 import FirmwareReleaseLinks from '../../../components/FirmwareReleaseLinks.astro';
-
-<FirmwareReleaseLinks />
-
-
-## モジュール構成とファームウェア
-
-左右それぞれのモジュールに合ったファームウェアを書き込んでください。左右は独立して選択できます。  
-`[c/p]`は`central` または `peripheral`。
-
-| モジュール | 左手側ファームウェア | 右手側ファームウェア |
-| :--- | :--- | :--- |
-| トラックボール | `lism_left_[c/p]_trackball.uf2` | `lism_right_[c/p]_trackball.uf2` |
-| 4wayスティック | `lism_left_[c/p]_4waystick.uf2` | `lism_right_[c/p]_4waystick.uf2` |
-| 非トラックボール[^1] | `lism_left_[c/p]_non_trackball.uf2` | `lism_right_[c/p]_non_trackball.uf2` |
-
-[^1]:「非トラックボール」モジュールには以下が含まれます。  
-    - 水平ロータリーエンコーダー  
-    - 垂直ロータリーエンコーダー  
-    - キースイッチ
-
----
-
 import { Image } from 'astro:assets';
 import err1 from './img/write_fw_mac_err01.png';
 import err2 from './img/write_fw_mac_err02.png';
 
-## ファームウェアの書き込み手順
+LisMはZMKファームウェアを使用しています。  
+キーマップやモジュールの切り替えなどのキーボードの設定は、ブラウザのアプリ **4mple Keeb Studio** で変えられます。  
+ファームウェアの書き換えは不要です。
 
-ファームウェアを書き換えるには、キーボードを「ブートローダーモード」で起動し、PCに接続する必要があります。
+- **[4mple Keeb Studio](https://4mple-keeb-studio.pages.dev/)**
+- **[zmk-config-LisM](https://github.com/4mplelab/zmk-config-LisM)**（ファームウェアのソース）
 
-1. **USBケーブルでPCと接続する**
+:::note[2027年1月販売分の完成品から、4mple Keeb Studio 対応版が入っています]
+2026年12月以前に購入した完成品は、[4mple Keeb Studio 対応版に更新](#4mple-keeb-studio-対応版に更新する)してください。  
+組み立てキットは書き込み済みではないので、組み立てのあとに対応版を書き込みます（[本体ビルドガイド](../build_guides/main#ファームウェアの書き込み)）。
+:::
+
+---
+
+## キーボードの設定を変える
+
+<div class="ogp-card-target no-style">
+  <a href="https://4mple-keeb-studio.pages.dev/" target="_blank" rel="noopener noreferrer">4mple Keeb Studio</a>
+</div>
+
+キーボードがなくても、「キーボードなしで試す」ですべての画面を試せます。
+
+画面ごとの使い方は、4mple Keeb Studio の右上の **?** で、別のタブに開きます。  
+キーマップ・コンボ・判定時間のほか、LED の色や表示、不具合の記録なども 4mple Keeb Studio で見たり変えたりできます。
+
+### つなぎ方
+
+**USB でつなぐ**（はじめてのときにおすすめ。ロックの解除はいりません）
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">右手を USB でつなぐ</span><span class="flow-d">データを送れる USB ケーブルで、パソコンにつなぎます</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">「USB でつなぐ」を押す</span><span class="flow-d">4mple Keeb Studio の最初の画面で</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">一覧からキーボードを選ぶ</span><span class="flow-d">つなぐと、キーボードの設定を読み込みます</span></div>
+</div>
+
+**BLE でつなぐ**
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">ロックを解除する</span><span class="flow-d"><code>Device Layer</code> で、右手の親指キー（鍵アイコン）を押します</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">「BLE でつなぐ」を押す</span><span class="flow-d">4mple Keeb Studio の最初の画面で</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">一覧から LisM を選ぶ</span><span class="flow-d">ロックを解除しないと、一覧に出ません</span></div>
+</div>
+
+### 使える環境
+- ブラウザ：Chrome・Edge（Web Bluetooth・Web Serial を使います）
+- ファームウェア：4mple Keeb Studio 対応版（2027年1月販売分の完成品から、はじめから入っています）
+
+:::note[BLE でつなぐ前に、ロックを解除します]
+セキュリティのため、キーボードの設定はロックされています。  
+`Default Layer`の**最下段・一番外側のキー**（左右どちらでも可）を長押しして`Device Layer`に切り替え、**右手の親指キー**（鍵アイコン）を押すとロックが解除されます。  
+アプリの最初の画面の「BLE でつなぐ前に、キーボードでロックを解除します」にも、同じ図が出ます。  
+USB でつなぐときは、解除しなくてもつながります。
+
+<KeyHint kind="unlock" />
+:::
+
+---
+
+## ファームウェアの更新
+
+キーボードの設定は 4mple Keeb Studio で変えられるため、ふだんはファームウェアを書き換える必要はありません。  
+不具合の修正や新しい機能のために更新したときだけ、書き換えます。  
+新しい版があると、4mple Keeb Studio の画面の上に「新しい FW があります」と出ます。
+
+<details class="details-card">
+<summary>ファームウェアの書き換え方（ダウンロード・ブートローダーモード・書き込み）</summary>
+
+#### ビルド済みファームウェア
+
+<FirmwareReleaseLinks />
+
+ダウンロードした zip（`lism-<版>.zip`）の中に、書き込むファイルと、どれをどちらに書き込むかの `README.txt` が入っています。  
+左右 1 つずつです。モジュールの違いは 4mple Keeb Studio で選びます。
+
+| 左手側ファームウェア | 右手側ファームウェア |
+| :--- | :--- |
+| `lism-left-per-<版>.uf2` | `lism-right-cen-<版>.uf2` |
+
+- `cen` は `central`（セントラル：パソコンとつながる側）、`per` は `peripheral`（ペリフェラル）です。
+- 設定を消すファームウェアは `lism-settings-reset-<版>.uf2` です。
+- `THIRD-PARTY-LICENSES.txt` は、ファームウェアに入っているソフトウェアとそのライセンスの一覧です。
+
+#### ファームウェアの書き込み手順
+
+ファームウェアを書き換えるには、キーボードを「ブートローダーモード」で起動し、パソコンに接続する必要があります。
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">USB でつなぐ</span><span class="flow-d">書き込む側を、パソコンにつなぎます</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">ブートローダーモードにする</span><span class="flow-d">パソコンにドライブが出ます</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">.uf2 をコピーする</span><span class="flow-d">ドライブにドラッグ＆ドロップ</span></div>
+<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">自動で再起動</span><span class="flow-d">左右とも同じように書き込みます</span></div>
+</div>
+
+1. **USBケーブルでパソコンと接続する**
    
 2.  **ブートローダーモードで起動する**  
     以下の**いずれか**の方法でブートローダーモードにしてください。  
-    - 反対側のキーボードの外側1番下のキーを押しながら、ブートローダーモードにしたい側のキーボードの外側1番下キーを押します。  
-      ![Bootloaderキーの位置](img/bootloader_key.svg)
+    - 反対側の最下段・一番外側のキーを押しながら、ブートローダーモードにしたい側の最下段・一番外側のキーを押します。  
+      <KeyHint kind="bootloader" />
     - キーボード底面のリセットボタンを**素早く2回**押します。  
-      ![bottom](img/boot_03.jpeg)
+      ![キーボード底面のリセットボタン](img/boot_03.jpeg)
     - XIAOのリセットボタンを**素早く2回**押します。  
-      ![xiao](img/boot_04.jpeg)
+      ![XIAO のリセットボタン](img/boot_04.jpeg)
   
 
-    成功すると、PC上にUSBドライブとして認識されます。
+    成功すると、パソコン に `XIAO-SENSE` という名前の USB ドライブが出ます。
 
 3.  **ファームウェアファイルをコピーする**
     - `.uf2` 形式のファームウェアファイルを、表示されたUSBドライブにドラッグ＆ドロップでコピーします。
     - コピーが完了すると、キーボードは自動的に再起動します。
 
-    :::tip[macOSでは書き込み後に以下のメッセージが表示されますが、典型挙動で問題ありません]
-    これらのメッセージが表示されても正しく書き込まれています。  
+    :::tip[macOS では、書き込みのあとに次のメッセージが出ますが、問題ありません]
+    書き込みと同時にキーボードが再起動してドライブが消えるために出るメッセージです。正しく書き込まれています。  
     <div class="grid-container">
-        <Image src={err1} alt="err" />
-        <Image src={err2} alt="err" />
+        <Image src={err1} alt="ディスクの不正な取り出しのメッセージ" />
+        <Image src={err2} alt="ファイルをコピーできなかったというメッセージ" />
     </div>
     :::
 
---- 
+</details>
 
-## キーマップの変更方法
+### 4mple Keeb Studio 対応版に更新する
 
-キーマップの変更には、主に以下の4つの方法があります。  
-ご自身の環境や好みに合わせて選択してください。
+2026年12月以前に購入したキーボードのファームウェアから更新すると、キーボードに保存されている設定（キーマップ・BLE の登録など）が一度すべて消えます。  
+設定を引き継ぐときは、次の順に進めてください。
 
-
-|  | 方法 | 特徴 |
-| :--- | :--- | :--- |
-| 1 | DYA Studio | ファームウェアの書き換え不要でブラウザから様々な設定可能(トラボも可能) |
-| 2 | ローカルビルド | 環境構築が必要だが、変更→テストが試しやすい |
-| 3 | GitHub Actions | ブラウザで完結できる |
-| 4 | ZMK Studio | ファームウェアの書き換え不要でブラウザから様々な設定可能 |
-
-### 1. DYA Studio
-
-<div class="ogp-card-target no-style">
-  <a href="https://studio.dya.cormoran.works" target="_blank" rel="noopener noreferrer">DYA Studio</a>
+<div class="rich rich-in flow is-vertical">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">いまのファームウェアのまま、設定を保存する</span><span class="flow-d">4mple Keeb Studio でつなぎ、「バックアップ」→「ファイルに保存」</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">設定を消すファームウェアを書き込む</span><span class="flow-d">左右とも <code>lism-settings-reset-&lt;版&gt;.uf2</code></span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">新しいファームウェアを書き込む</span><span class="flow-d">左右とも</span></div>
+<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">ファイルから戻す</span><span class="flow-d">つなぎ直し、「バックアップ」→「ファイルから戻す」に 1 のファイルを置いて「戻す」</span></div>
+<div class="flow-step"><span class="flow-n">5</span><span class="flow-t">キーボードに保存する</span><span class="flow-d">画面の右上の保存ボタン</span></div>
+<div class="flow-step"><span class="flow-n">6</span><span class="flow-t">BLE の接続先を登録し直す</span><span class="flow-d">相手の機器でキーボードを削除してから、ペアリングし直します</span></div>
 </div>
 
-[@cormoran707](https://x.com/cormoran707)さんが作成された素晴らしいキーマップ変更ツールです。  
-ファームウェアのビルド・書き換え不要でブラウザからキーマップ・エンコーダー・トラックボールなど各種設定を変更可能です。  
-ZMK Studioよりできることが多く、デザインや操作性に優れています。
+スクリーンショット付きの手順は、[zmk-config-LisM の README](https://github.com/4mplelab/zmk-config-LisM#fw-を更新するとき設定を引き継ぐ)と、4mple Keeb Studio の「バックアップ」ページにあります。
 
-#### 専用ファームウェアが必要
-利用するには専用のファームウェアを使用する必要があります。  
-LisMでは別ブランチ(`dya-studio_zmk-v0.3`)にて用意しています。
-- [ブランチ (dya-studio_zmk-v0.3)](https://github.com/4mplelab/zmk-config-LisM/tree/dya-studio_zmk-v0.3)
-- [ビルド済みファームウェア](./#ビルド済みファームウェア)
+---
 
-#### 機能や使用方法
-本家 [DYA Studio](https://studio.dya.cormoran.works)を参照。 
+## ファームウェアを自分でビルドする
 
-:::note[初回接続時はロック解除が必要]
-セキュリティのため、接続直後のキーボードは操作がロックされています。  
-`Default Layer`の**最下段・一番外側のキー**（左右どちらでも可）を長押しして`Device Layer`に切り替え、**右手の親指キー**（鍵アイコン）を押すとロックが解除されます。  
-![Unlockキーの位置](img/studio_unlock_key.svg)
-:::
+キーボードの設定は 4mple Keeb Studio で変えられるため、通常はビルドの必要はありません。  
+ハードウェアの構成などを変えたいときは、[zmk-config-LisM](https://github.com/4mplelab/zmk-config-LisM) を編集してビルドします。
 
-:::caution[DYA Studioに関しての注意事項]
-- 現時点では実験的な機能とのことですので、自己責任にてご利用ください。
-- 当方は一切のサポートを致しかねます。
-- 使用できる専用ファームウェアは提供いたしますが、継続的に提供できるかは不明です。
-:::
+<details class="details-card">
+<summary>ビルドの方法（ローカル・GitHub Actions）</summary>
 
-### 2. ローカル環境でのビルド
+#### 主な編集箇所
 
-ご自身のPCに[Docker](https://www.docker.com/products/docker-desktop/)と[VS Code](https://code.visualstudio.com/)を準備することで、最も手軽かつ高速にキーマップの試行錯誤ができます。  
+- キーマップやコンボの初期値  
+  `config/lism.keymap`を編集します。
+
+- ハードウェア構成など  
+  `boards/`や`snippets/`内のファイルを編集します。  
+  （例えば、デュアルトラボで片側をスクロール固定にしたい場合など）
+
+- セントラルとペリフェラル  
+  デフォルトでは、`右がセントラル`、`左がペリフェラル`です。  
+  `build.yaml`を編集してビルドすることで逆にすることも可能です。
+
+#### ローカル環境でのビルド
+
+ご自身のパソコンに[Docker](https://www.docker.com/products/docker-desktop/)と[VS Code](https://code.visualstudio.com/)を準備することで、最も手軽かつ高速にキーマップの試行錯誤ができます。  
 GitHubアカウントは不要で、一度環境を構築すれば、約30秒でビルドが完了します。
 
 **準備:**
@@ -149,7 +180,7 @@ GitHubアカウントは不要で、一度環境を構築すれば、約30秒で
 1.  **[Visual Studio Code](https://code.visualstudio.com/)** をインストールします。
 2.  **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** をインストールし、起動しておきます。
 3.  VS Codeの拡張機能「**[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)**」をインストールします。
-4.  [zmk-config-LisMリポジトリ](https://github.com/4mplelab/zmk-config-LisM) をPCにクローン（またはzipでダウンロードして展開）します。
+4.  [zmk-config-LisMリポジトリ](https://github.com/4mplelab/zmk-config-LisM) をパソコンにクローン（またはzipでダウンロードして展開）します。
 
 **手順:**
 
@@ -158,35 +189,23 @@ GitHubアカウントは不要で、一度環境を構築すれば、約30秒で
     2.  画面右下に「Reopen in Container」という通知が表示されたら、そのボタンをクリックします。(初回起動時は環境構築のため数分かかります)
 
 2.  **キーマップの編集**  
-    コンテナ内の`config/lism.keymap`ファイルがキーマップの定義です。以下のいずれかの方法で編集します。
+    コンテナ内の`config/lism.keymap`ファイルがキーマップの定義です。
 
-    *   **Keymap Editorを利用する場合:**
-        1.  [Keymap Editor](https://nickcoutsos.github.io/keymap-editor/)を開きます。(GitHubでのサインインは不要です)
-        2.  `Source`から`Clipboard`を選択します。
-        3.  `Keyboard`から`New Keyboard`を選択します。
-        4.  `Keyboard`から`Custom`を選択し、`config/lism.json`を ドロップ（or 選択）します。
-        5.  `Keymap`の内容を削除し、`config/lism.keymap`をドロップ（or 内容をコピペ）します。
-        6.  エディタ上でキーマップを自由に作成・編集します。
-        7.  編集後、`Copy updated keymap`ボタンから`.keymap`ファイルの内容をコピーします。
-        8.  VS Codeで開いている`config/lism.keymap`ファイルに、コピーした内容を貼り付けて保存します。
-
-    *   **ファイルを直接編集する場合:**
-        VS Codeで`config/lism.keymap`を直接開き、[ZMKのキーコード](https://zmk.dev/docs/codes)を参考に編集します。
+    VS Codeで`config/lism.keymap`を直接開き、[ZMKのキーコード](https://zmk.dev/docs/codes)を参考に編集します。
 
 3.  **ファームウェアのビルド**  
     VS Codeのターミナル（`Terminal` > `New Terminal`）で、以下のいずれかのコマンドを実行します。
     *   **`make`**: 通常のファームウェアを全てビルドします。
     *   **`make single`**: ビルドしたいファームウェアを対話形式で選択します。
-    *   **`make all`**: ZMK Studio対応版を含む、全てのファームウェアをビルドします。
 
 4.  **ファームウェアの書き込み**  
     ビルドが完了すると、`firmware_builds`フォルダ内に`.uf2`ファイルが生成されます。  
     このファイルを、キーボードをブートローダーモードで起動して表示されるUSBドライブにコピーします。
 
-### 3. GitHub Actionsでのビルド
+#### GitHub Actionsでのビルド
 
 GitHubアカウントをお持ちの場合、リポジトリをフォークしてGitHub Actionsでビルドすることも可能です。  
-PCに開発環境を構築する必要はありませんが、ビルドに数分かかります。
+パソコンに開発環境を構築する必要はありませんが、ビルドに数分かかります。
 
 <details class="details-card">
     <summary>参考動画</summary>
@@ -207,33 +226,11 @@ PCに開発環境を構築する必要はありませんが、ビルドに数分
 2.  **Actionsの有効化**  
     フォークしたご自身のリポジトリの「Actions」タブを開き、「I understand my workflows, go ahead and enable them」ボタンを押してワークフローを有効化します。
 3.  **キーマップの編集**  
-    キーマップの編集は、Webブラウザ上で完結できます。
-
-    *   **Keymap Editorを利用する場合**  
-        [Keymap Editor](https://nickcoutsos.github.io/keymap-editor/)とご自身のGitHubアカウントを連携させることで、グラフィカルにキーマップを編集できます。  
-        編集後は、エディタの指示に従い変更をコミットしてください。
-
-    *   **ファイルを直接編集する場合**  
-        フォークしたリポジトリにある`config/lism.keymap`ファイルを、GitHub上で直接編集してコミットすることも可能です。
+    フォークしたリポジトリにある`config/lism.keymap`ファイルを、GitHub上で直接編集してコミットすることも可能です。
 4.  **ビルドの実行とダウンロード**  
     変更をコミットすると、自動的にGitHub Actionsでビルドが開始されます。  
     ビルドが完了したら、`Actions`→`Build ZMK firmware`→`最新のworkflow run`→`Artifacts`から`firmware`をダウンロードします。
 5.  **ファームウェアの書き込み**  
     zipファイルを解凍し、中の`.uf2`ファイルをキーボードに書き込みます。
 
-### 4. ZMK Studioの利用 (非推奨)
-
-[ZMK Studio](https://zmk.studio/)は、キーマップをリアルタイムで変更できるWebアプリケーションです。  
-手軽ですが、ファームウェアのメモリ使用量が増加するため、予期せぬ不具合が発生する可能性があり、**この方法は推奨されません。**
-
-**手順:**
-
-1.  **Studio対応ファームウェアの入手**  
-    ビルドして生成された`..._studio.uf2`という名前のファームウェアを使用します。
-2.  **ファームウェアの書き込み**  
-    入手したStudio対応`.uf2`ファイルをキーボードに書き込みます。
-3.  **ZMK Studioでの設定**
-    1.  [ZMK Studio](https://zmk.studio/)にアクセスします。
-    2.  Web BluetoothまたはWeb Serialでキーボードに接続します。
-    3.  ロックを解除します。（ロック解除方法は[DYA Studio利用時の注意事項](#1-dya-studio)と同様です）
-    4.  画面の指示に従い、キーマップを編集します。変更は即座に反映されます。
+</details>

@@ -1,20 +1,27 @@
 @import './base.css';
 
-/* Preserve the original guide's 15px rem baseline. */
-html { font-size: 93.75%; }
+/* 14px base: denser reading, closer to the reference guides. Sections are marked by the label and lines around h2 (rehype-section-labels). */
+html { font-size: 87.5%; }
 
 :root {
+  --num-bg: #b82a2a;
+  --num-edge: #6e0000;
+  --sec-rule: #cfcfcf;
+  --link: #2f64b4;
+  --key-fill: #ffffff;
+  --key-stroke: #c8c8c8;
+  --link-hover: #1d4c94;
   --sl-font: var(--site-font);
   --guide-heading-accent: var(--accent);
   --sl-content-width: 64rem;
   --sl-sidebar-width: 19.5rem;
   --guide-toc-width: 13rem;
   --sl-nav-height: 4.75rem;
-  --sl-line-height: 1.85;
+  --sl-line-height: 1.7;
   --sl-line-height-headings: 1.4;
   --sl-text-h1: clamp(2rem, 3.5vw, 3rem);
-  --sl-text-h2: 2rem;
-  --sl-text-h3: 1.5rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.15rem;
   --sl-text-h4: 1.125rem;
 }
 :root, :root[data-theme='light'] {
@@ -43,6 +50,7 @@ html { font-size: 93.75%; }
   --sl-color-gray-7: #1c1c1c;
   --sl-color-black: #181818;
 }
+:root[data-theme='dark'] { --num-bg: #cc4646; --num-edge: #7a0a0a; --sec-rule: #4a4a4a; --link: #8db4ea; --link-hover: #b3cdf3; --key-fill: #2c2c2c; --key-stroke: #4a4a4a; }
 :root[data-theme='light'] {
   --sl-color-white: #242424;
   --sl-color-gray-1: #333333;
@@ -75,46 +83,89 @@ header.header { backdrop-filter: blur(16px); }
 .content-panel { padding-block: 2.5rem; }
 h1 { letter-spacing: 0; font-weight: 700; }
 /* Reading rhythm: spacious prose, distinct chapter and step headings. */
-.sl-markdown-content { font-size: 1rem; letter-spacing: .025em; line-height: var(--sl-line-height); }
-.sl-markdown-content h2 {
-  margin-top: 4.5rem;
-  padding-left: 1rem;
-  border-left: 4px solid var(--guide-heading-accent);
-  font-weight: 700;
-  letter-spacing: .015em;
+.sl-markdown-content { font-size: 1rem; letter-spacing: 0; line-height: var(--sl-line-height); }
+/* Section heading (design I): [02] WORD ──── / heading / ────. The label is added by rehype-section-labels. */
+.sl-markdown-content .sec-label {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 5rem;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  line-height: 1;
+  color: var(--guide-heading-accent);
 }
-.sl-markdown-content > h2:first-child { margin-top: 0; }
-.sl-markdown-content h3 {
-  position: relative;
-  padding-left: 1.25rem;
-  margin-top: 3rem;
-  margin-bottom: 1.25rem;
+.sl-markdown-content .sec-label:first-child { margin-top: 0; }
+.sl-markdown-content .sec-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: .02em;
 }
-.sl-markdown-content h3::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: .7em;
-  width: .65rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--guide-heading-accent);
+.sl-markdown-content .sec-word { font-size: 11px; font-weight: 500; letter-spacing: .18em; }
+.sl-markdown-content .sec-line { flex: 1; height: 1px; background: var(--sec-rule); }
+.sl-markdown-content .sec-label + .sl-heading-wrapper.level-h2 {
+  margin-top: .85rem;
+}
+.sl-markdown-content h2 { font-weight: 700; letter-spacing: .015em; }
+/* Body text a little lighter than headings, so headings stand out without being large. */
+.sl-markdown-content { color: color-mix(in srgb, var(--text) 80%, var(--bg)); }
+:root[data-theme='light'] .sl-markdown-content { color: color-mix(in srgb, var(--text) 90%, var(--bg)); }
+.sl-markdown-content :is(h1, h2, h3, h4, h5, strong, b, th) { color: var(--text); }
+.sl-markdown-content .sl-heading-wrapper.level-h3 { margin-top: 3rem; margin-bottom: 1.25rem; }
+.sl-markdown-content h3 { font-weight: 700; letter-spacing: .02em; }
+/* Sub heading: section number continued ("02-1") and a short accent line. */
+.sl-markdown-content h3[data-sn]::before {
+  content: attr(data-sn);
+  display: inline-block;
+  margin-right: .6rem;
+  padding-right: 20px;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  vertical-align: .2em;
+  color: var(--guide-heading-accent);
+  background: linear-gradient(currentColor, currentColor) no-repeat right center / 12px 1px;
 }
 .sl-markdown-content :is(h2, h3) + :is(p, ul, ol) { margin-top: 1rem; }
 /* Prose spacing must not affect tab/navigation lists marked not-content. */
-.sl-markdown-content li + li:not(:where(.not-content *)) { margin-top: .7rem; }
+.sl-markdown-content li + li:not(:where(.not-content *)) { margin-top: .35rem; }
 .sl-markdown-content li > p + p { margin-top: 1rem; }
 .sl-markdown-content :is(pre, code) { letter-spacing: normal; }
+/* Inline code: flat key outline, same as design I (1px border, 2px bottom, no fill). */
+.sl-markdown-content code:not(:where(.not-content *, pre *)) {
+  display: inline-block;
+  padding: 0 7px;
+  line-height: 19px;
+  border: 1px solid var(--sec-rule);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: none;
+  font-family: 'Roboto Mono', 'Zen Kaku Gothic New', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text);
+  vertical-align: .05em;
+}
 .sidebar-content a { line-height: 1.65; padding-block: .45rem; }
 .sl-markdown-content p { margin-top: 1.25rem; }
-.sl-markdown-content a:not(.not-content a) { text-underline-offset: .22em; }
+/* Links: soft blue, no underline. In dark mode a faint glow, a little stronger on hover. External links end with the open-in-new mark. */
+.sl-markdown-content a:not(.not-content a) { color: var(--link); font-weight: 500; text-decoration: none; transition: color .15s, text-shadow .15s; }
+.sl-markdown-content a:not(.not-content a):hover { color: var(--link-hover); }
+:root[data-theme='dark'] .sl-markdown-content a:not(.not-content a) { text-shadow: 0 0 8px rgb(122 170 240 / .25); }
+:root[data-theme='dark'] .sl-markdown-content a:not(.not-content a):hover { text-shadow: 0 0 10px rgb(122 170 240 / .5); }
+.sl-markdown-content .ext-icon { display: inline-block; width: .9em; height: .9em; margin-left: .2em; vertical-align: -.08em; color: inherit; opacity: .7; }
 .sl-markdown-content img { border-radius: 8px; }
 .sl-markdown-content table { width: 100%; font-size: .9rem; line-height: 1.8; }
 .sl-markdown-content th { background: var(--soft); font-weight: 500; }
 .sl-markdown-content :is(td, th) { padding: .8rem 1rem; border-color: var(--border); }
-.starlight-aside { border-radius: 6px; box-shadow: none; padding: 1.1rem 1.25rem; }
+.starlight-aside { border-radius: 6px; padding: 1.1rem 1.25rem; }
 .starlight-aside .starlight-aside__title { font-size: 1rem; }
 starlight-tabs [role='tab'] { font-size: .9rem; padding: .8rem 1rem; }
 starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--text); }
@@ -122,14 +173,28 @@ starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--text); }
 @media (max-width: 50rem) {
   :root { --sl-nav-height: 4rem; }
   .content-panel { padding-block: 1.75rem; }
-  .sl-markdown-content h2 { margin-top: 3.5rem; }
-  .sl-markdown-content h3 { margin-top: 2.5rem; }
+  .sl-markdown-content .sec-label { margin-top: 3.5rem; }
+  .sl-markdown-content .sl-heading-wrapper.level-h3 { margin-top: 2.5rem; }
 }
 
 /* Tint only the background; keep warning text and icons fully opaque. */
 .starlight-aside {
   background-color: color-mix(in srgb, var(--sl-color-asides-border) 8%, transparent);
 }
+
+/* Frame like Keeb Studio's notices: a thin edge in the notice colour around the tinted box. */
+.starlight-aside {
+  border: 1px solid color-mix(in srgb, var(--sl-color-asides-border) 35%, transparent);
+  border-inline-start: .25rem solid var(--sl-color-asides-border);
+  box-shadow: 0 0 14px -4px color-mix(in srgb, var(--sl-color-asides-border) 45%, transparent);
+}
+/* Light background: a softer glow. */
+:root[data-theme='light'] .starlight-aside { box-shadow: 0 0 12px -4px color-mix(in srgb, var(--sl-color-asides-border) 30%, transparent); }
+/* The title is a <p>: without this the prose paragraph margin pushes it down. */
+.sl-markdown-content .starlight-aside__title { margin-top: 0; }
+/* An aside with only a title is a one-line notice: same box, less padding. */
+.starlight-aside:not(:has(.starlight-aside__content > *)) { padding-block: .7rem; }
+.starlight-aside:not(:has(.starlight-aside__content > *)) .starlight-aside__content { display: none; }
 
 /* Numbered steps use their own number instead of an extra decorative marker. */
 .sl-markdown-content .step-heading {
@@ -138,21 +203,21 @@ starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--text); }
 }
 .sl-markdown-content .step-heading::before { content: none; }
 .sl-markdown-content .step-number {
-  color: var(--on-accent);
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  margin-inline-end: .6rem;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border-bottom: 2px solid var(--num-edge);
+  background: var(--num-bg);
+  color: #fff;
+  font-size: 11px;
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.1em;
-  min-height: 2.1em;
-  padding: .2em .55em;
-  margin-inline-end: .65em;
-  border: 1px solid var(--guide-heading-accent);
-  border-radius: .45em;
-  background: var(--guide-heading-accent);
-  font-size: .75em;
-  line-height: 1.4;
-  vertical-align: middle;
+  line-height: 1;
+  vertical-align: .15em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -177,3 +242,33 @@ starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--text); }
     --sl-content-margin-inline: auto;
   }
 }
+
+/* Key hint (same drawing as Keeb Studio's unlock map): hold = thick frame, press = red, blinking. */
+.keyhint { margin: 1.25rem 0 0; }
+.keyhint svg { display: block; width: 100%; max-width: 400px; height: auto; }
+.keyhint rect { fill: var(--key-fill); stroke: var(--key-stroke); stroke-width: 4; }
+.keyhint .kh-hold { stroke: var(--text); stroke-width: 9; }
+.keyhint .kh-press { fill: var(--num-bg); stroke: var(--num-bg); animation: kh-blink 2s ease-in-out infinite; }
+@keyframes kh-blink { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .keyhint .kh-press { animation: none; } }
+.keyhint figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .5rem; font-size: 11px; color: var(--muted); }
+.keyhint figcaption span { display: inline-flex; align-items: center; gap: .35rem; }
+.keyhint figcaption i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; }
+.keyhint .kh-l-hold { border: 2.5px solid var(--text); background: var(--key-fill); }
+.keyhint .kh-l-press { background: var(--num-bg); }
+
+/* OGP cards (shared base-shop stylesheet is white): follow the theme. */
+:root[data-theme='dark'] .ogp-card { background: var(--soft); border-color: var(--border); box-shadow: none; }
+:root[data-theme='dark'] .ogp-card__title { color: var(--text); }
+:root[data-theme='dark'] :is(.ogp-card__description, .ogp-card__url) { color: var(--muted); }
+:root[data-theme='dark'] .ogp-card__image { background: var(--bg); }
+
+/* OGP card: narrower than the text column and centred, so it stands out from the prose. */
+.ogp-card-target { max-width: 720px; margin: 2rem auto; }
+
+/* OGP card, wide variant (design J): the OGP image at its own 1200×630 on top, title, description and URL below.
+   Not used yet; opt in with <div class="ogp-card-target no-style is-wide">. */
+.ogp-card-target.is-wide { max-width: 440px; margin: 2rem auto; }
+.ogp-card-target.is-wide .ogp-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.ogp-card-target.is-wide .ogp-card__image { width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 0; }
+.ogp-card-target.is-wide .ogp-card__content { padding: .9rem 1.1rem 1rem; }
