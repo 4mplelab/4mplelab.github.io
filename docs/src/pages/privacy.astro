@@ -1,0 +1,40 @@
+---
+import BrandPage from '../layouts/BrandPage.astro';
+// Google アナリティクスの利用規約で必要な開示（使っていること・Cookie・集める情報・止める方法）。4mple Keeb Studio の /privacy と同じ内容。
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<BrandPage title="プライバシーポリシー" description="4mple Labのサイトでのアクセス解析（Google アナリティクス）について説明します。">
+<section class="prose">
+<h1>プライバシーポリシー</h1>
+<p class="date">2026 年 12 月 11 日 制定</p>
+
+<h2>アクセス解析</h2>
+<p>このサイトは、使われ方を知って改善するために、Google アナリティクスを使っています。<br />Google アナリティクスは Cookie を使い、次の情報を集めます。</p>
+<ul>
+<li>開いたページと、その順番・時間</li>
+<li>おおよその地域（国・都市）</li>
+<li>ブラウザ・OS・端末の種類、画面の大きさ</li>
+<li>このサイトに来る前に見ていたページ</li>
+</ul>
+<p>名前やメールアドレスなど、個人を特定する情報は集めません。<br />集めた情報は Google LLC が処理します。</p>
+<p><a href="https://policies.google.com/technologies/partner-sites?hl=ja" {...ext}>Google によるデータの使用について ↗</a></p>
+
+<h2>止める方法</h2>
+<p>ブラウザで Cookie を無効にするか、Google のアドオンを入れると、Google アナリティクスに送られなくなります。</p>
+<p><a href="https://tools.google.com/dlpage/gaoptout?hl=ja" {...ext}>Google アナリティクス オプトアウト アドオン ↗</a></p>
+
+<h2>お問い合わせ</h2>
+<p>このページについてのお問い合わせは、GitHub の Issues へどうぞ。</p>
+<p><a href="https://github.com/4mplelab/4mplelab.github.io/issues" {...ext}>GitHub Issues ↗</a></p>
+</section>
+</BrandPage>
+<style>
+ .prose { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+ .prose h1 { font-size: 28px; margin: 0 0 8px; }
+ .prose h2 { font-size: 20px; margin: 40px 0 12px; }
+ .prose p { line-height: 1.8; }
+ .prose .date { font-size: 13px; margin: 0; }
+ .prose li { line-height: 2; color: var(--muted); }
+ .prose a { text-decoration: underline; text-underline-offset: 4px; }
+ @media (max-width: 799px) { .prose { padding: 32px 16px; } }
+</style>
