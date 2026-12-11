@@ -217,3 +217,8 @@ details.faq-item:target { border-color: var(--sl-color-accent); }
 @media (max-width: 50rem) {
   details.faq-item .faq-a { padding-left: 0; }
 }
+
+/* Starlight 0.43 から日本語に text-autospace: normal が付き、和文と英数字の間が空くようになった。今までの組み方のまま */
+[lang]:where(:lang(ja)) {
+	text-autospace: no-autospace;
+}
