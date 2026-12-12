@@ -346,6 +346,18 @@ Chirakey（押したキーを表示するアプリ）は、4mple Keeb Studio と
 
 </div>
 </details>
+<details class="faq-item" id="q-unknown-key">
+<summary><span class="faq-mark">Q</span>キーマップに「Unknown」と出るキーがある</summary>
+<div class="faq-a">
+
+オレンジの破線で「Unknown」と出るキーは、キーボードに保存されている割り当てが、いまのファームウェアにない動作を指しています。以前のファームウェアや、ほかのアプリで割り当てて保存したときに起きます。
+
+このキーは押しても何も起きません。4mple Keeb Studio でそのキーを選んで割り当て直し、「キーボードに保存」を押してください。
+
+ファームウェアのキーマップ自体は変わっていません。保存した割り当てをすべて消して元に戻すには、[リセット](../how2#リセット)します（ほかの保存した設定や、接続先の登録も消えます）。
+
+</div>
+</details>
 <details class="faq-item">
 <summary><span class="faq-mark">Q</span>別のパソコンで開くと、自分の設定が出ない</summary>
 <div class="faq-a">
