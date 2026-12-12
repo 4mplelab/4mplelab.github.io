@@ -446,6 +446,8 @@ PC の入力の設定が日本語（JIS）だと、記号がずれます（`Shif
 PC の設定を変えられないときは、4mple Keeb Studio の「接続」で、その接続先の「配列」を **JIS** にします。
 キーマップは US のままで、記号が正しく入力できます。
 
+![4mple Keeb Studio の接続の画面。接続先ごとに配列（US / JIS）と Ctrl の入れ替えを選ぶ](img/keeb-studio-connection-jis.jpg)
+
 - 接続先ごとに選べるので、家の Mac は US、会社の PC は JIS のように使い分けられます
 - 同じ画面の「Ctrl の入れ替え」で、Ctrl と Cmd（Windows では Win）を入れ替えることもできます
 - 画面の上の `JIS` / `US` を押すと、一時的に切り替えられます
