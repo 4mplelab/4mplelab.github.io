@@ -436,6 +436,24 @@ Device レイヤーには、次のキーがあります（標準のキーマッ�
 
 </div>
 </details>
+<details class="faq-item" id="q-jis">
+<summary><span class="faq-mark">Q</span>記号がずれて入力される（JIS 設定の PC）</summary>
+<div class="faq-a">
+
+LisM は US 配列のキーとして送ります。
+PC の入力の設定が日本語（JIS）だと、記号がずれます（`Shift` + `2` で `@` ではなく `"` が出る、など）。
+
+PC の設定を変えられないときは、4mple Keeb Studio の「接続」で、その接続先の「配列」を **JIS** にします。
+キーマップは US のままで、記号が正しく入力できます。
+
+- 接続先ごとに選べるので、家の Mac は US、会社の PC は JIS のように使い分けられます
+- 同じ画面の「Ctrl の入れ替え」で、Ctrl と Cmd（Windows では Win）を入れ替えることもできます
+- 画面の上の `JIS` / `US` を押すと、一時的に切り替えられます
+
+対応した FW が必要です。
+
+</div>
+</details>
 <details class="faq-item">
 <summary><span class="faq-mark">Q</span>日本語入力（かな／英数）を切り替えたい</summary>
 <div class="faq-a">
