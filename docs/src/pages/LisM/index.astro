@@ -12,6 +12,8 @@ import blackCopper from '../../assets/product/black-copper.jpg';
 import redBlack from '../../assets/product/20261002_180000_red-black-white.png';
 import specDiagram from '../../assets/product/20261002_180000_spec-light-white.png';
 import specDiagramDark from '../../assets/product/20261002_171000_lism-spec-dark-wide.png';
+import studioLight from '../../assets/product/keeb-studio-keymap-light.jpg';
+import studioDark from '../../assets/product/keeb-studio-keymap-dark.jpg';
 const base = '/LisM';
 const shop = 'https://shop.4mple-lab.com/items/119269662';
 const description = '親指の1Uを自分らしく。LisMは左右それぞれの親指位置のモジュールを交換できる、コンパクトな分割キーボードです。';
@@ -80,13 +82,17 @@ const modules = [
   <section class="section soft"><div class="wrap">
    <p class="eyebrow">ROOM TO CUSTOMIZE</p><h2>中身も見た目も<br />あなたの道具に</h2>
    <Image class="wide-photo" src={caseColors} alt="白・ライトグレー・グレー・黒のLisMケースを重ねたカラーバリエーション" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" />
-   <div class="three-grid"><article><h3>キーの役割を変える</h3><p>ZMKファームウェアに対応。ブラウザのアプリ 4mple Keeb Studio で、キーマップやモジュールの切り替えを変えられます。</p><a href={`${base}/firmware/#キーボードの設定を変える`}>4mple Keeb Studio について →</a></article><article><h3>手入れをしやすく</h3><p>本体ケースはネジレス構造。内部にアクセスしやすく、メンテナンスにも配慮しています。一部モジュールにはネジを使用します。</p><a href={`${base}/build_guides/`}>組み立て方を見る →</a></article><article><h3>好きな色でつくる</h3><p>ケースの3Dデータを公開。自分で印刷して、用意されたカラー以外の組み合わせも楽しめます。</p><a href="https://github.com/4mplelab/LisM/tree/main/3d-data" target="_blank" rel="noopener noreferrer">3Dデータを見る ↗</a></article></div>
+   <div class="three-grid"><article><h3>キーの役割を変える</h3><p>ZMKファームウェアに対応。ブラウザのアプリ 4mple Keeb Studio で、キーマップやモジュールの切り替えを変えられます。</p><a href="#keeb-studio">4mple Keeb Studio について ↓</a></article><article><h3>手入れをしやすく</h3><p>本体ケースはネジレス構造。内部にアクセスしやすく、メンテナンスにも配慮しています。一部モジュールにはネジを使用します。</p><a href={`${base}/build_guides/`}>組み立て方を見る →</a></article><article><h3>好きな色でつくる</h3><p>ケースの3Dデータを公開。自分で印刷して、用意されたカラー以外の組み合わせも楽しめます。</p><a href="https://github.com/4mplelab/LisM/tree/main/3d-data" target="_blank" rel="noopener noreferrer">3Dデータを見る ↗</a></article></div>
    <div class="product-gallery">
     <figure><Image src={redBlack} alt="赤と黒のトラックボールを組み合わせた白いLisM" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" /><figcaption>白いケースに、赤と黒のトラックボールを。</figcaption></figure>
     <figure><Image src={blackCopper} alt="黒いキーキャップと銅の縁取りを組み合わせたLisM" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" /><figcaption>黒と銅を組み合わせた外観。</figcaption></figure>
    </div>
    <p class="note">写真は色や構成の一例です。旧仕様のケースを含みます。</p>
   </div></section>
+  <section id="keeb-studio" class="section wrap split studio">
+   <div class="studio-shot"><Image class="studio-image-light" src={studioLight} alt="4mple Keeb Studio でキーの役割を選んでいる画面" widths={[640, 972]} sizes="(max-width: 760px) 100vw, 60vw" /><Image class="studio-image-dark" src={studioDark} alt="4mple Keeb Studio でキーの役割を選んでいる画面（ダーク）" widths={[640, 972]} sizes="(max-width: 760px) 100vw, 60vw" /></div>
+   <div><p class="eyebrow">4MPLE KEEB STUDIO</p><h2>設定は<br />ブラウザで</h2><p class="lead">キーマップも、モジュールも、<br />FW の更新も。</p><p>4mple Keeb Studio は、LisM の設定をブラウザから変えるアプリです。キーマップ・コンボ・判定時間・LED などを、FW を書き換えずに変えられます。インストールは要りません。</p><p>FW の更新も、USB でつないで「最新にする」を押すだけ（v2.2.0 以降）。ダウンロードもドライブへのコピーも要りません。</p><div class="actions"><a class="button" href="https://4mple-keeb-studio.pages.dev/" target="_blank" rel="noopener noreferrer">4mple Keeb Studio を開く ↗</a><a class="button secondary" href={`${base}/firmware/`}>使い方を見る →</a></div><p class="studio-note">Chrome・Edge で動きます。</p></div>
+  </section>
   <section id="specs" class="section wrap specs"><div><p class="eyebrow">SPECIFICATIONS</p><h2>小さなボディの<br />基本仕様</h2></div><dl><div><dt>キー数</dt><dd>40キー（最大42キー）</dd></div><div><dt>配列</dt><dd>オーソリニア／17mmピッチ</dd></div><div><dt>対応スイッチ</dt><dd>Kailh Choc V1 / V2</dd></div><div><dt>サイズ</dt><dd>W 109 × D 75 × H 17.5 mm<small>高さはキートップまで</small></dd></div><div><dt>重量</dt><dd>左右合計 約200g<small>14mmボール・垂直エンコーダー構成時</small></dd></div><div><dt>ファームウェア</dt><dd>ZMK<small>将来的なRMK対応も検討中</small></dd></div></dl><div class="spec-diagram"><Image class="spec-image-light" src={specDiagram} alt="LisMのサイズと仕様を示す図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /><Image class="spec-image-dark" src={specDiagramDark} alt="黒いLisMの構成例と寸法・重量を示す仕様図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /></div></section>
   <section class="section soft"><div class="wrap"><p class="eyebrow">SEE IT IN ACTION</p><h2>使うところを<br />見てみよう</h2><p class="lead">にょろ様に制作・ナレーションいただいた、LisMの使用感を紹介する動画です。</p>
    <div class="video"><iframe loading="lazy" src="https://www.youtube.com/embed/7TakXXCns3c" title="LisM 使用感 — にょろ様" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>

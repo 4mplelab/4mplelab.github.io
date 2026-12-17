@@ -470,3 +470,13 @@ dl>div {
 .spec-image-dark { aspect-ratio:16 / 9; object-fit:cover; }
 
 .hero-photo { aspect-ratio:16 / 9; object-fit:cover; }
+
+/* 4mple Keeb Studio: the screenshot on the left, in the theme the page shows. */
+.studio { grid-template-columns:1.4fr 1fr; }
+.studio-shot img { width:100%; height:auto; border:1px solid var(--border); }
+.studio-image-dark { display:none; }
+:root[data-theme="dark"] .studio-image-light { display:none; }
+:root[data-theme="dark"] .studio-image-dark { display:block; }
+.studio .actions { margin-top:24px; }
+.studio-note { font-size:12px !important; margin-top:10px; }
+@media (max-width:760px) { .studio { grid-template-columns:1fr; } }
