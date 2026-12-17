@@ -718,6 +718,12 @@ macOS では、`LANG1` がかな、`LANG2` が英数になります。
 <summary><span class="faq-mark">Q</span>ファームウェアの更新手順を教えて</summary>
 <div class="faq-a">
 
+**v2.2.0 以降**は、4mple Keeb Studio の「本体」の画面で **「最新にする」** を押すだけです。
+右手を USB でつなぎ、ロックを解除してから押してください。右手が終わると、左手につなぎ替えるよう案内が出ます。
+詳しくは[ブラウザから最新にする](../firmware#ブラウザから最新にするv220-以降)を参照してください。
+
+**v2.1.1 以前**からは、次の手順で書き込みます（一度更新すれば、次からはブラウザから更新できます）。
+
 <div class="rich rich-in flow">
 <div class="flow-step"><span class="flow-n">1</span><span class="flow-t">zip を保存</span><span class="flow-d">ビルド済みファームウェアから</span></div>
 <div class="flow-step"><span class="flow-n">2</span><span class="flow-t">ブートローダーモード</span><span class="flow-d">ドライブが出る</span></div>
