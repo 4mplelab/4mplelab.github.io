@@ -14,6 +14,9 @@ import fwPick from './img/keeb-studio-fw-pick.jpg';
 import fwWrite from './img/keeb-studio-fw-write.jpg';
 import fwPlug from './img/keeb-studio-fw-plug.jpg';
 import fwDone from './img/keeb-studio-fw-done.jpg';
+import fwSelf from './img/keeb-studio-fw-self.jpg';
+import fwSelfDone from './img/keeb-studio-fw-self-done.jpg';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 LisMはZMKファームウェアを使用しています。  
 キーマップやモジュールの切り替えなどのキーボードの設定は、ブラウザのアプリ **4mple Keeb Studio** で変えられます。  
@@ -84,13 +87,6 @@ USB でつなぐときは、解除しなくてもつながります。
 v2.2.0 以降のファームウェアは、4mple Keeb Studio の「本体」の画面から更新できます。  
 ファイルのダウンロードも、ドライブへのコピーも、リセットボタンの 2 度押しも要りません。設定（キーマップ・コンボ・BLE の登録など）は残ります。
 
-<div class="rich rich-in flow">
-<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">「最新にする」を押す</span><span class="flow-d">右手を USB でつなぎ、ロックを解除して</span></div>
-<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">接続を許可する</span><span class="flow-d">はじめてのときだけ</span></div>
-<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">書き込みを待つ</span><span class="flow-d">ケーブルを抜かずに</span></div>
-<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">左手につなぎ替える</span><span class="flow-d">「左手をつないだ」を押す</span></div>
-</div>
-
 **用意するもの**
 
 - データ通信のできる USB ケーブル（充電専用のケーブルでは、キーボードが見つかりません）
@@ -98,12 +94,64 @@ v2.2.0 以降のファームウェアは、4mple Keeb Studio の「本体」の�
 
 <KeyHint kind="unlock" />
 
+手順は、いま入っているファームウェアで変わります。4mple Keeb Studio の「本体」の画面の説明にも、どちらかが出ます。
+
+| いまの版 | 更新のしかた | 時間の目安 |
+| :--- | :--- | :--- |
+| v2.2.2 以降（自己更新版） | キーボードが新しいファームウェアを受け取って、自分で書き換えます。待つだけで、ケーブルの差し替えも、一覧から選ぶ操作もありません | 2〜3 分（左手を USB で送ると約 1 分） |
+| v2.2.0〜v2.2.1（書き込みモード更新版） | キーボードを書き込みモードにして書き込みます。右手のあと、左手につなぎ替えます。v2.2.2 に上げるときも、この手順です | 約 3 分（書き込みは片手 約 30 秒） |
+
+<Tabs>
+<TabItem label="自己更新版（v2.2.2 以降）">
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">「最新にする」を押す</span><span class="flow-d">右手を USB でつなぎ、ロックを解除して</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">左手に送る</span><span class="flow-d">右手を通して無線で（約 2 分）</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">右手に送る</span><span class="flow-d">終わると右手が再起動（約 20 秒）</span></div>
+<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">完了</span><span class="flow-d">「閉じる」を押す</span></div>
+</div>
+
 #### 1. 「最新にする」を押す
 
 右手を USB でつなぎ、[4mple Keeb Studio](https://4mple-keeb-studio.pages.dev/) でつないでロックを解除します。  
 「本体」の画面で、左右の版と最新の版を確かめて、**「最新にする」** を押します。
 
 <Image src={fwDevice} alt="4mple Keeb Studio の本体の画面。左右の版と最新の版、「最新にする」のボタン" />
+
+#### 2. 待つ
+
+左手 → 右手の順に書き込みます。左手は、右手を通して無線で受け取ります。
+
+<Image src={fwSelf} alt="右手を通して左手に送っている更新の画面" />
+
+:::caution[終わるまで、両手とも電源を切らず、右手のケーブルを抜かないでください]
+右手が再起動すると、4mple Keeb Studio の後ろの画面ははじめの画面に戻ります。故障ではありません。更新の画面はそのまま続きます。
+:::
+
+急ぐときは **「左手を USB でつないで送る（速い）」** を押します。右手のあとで左手を USB でつなぐと、10 秒ほどで終わります（はじめては、一覧で「LisM」を選びます）。
+
+#### 3. 完了
+
+<Image src={fwSelfDone} alt="両手の書き込みが終わった更新の画面" />
+
+「閉じる」を押し、右手をつなぎ直すと、左右の版を確かめられます。
+
+</TabItem>
+<TabItem label="書き込みモード更新版（v2.2.0〜v2.2.1）">
+
+<div class="rich rich-in flow">
+<div class="flow-step"><span class="flow-n">1</span><span class="flow-t">「最新にする」を押す</span><span class="flow-d">右手を USB でつなぎ、ロックを解除して</span></div>
+<div class="flow-step"><span class="flow-n">2</span><span class="flow-t">接続を許可する</span><span class="flow-d">はじめてのときだけ</span></div>
+<div class="flow-step"><span class="flow-n">3</span><span class="flow-t">書き込みを待つ</span><span class="flow-d">ケーブルを抜かずに</span></div>
+<div class="flow-step"><span class="flow-n">4</span><span class="flow-t">左手につなぎ替える</span><span class="flow-d">「左手をつないだ」を押す</span></div>
+</div>
+
+v2.2.2（自己更新版）に上げるときも、この手順です。次の更新からは、自己更新になります。
+
+#### 1. 「最新にする」を押す
+
+右手を USB でつなぎ、[4mple Keeb Studio](https://4mple-keeb-studio.pages.dev/) でつないでロックを解除します。  
+「本体」の画面で、左右の版と最新の版を確かめて、**「最新にする」** を押します。
 
 #### 2. はじめてのときは、ブラウザで接続を許可する
 
@@ -114,7 +162,8 @@ v2.2.0 以降のファームウェアは、4mple Keeb Studio の「本体」の�
 :::caution[一覧では「XIAO nRF52840」で始まる項目を選びます（「LisM」ではありません）]
 書き込みモードになったキーボードは、別の名前の機器として出ます。項目を選んで「接続」を押してください。  
 迷ったら、一覧を開いたままケーブルを抜き差しして、出たり消えたりする項目を選びます。  
-はじめての更新では、この一覧が **3 回** 出ます（右手の書き込みモード、左手、左手の書き込みモード）。次の更新からは出ません。
+はじめての更新では、この一覧が **3 回** 出ます（右手の書き込みモード、左手、左手の書き込みモード）。次の更新からは出ません。  
+書き込み中のキーボードは使えないので、マウスやほかのキーボードで選んでください。
 :::
 
 #### 3. 書き込みを待つ
@@ -141,10 +190,13 @@ Mac で「ディスクの不正な取り出し」と出ることがあります�
 
 「閉じる」を押し、右手をつなぎ直すと、左右の版を確かめられます。
 
+</TabItem>
+</Tabs>
+
 <details class="details-card">
 <summary>ほかの更新のしかた・うまくいかないとき</summary>
 
-- **設定をすべて消して最新にする**：キーマップなどがおかしくなり、元に戻らないときに使います（設定はすべて消えます）。「本体」の画面の下にあります。
+- **設定をすべて消して最新にする**：キーマップなどがおかしくなり、元に戻らないときに使います（設定はすべて消えます）。「本体」の画面の下にあります。自己更新版でも、書き込みモード更新版の手順になります。
 - **ファームウェア更新ページ**：4mple Keeb Studio を使わずに、[ファームウェア更新ページ](https://4mplelab.github.io/zmk-feature-web-firmware-updater/)からも同じように更新できます。
 - **一覧にキーボードが出ない**：別の USB ケーブルにしてください（充電専用のことがよくあります）。ハブを通さずにつなぐのも試してください。
 - **書き込みモードの項目が出ない**：キーボードを抜き差しして、もう一度「最新にする」を押してください。
