@@ -6,13 +6,21 @@ import ProductHeader from '../../components/ProductHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import heroLight from '../../assets/product/hero-cg-light.png';
 import heroDark from '../../assets/product/hero-cg-dark.png';
-import allModules from '../../assets/product/20261002_184500_modules-centered.png';
+import bodyLight from '../../assets/product/modules-body-cg-light.png';
+import bodyDark from '../../assets/product/modules-body-cg-dark.png';
+import modulesLight from '../../assets/product/modules-cg-light.png';
+import modulesDark from '../../assets/product/modules-cg-dark.png';
 import black from '../../assets/product/20261002_180000_color-keycaps-white.png';
-import caseColors from '../../assets/product/20261002_180000_case-colors-white.png';
+import caseColors from '../../assets/product/case-colors-cg.png';
 import blackCopper from '../../assets/product/black-copper.jpg';
 import redBlack from '../../assets/product/20261002_180000_red-black-white.png';
-import specDiagram from '../../assets/product/20261002_180000_spec-light-white.png';
-import specDiagramDark from '../../assets/product/20261002_171000_lism-spec-dark-wide.png';
+import specLight from '../../assets/product/spec-cg-light.png';
+import specDark from '../../assets/product/spec-cg-dark.png';
+import frontLeftLight from '../../assets/product/spec-front-l-cg-light.png';
+import frontLeftDark from '../../assets/product/spec-front-l-cg-dark.png';
+import frontRightLight from '../../assets/product/spec-front-r-cg-light.png';
+import frontRightDark from '../../assets/product/spec-front-r-cg-dark.png';
+import specDims from '../../assets/product/spec-cg.json';
 import studioLight from '../../assets/product/keeb-studio-keymap-light.jpg';
 import studioDark from '../../assets/product/keeb-studio-keymap-dark.jpg';
 import viewerLight from '../../assets/product/viewer-3d-light.jpg';
@@ -27,6 +35,12 @@ const modules = [
  ['ロータリーエンコーダー', 'クリック付きの水平タイプと、5pin対応の垂直タイプ。'],
  ['キースイッチ', '親指にも、いつものキーを。ホットスワップには非対応です。'],
  ['4wayスティック', '親指の位置に、4方向の操作を。'],
+];
+// モジュールの画像は 8 等分のマスに 1 個ずつ並んでいる（cad の LisM/render/lism_scene.py の LIST と同じ順）
+const moduleNames = [['キースイッチ'], ['垂直ロータリー', 'エンコーダー'], ['水平ロータリー', 'エンコーダー'], ['4way', 'スティック'], ['トラックボール', '10mm'], ['トラックボール', '12mm'], ['トラックボール', '14mm'], ['トラックボール', '19mm']];
+const specs = [
+ { theme: 'light', name: '白いLisM', src: specLight, fronts: [frontLeftLight, frontRightLight], dims: specDims.light, switches: 'Lofree Hades', modules: ['Vertical Rotary Encoder', 'TrackBall 14mm'] },
+ { theme: 'dark', name: '黒いLisM', src: specDark, fronts: [frontLeftDark, frontRightDark], dims: specDims.dark, switches: 'Kailh Black Cloud', modules: ['TrackBall 12mm', '4way Stick'] },
 ];
 ---
 <!doctype html>
@@ -74,9 +88,12 @@ const modules = [
       <p>モジュールの交換には数分かかるため、頻繁に切り替えるよりも、じっくり使い比べることを想定しています。</p>
      </details>
     </div>
-    <Image class="wide-photo" style="aspect-ratio:16/9;object-fit:cover" src={allModules} alt="LisM本体と交換用モジュールの一覧。19mmトラックボールを含む構成" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" />
+    <div class="module-photo">
+     {[['light', bodyLight], ['dark', bodyDark]].map(([theme, src]) => <Image class={`cg-${theme}`} src={src} alt="親指のモジュールを外したLisM本体" widths={[640, 1120, 1600, 2240]} sizes="(max-width: 760px) 100vw, 1120px" />)}
+     <ul>{moduleNames.map((name, i) => <li><div class="module-cell" style={`--i:${i}`}>{[['light', modulesLight], ['dark', modulesDark]].map(([theme, src]) => <Image class={`cg-${theme}`} src={src} alt="" widths={[1120, 2240]} sizes="(max-width: 760px) 200vw, 1120px" />)}</div>{name.map((part) => <span>{part}</span>)}</li>)}</ul>
+    </div>
     <div class="module-grid">{modules.map(([title, text], i) => <article><span class="number">0{i + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
-    <p class="note">写真には旧仕様のケースを含みます。2026年10月1日販売分から、本体とモジュールの固定ははめ込み式に変更しています。</p>
+    <p class="note">2026年10月1日販売分から、本体とモジュールの固定ははめ込み式に変更しています。<br />このページの画像の一部は3DCGです。色や質感は実物と異なる場合があります。</p>
     <a class="text-link" href={`${base}/how2/`}>モジュールの交換方法 <span aria-hidden="true">→</span></a>
    </div>
   </section>
@@ -111,7 +128,17 @@ const modules = [
    </div>
    <p class="note">押すと、3D のデータ（約 5 MB）を読み込みます。色や質感は実物と異なる場合があります。<a class="viewer3d-open" href={`${base}/3d-viewer/`} target="_blank" rel="noopener">別のタブで大きく開く ↗</a></p>
   </div></section>
-  <section id="specs" class="section wrap specs"><div><p class="eyebrow">SPECIFICATIONS</p><h2>小さなボディの<br />基本仕様</h2></div><dl><div><dt>キー数</dt><dd>40キー（最大42キー）</dd></div><div><dt>配列</dt><dd>オーソリニア／17mmピッチ</dd></div><div><dt>対応スイッチ</dt><dd>Kailh Choc V1 / V2</dd></div><div><dt>サイズ</dt><dd>W 109 × D 75 × H 17.5 mm<small>高さはキートップまで</small></dd></div><div><dt>重量</dt><dd>左右合計 約200g<small>14mmボール・垂直エンコーダー構成時</small></dd></div><div><dt>ファームウェア</dt><dd>ZMK<small>将来的なRMK対応も検討中</small></dd></div></dl><div class="spec-diagram"><Image class="spec-image-light" src={specDiagram} alt="LisMのサイズと仕様を示す図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /><Image class="spec-image-dark" src={specDiagramDark} alt="黒いLisMの構成例と寸法・重量を示す仕様図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /></div></section>
+  <section id="specs" class="section wrap specs"><div><p class="eyebrow">SPECIFICATIONS</p><h2>小さなボディの<br />基本仕様</h2></div><dl><div><dt>キー数</dt><dd>40キー（最大42キー）</dd></div><div><dt>配列</dt><dd>オーソリニア／17mmピッチ</dd></div><div><dt>対応スイッチ</dt><dd>Kailh Choc V1 / V2</dd></div><div><dt>サイズ</dt><dd>W 109 × D 75 × H 17 mm<small>高さはキートップまで（LAK 17mmのキーキャップの場合）</small></dd></div><div><dt>重量</dt><dd>左右合計 約200g<small>14mmボール・垂直エンコーダー構成時</small></dd></div><div><dt>ファームウェア</dt><dd>ZMK</dd></div></dl>{specs.map(({ theme, name, src, fronts, dims, switches, modules }) => <div class={`spec-diagram cg-${theme}`}>
+   <div class="spec-figure"><Image src={src} alt={`${name}の寸法。幅109mm、奥行き75mm`} widths={[640, 1120, 1600, 2240]} sizes="(max-width: 760px) 100vw, 1120px" />
+    <svg viewBox="0 0 1000 500" aria-hidden="true">{dims.top.map(({ label, points: [[x1, y1], [x2, y2]], text: [x, y] }) => <g><line x1={x1 * 1000} y1={y1 * 500} x2={x2 * 1000} y2={y2 * 500} /><circle cx={x1 * 1000} cy={y1 * 500} r="2.5" /><circle cx={x2 * 1000} cy={y2 * 500} r="2.5" /><text x={x * 1000} y={y * 500}>{label}<tspan> mm</tspan></text></g>)}</svg></div>
+   <div class="spec-detail">
+    <dl class="spec-config"><div><dt>KeySwitches</dt><dd>{switches}</dd></div><div><dt>KeyCaps</dt><dd>LAK 17mm</dd></div><div><dt>Battery</dt><dd>LiPo 302040</dd></div><div><dt>Case</dt><dd>Left: Flat Design<br />Right: Floating Design</dd></div><div><dt>Module</dt><dd>Left: {modules[0]}<br />Right: {modules[1]}</dd></div></dl>
+    <div class="spec-fronts">{[['Left', dims.L], ['Right', dims.R]].map(([side, lines], i) => <div class="spec-figure"><Image src={fronts[i]} alt={`${side === 'Left' ? '左' : '右'}を正面から見た高さ。キートップ${lines[0].label}mm、ケース${lines[1].label}mm、モジュール${lines[2].label}mm`} widths={[640, 1120, 1600]} sizes="(max-width: 760px) 100vw, 680px" />
+     <svg viewBox="0 0 1000 266" aria-hidden="true"><line x1={Math.min(...lines.map((d) => d.points[1][0])) * 1000 - 12} y1={lines[0].points[1][1] * 266} x2={Math.max(...lines.map((d) => d.points[1][0])) * 1000 + 12} y2={lines[0].points[1][1] * 266} />
+      {lines.map(({ label, points: [[x, top], [, floor], [start]] }, n) => <g><line class="ext" x1={start * 1000} y1={top * 266} x2={x * 1000} y2={top * 266} /><line x1={x * 1000} y1={top * 266} x2={x * 1000} y2={floor * 266} /><path d={`M${x * 1000 - 4} ${top * 266 + 9}l4-9 4 9zM${x * 1000 - 4} ${floor * 266 - 9}l4 9 4-9z`} /><text x={(n === 2 ? start : x) * 1000} y={n === 2 ? Math.min(top, lines[0].points[0][1]) * 266 - 10 : floor * 266 + 27}>{label}<tspan> mm</tspan></text></g>)}
+      <text class="side" x="500" y={lines[0].points[1][1] * 266 + 27}>{side}</text></svg></div>)}</div>
+   </div>
+  </div>)}</section>
   <section class="section soft"><div class="wrap"><p class="eyebrow">SEE IT IN ACTION</p><h2>使うところを<br />見てみよう</h2><p class="lead">にょろ様に制作・ナレーションいただいた、LisMの使用感を紹介する動画です。</p>
    <div class="video"><iframe loading="lazy" src="https://www.youtube.com/embed/7TakXXCns3c" title="LisM 使用感 — にょろ様" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
    <details><summary>紹介・レビュー動画も見る</summary><p>VTuberのにょろ様による紹介動画と、実際にLisMを使用したレビューです。</p><div class="video-grid">{[['qeBLQwE-HCc','LisM 紹介動画'],['NgNVPIE7CQk','LisM レビュー動画'],['ha2UtzMb4vI','LisM レビュー動画 2']].map(([id,title]) => <div class="video"><iframe loading="lazy" src={`https://www.youtube.com/embed/${id}`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>)}</div></details>

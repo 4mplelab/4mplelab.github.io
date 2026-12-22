@@ -451,7 +451,6 @@ dl>div {
 
 .concept-copy { max-width:720px; margin-top:36px; }
 .concept-copy p { color:var(--muted); font-size:16px; }
-.spec-diagram { grid-column:1 / -1; width:100%; border-radius:8px; }
 
 .concept-details { margin-top:8px; }
 .concept-details summary { padding:8px 0; }
@@ -462,12 +461,44 @@ dl>div {
 .product-gallery figcaption { margin-top:12px; color:var(--muted); font-size:13px; line-height:1.7; }
 @media(max-width:760px) { .product-gallery { grid-template-columns:1fr; gap:28px; margin-top:32px; } }
 
-.spec-diagram img { width:100%; border-radius:8px; }
-.spec-image-dark { display:none; }
-:root[data-theme="dark"] .spec-image-light { display:none; }
-:root[data-theme="dark"] .spec-image-dark { display:block; }
+/* One picture per theme. */
+.cg-dark { display:none; }
+:root[data-theme="dark"] .cg-light { display:none; }
+:root[data-theme="dark"] .cg-dark { display:block; }
 
-.spec-image-dark { aspect-ratio:16 / 9; object-fit:cover; }
+/* The sizes are drawn over the picture; the positions come from the 3D scene. */
+.spec-diagram { grid-column:1 / -1; }
+.spec-figure { position:relative; }
+.spec-figure img { width:100%; }
+.spec-figure svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.spec-figure line { stroke:var(--muted); stroke-width:1; }
+.spec-figure .ext { stroke-dasharray:4 4; }
+.spec-figure circle,.spec-figure path { fill:var(--muted); }
+.spec-figure text { fill:var(--text); font-size:15px; font-weight:600; text-anchor:middle; }
+.spec-figure tspan { font-size:.75em; font-weight:400; }
+.spec-detail { display:grid; grid-template-columns:1fr 1.7fr; gap:48px; align-items:center; }
+.spec-fronts { display:grid; gap:24px; }
+.spec-fronts text { font-size:22px; }
+.spec-config > div { grid-template-columns:110px 1fr; padding:9px 0; border:0; font-size:13px; }
+.spec-config dt { font-weight:600; line-height:1.7; }
+.spec-fronts .side { fill:var(--muted); font-weight:400; }
+@media(max-width:760px) {
+  .spec-detail { grid-template-columns:1fr; gap:24px; }
+  .spec-figure text { font-size:34px; }
+}
+
+/* The body, and one module per cell. All the modules are in one picture, eight cells wide. */
+.module-photo { margin:12px 0 56px; }
+.module-photo > img { width:100%; }
+.module-photo ul { display:grid; grid-template-columns:repeat(8,1fr); margin:0; padding:0; list-style:none; text-align:center; }
+.module-cell { aspect-ratio:4 / 5; overflow:hidden; }
+.module-cell img { width:800%; max-width:none; transform:translateX(calc(var(--i) * -12.5%)); }
+.module-photo li span { display:block; color:var(--muted); font-size:12px; line-height:1.6; }
+@media(max-width:760px) {
+  .module-photo { margin-bottom:40px; }
+  .module-photo ul { grid-template-columns:repeat(4,1fr); row-gap:20px; }
+  .module-photo li span { font-size:11px; }
+}
 
 .hero-photo { aspect-ratio:16 / 9; object-fit:cover; }
 /* One picture per theme. They are lazy so that the hidden one is not downloaded. */
