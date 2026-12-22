@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LisM 3D ビューア</title>
+<meta name="description" content="分割キーボード LisM を、3D で回して見られるビューアです。ケースやキーキャップの色、親指のモジュールを選べます。">
+<link rel="canonical" href="https://4mplelab.github.io/LisM/viewer/">
+<link rel="icon" href="/LisM/favicon.svg?v=2" type="image/svg+xml">
+<meta property="og:title" content="LisM 3D ビューア">
+<meta property="og:description" content="分割キーボード LisM を、3D で回して見られるビューアです。ケースやキーキャップの色、親指のモジュールを選べます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://4mplelab.github.io/LisM/viewer/">
+<meta property="og:image" content="https://4mplelab.github.io/LisM/img/ogp_lism.png">
+<meta property="og:site_name" content="4mple Lab">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// 明暗は、サイトの外観の設定に合わせる（自動なら OS に合わせる）。埋め込んだページで切り替えたときも、すぐ変わる
+{
+  const apply = () => {
+    let t = null;
+    try { t = localStorage.getItem("starlight-theme"); } catch {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+  };
+  apply();
+  addEventListener("storage", apply);
+}
+// アクセス解析は、このページを直接開いたときだけ（埋め込みでは、元のページで数えている）
+if (window.self === window.top) {
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-C13DXFJ6RG";
+  document.head.append(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date()); gtag("config", "G-C13DXFJ6RG");
+}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* 画面（埋め込んだときは枠）いっぱいが撮影台。操作はその上に置く。
+   色と書体は 4mplelab.github.io の tokens.css と同じ。明暗は、選んだ背景に合わせる */
+.stage {
+  /* --floor-* は床の明るさの補正（速い描き方・仕上げ）で、実際の描画を測って合わせた値 */
+  --stage: #ebebeb; --shadow: 0.8; --floor-raster: 1.07; --floor-finish: 1.0;
+  --surface: #fafafa; --text: #222222; --soft: #eeeeee; --muted: #686868; --accent: #9a0000;
+  --border: #e2e2e2; --key-edge: rgb(0 0 0 / .16);
+  color-scheme: light;
+}
+.stage[data-bg="black"] {
+  --stage: #222222; --shadow: 0.95; --floor-raster: 1.7; --floor-finish: 1.8;
+  --surface: #292929; --text: #e8e8e8; --soft: #363636; --muted: #b5b5b5; --accent: #e87979;
+  --border: #3d3d3d; --key-edge: rgb(255 255 255 / .2);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { font: 13px/1.5 'Roboto', 'Zen Kaku Gothic New', sans-serif; }
+.stage { position: relative; height: 100%; overflow: hidden; background: var(--stage); color: var(--text); }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* 仕上げの絵（WebGPU）は、速い描き方の絵の上に重ねて、止まったら浮かび上がらせる */
+.stage canvas.finish { opacity: 0; pointer-events: none; transition: opacity .12s; }
+.stage canvas.finish.show { opacity: 1; transition: opacity .5s; }
+
+button, select, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.help { margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+
+/* 左上：名前と製品の切り替え */
+.top { position: absolute; left: 20px; top: 16px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 10px; font-weight: 500; letter-spacing: .16em; color: var(--muted); }
+.eyebrow::before { content: ""; width: 16px; height: 2px; background: var(--accent); }
+h1 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.top .help { margin-top: 8px; transition: opacity .4s; pointer-events: none; }
+.top .help.done { opacity: 0; }
+
+/* いくつかから 1 つを選ぶもの */
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--soft); }
+.seg button { min-height: 28px; padding: 0 12px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: 0 0 0 1px var(--border); }
+.top .seg { background: var(--surface); border: 1px solid var(--border); }
+.top .seg button[aria-pressed="true"] { background: var(--soft); box-shadow: none; }
+
+/* 下：向き・分解図 */
+.views { position: absolute; left: calc((100% - var(--side, 0px)) / 2); bottom: 16px; transform: translateX(-50%);
+  display: flex; align-items: center; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.views button { min-height: 32px; padding: 0 12px; border-radius: 7px; white-space: nowrap; }
+.views button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.views i { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
+.views svg { display: block; }
+#full { padding: 0 9px; }
+
+/* 右：ツールボックス。せまい画面では下に置く */
+.tools { position: absolute; right: 16px; top: 16px; width: 304px; max-height: calc(100% - 108px); display: flex; flex-direction: column;
+  border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.tabs { flex: none; display: flex; align-items: center; padding: 0 6px 0 8px; }
+.tabs [role="tab"] { position: relative; flex: 1 0 auto; min-height: 44px; padding: 0 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tabs [aria-selected="true"] { color: var(--text); font-weight: 700; }
+.tabs [aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; background: var(--accent); }
+#fold { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); }
+#fold svg { transition: transform .2s; }
+.tools.closed #fold svg { transform: rotate(180deg); }
+.panes { overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-top: 1px solid var(--border); }
+.tools.closed .panes, .tools.closed [role="tab"]::after { display: none; }
+.tools.closed .tabs [role="tab"] { color: var(--text); font-weight: 400; }
+.pane { display: grid; gap: 18px; }
+.pane h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.pane .seg { display: flex; }
+.pane .seg button { flex: 1; }
+
+/* 色：キーキャップの形（平ら、下側だけ太い線）。ケースの色は、線がアクセントの色 */
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 0; padding-top: 4px; }
+.key { white-space: nowrap; display: grid; justify-items: center; gap: 6px; font-size: 11px; line-height: 1.3; color: var(--muted); cursor: pointer; position: relative; }
+.key b { width: 40px; height: 40px; border-radius: 9px; background: var(--c); border-bottom: 9px solid var(--a, var(--c)); box-shadow: 0 0 0 1px var(--key-edge); }
+.key[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.key[aria-pressed="true"] b { outline: 2px solid var(--text); outline-offset: 3px; }
+.key.solo b { border-bottom-width: 0; }
+.key.free b { background: var(--c, conic-gradient(#d9534a, #e6b63c, #5aa05a, #3f8fc0, #7a5fb0, #d9534a)); }
+.key input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.key:has(input:focus-visible) b { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.line { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; min-height: 32px; }
+.line output { font-variant-numeric: tabular-nums; }
+.slide { display: grid; grid-template-columns: 1fr 48px; align-items: center; gap: 10px; }
+.slide output { text-align: right; color: var(--muted); }
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--text); }
+select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+.mods { display: grid; gap: 8px; }
+.mods label { display: grid; grid-template-columns: 20px 1fr; align-items: center; }
+
+/* オン・オフ */
+.switch { display: flex; align-items: center; gap: 10px; min-height: 32px; text-align: left; }
+.switch::before { content: ""; flex: none; width: 30px; height: 18px; border-radius: 9px; background:
+  radial-gradient(circle at 9px 50%, var(--surface) 6px, transparent 6.6px) var(--muted); opacity: .55; }
+.switch[aria-checked="true"]::before { opacity: 1; background: radial-gradient(circle at 21px 50%, var(--surface) 6px, transparent 6.6px) var(--text); }
+.switch[aria-checked="mixed"]::before { opacity: .8; background: radial-gradient(circle at 15px 50%, var(--surface) 6px, transparent 6.6px) var(--muted); }
+.part { display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
+.part .switch { flex: 1; }
+.sides { display: flex; gap: 4px; }
+.sides button { width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); text-decoration: line-through; }
+.sides button[aria-pressed="true"] { background: var(--soft); color: var(--text); text-decoration: none; }
+.parts-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.text { min-height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; justify-self: start; }
+
+.status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; color: var(--muted); white-space: nowrap; }
+.finish-box { position: absolute; right: 16px; bottom: 16px; width: 304px; padding: 6px 16px 9px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.finish-box .switch { width: 100%; }
+.finish-box .help { margin-left: 40px; }
+.finish-state { position: absolute; z-index: 1; right: 32px; bottom: 43px; line-height: 32px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+.camera { position: absolute; left: 20px; bottom: 70px; max-width: 480px; display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.camera code { font: 11px ui-monospace, Menlo, monospace; user-select: all; }
+
+@media (pointer: coarse) {
+  .seg button, .views button, .switch, .sides button, .text { min-height: 40px; }
+  .sides button { width: 42px; }
+  select { min-height: 44px; font-size: 16px; }
+  input[type="range"] { height: 40px; }
+}
+@media (max-width: 719px) {
+  .top { left: 16px; top: 12px; }
+  .tools { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 12px 12px 0 0; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabs [role="tab"] { min-height: 48px; font-size: 13px; }
+  .panes { height: 236px; }
+  .tools:not(.closed) #fold svg { transform: rotate(180deg); }
+  .tools.closed #fold svg { transform: none; }
+  .views { left: 50%; bottom: calc(var(--sheet, 0px) + 12px); }
+  .finish-box { right: 12px; top: 10px; bottom: auto; width: auto; padding: 0 12px; }
+  .finish-box .help { display: none; }
+  .finish-state { right: 16px; bottom: auto; top: 46px; }
+}
+/* 中くらいの幅では、右下の仕上げの枠に重ならないよう、下のボタンをいつも左に寄せる */
+@media (min-width: 720px) and (max-width: 979px) { .views { left: calc((100% - 320px) / 2); } }
+/* 高さの低い枠では、使い方の一言を出さない */
+@media (max-height: 520px) { .top .help { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="top">
+    <p class="eyebrow">3D VIEWER</p>
+    <h1 id="title">LisM</h1>
+    <div class="seg" id="products" role="group" aria-label="製品"></div>
+    <p class="help" id="hint"></p>
+  </div>
+
+  <p class="status" id="status">読み込み中…</p>
+  <span class="finish-state" id="finishState" aria-live="off"></span>
+
+  <div class="views" role="group" aria-label="向き">
+    <button type="button" data-view="front">正面</button>
+    <button type="button" data-view="back">背面</button>
+    <button type="button" data-view="top">真上</button>
+    <button type="button" data-view="under">裏</button>
+    <i></i>
+    <button type="button" id="explode" aria-pressed="false">分解図</button>
+    <button type="button" id="full" aria-label="全画面で見る" title="全画面で見る" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
+  </div>
+
+  <section class="tools" id="tools" aria-label="見た目を変える">
+    <div class="tabs">
+      <div role="tablist" id="tabs" style="display:flex;flex:1"></div>
+      <button type="button" id="fold" aria-controls="panes"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5"/></svg></button>
+    </div>
+    <div class="panes" id="panes">
+      <div class="pane" data-pane="ケース">
+        <div><h2>形</h2>
+          <div class="seg" role="group" aria-label="ケースの形">
+            <button type="button" data-case="float" aria-pressed="true">フローティング</button>
+            <button type="button" data-case="flat" aria-pressed="false">フラット</button>
+          </div></div>
+        <div><h2>色</h2><div class="keys" id="palettes" role="group" aria-label="ケースの色"></div></div>
+      </div>
+      <div class="pane" data-pane="キー">
+        <div><h2>キーキャップの色</h2>
+          <div class="keys" id="caps" role="group" aria-label="キーキャップの色">
+            <button type="button" class="key solo" id="cap-white" data-cap="white"><b></b>白</button>
+            <button type="button" class="key solo" id="cap-black" data-cap="black"><b></b>黒</button>
+            <label class="key solo free" id="cap-free"><b></b>好きな色<input type="color" id="capColor" value="#8aa0b4" aria-label="キーキャップを好きな色にする"></label>
+          </div></div>
+        <button type="button" class="switch" role="switch" id="legend" aria-checked="true">キーの文字</button>
+      </div>
+      <div class="pane" data-pane="モジュール">
+        <div><h2>親指のモジュール</h2>
+          <div class="mods">
+            <label>左 <select id="mod-L"></select></label>
+            <label>右 <select id="mod-R"></select></label>
+          </div></div>
+      </div>
+      <div class="pane" data-pane="部品">
+        <div>
+          <div class="parts-head help"><span>左右いっしょに</span><span>片方ずつ</span></div>
+          <div id="parts"></div>
+        </div>
+        <button type="button" class="text" id="showAll" disabled>すべて表示</button>
+      </div>
+      <div class="pane" data-pane="表示">
+        <div class="line"><span>背景</span>
+          <div class="seg" role="group" aria-label="背景">
+            <button type="button" data-bg-set="white" aria-pressed="false">白</button>
+            <button type="button" data-bg-set="black" aria-pressed="false">黒</button>
+          </div></div>
+        <label class="line"><span>左右の間隔</span><span class="slide"><input type="range" id="gap" min="4" max="120" step="1" value="30"><output id="gapOut">30 mm</output></span></label>
+        <label class="line" id="stepRow" hidden><span>分解図の高さ</span><span class="slide"><input type="range" id="step" min="4" max="40" step="1" value="16"><output id="stepOut">16 mm</output></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 仕上げは、どのタブを開いていても見える別枠に -->
+  <div class="finish-box" id="finishRow">
+    <button type="button" class="switch" role="switch" id="finish" aria-checked="false" title="回す手を止めると光を計算し直し、実物に近い見た目にします">止まったら仕上げる</button>
+    <p class="help">手を止めると、実物に近い見た目にします</p>
+  </div>
+
+  <!-- 商品画像の構図を決めるための道具。URL に ?dev を付けたときだけ出る -->
+  <div class="camera" id="cameraBox" hidden>
+    <button type="button" class="text" id="useAngle">この角度を使う</button>
+    <code id="cameraText"></code>
+  </div>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.0/src/index.js",
+  "three-mesh-bvh/webgpu": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.0/src/webgpu/index.js",
+  "three-gpu-pathtracer/webgpu": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.30/src/webgpu/index.js"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { HorizontalBlurShader } from "three/addons/shaders/HorizontalBlurShader.js";
+import { VerticalBlurShader } from "three/addons/shaders/VerticalBlurShader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+
+// ---- 色のパターン（Blender の lism_pro_scene.py と同じ値） ----
+const FIL = {
+  black: ["#424344", "matte"], white: ["#ebebe3", "matte"],
+  light_gray: ["#d1d3d5", "basic"], gray: ["#8d9499", "matte"],
+  silk_silver: ["#c4c6c8", "silk"], silk_copper: ["#a8583a", "silk"],
+  silk_champagne: ["#cdc4b2", "silk"], matte_orange: ["#ee7b3a", "matte"],
+};
+const FINISH = { matte: [0, 0.55], basic: [0, 0.4], silk: [0.85, 0.16] };
+const PALETTES = [
+  ["black_copper", "黒 × コッパー", "black", "silk_copper"],
+  ["black_silver", "黒 × シルバー", "black", "silk_silver"],
+  ["black_champagne", "黒 × シャンパン", "black", "silk_champagne"],
+  ["black_orange", "黒 × オレンジ", "black", "matte_orange"],
+  ["white_copper", "白 × コッパー", "white", "silk_copper"],
+  ["white_silver", "白 × シルバー", "white", "silk_silver"],
+  ["white_champagne", "白 × シャンパン", "white", "silk_champagne"],
+  ["white_orange", "白 × オレンジ", "white", "matte_orange"],
+  ["black", "黒", "black", "black"],
+  ["white", "白", "white", "white"],
+  ["gray", "グレー", "gray", "gray"],
+  ["light_gray", "ライトグレー", "light_gray", "light_gray"],
+];
+// ---- 製品ごとの違い（書き出しの側は export_web.py の PRODUCTS） ----
+// parts は上から。[名前, 表示する名前, 書き出したまとまり, ある側]
+const PART = {
+  keycaps: ["keycaps", "キーキャップ", ["keycaps"], "LR"], switches: ["switches", "キースイッチ", ["switches"], "LR"],
+  plate: ["plate", "スイッチプレート", ["plate"], "LR"], pcb: ["pcb", "基板", ["pcb"], "LR"],
+  bottom: ["bottom", "ボトムケース", ["bottom", "bottom_flat", "door"], "LR"],
+  module: ["module", "モジュール", ["module"], "LR"],
+};
+// slide は、分解図で横（左右の間）へずらす量（mm）。spread は、そのために広げる左右の間隔（mm）
+const PRODUCTS = {
+  lism: {
+    name: "LisM", file: "lism_web.glb", modules: { L: "enc_v", R: "ball14" },
+    parts: [PART.keycaps, PART.switches, ["topcover", "MCU カバー", ["topcover"], "LR"], PART.plate, PART.pcb,
+      ["power", "電池", ["power"], "LR"], PART.bottom, PART.module],
+  },
+};
+// モジュール：両方の製品で共通。左右どちらにも付く。19 mm だけ左右で形が違い、隣のキーを 1 つ外す
+const MODULES = [
+  ["", "なし"], ["enc_h", "水平ロータリーエンコーダー"], ["enc_v", "垂直ロータリーエンコーダー"],
+  ["stick", "4way スティック"], ["key", "キースイッチ"],
+  ["ball10", "トラックボール 10 mm"], ["ball12", "トラックボール 12 mm"], ["ball14", "トラックボール 14 mm"],
+  ["ball19", "トラックボール 19 mm"],
+];
+const SLOT_SHIFT = 0.096; // 左の差し込み口から右の差し込み口まで（m）
+const LEGEND = { black: "#e4e4df", white: "#2a2a2a" };
+
+// ---- 描画の準備 ----
+// 埋め込むときは、URL で最初の状態を決められる。例：?product=lism&color=white_copper&cap=white&left=ball14&bg=white
+// product（この製品だけにして切り替えを出さない）・color（PALETTES の名前）・cap（white・black・6 桁の色）・case（float・flat）・
+// left・right（MODULES の名前）・bg（white・black）・tools（open・closed）
+const params = new URLSearchParams(location.search);
+const embedded = window.self !== window.top && !window.claude;
+const stage = document.getElementById("stage");
+const status = document.getElementById("status");
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+// 光：Blender に付いているスタジオの HDRI（Poly Haven、CC0）。商品画像と同じ光
+// HDRI に足す柔らかい光（商品画像の補助光と同じ役目）。[左右の角度, 高さ, 広がり, 明るさ]。角度は度で、0 が右、90 が手前、-90 が奥
+const SOFT = [[90, 25, 48, 1.6], [-145, 25, 38, 2.0], [-60, 20, 40, 1.0]];
+const BOUNCE = 0.3; // 下からの光（白い机の照り返し）。側面と裏が暗く沈まないように
+const ENV_INTENSITY = 0.58, ENV_UNDER = 1.4; // 下から見るときは真上の光が当たらないので、そのぶん強める
+let ENV_IRRADIANCE = 0.48; // 上向きの面が受ける HDRI の光（強さ 1 のとき）。読み込んだ HDRI から計り直す
+scene.environmentIntensity = ENV_INTENSITY;
+scene.environmentRotation.y = 0; // いちばん強い光が左奥から来る向き（Blender の主光と同じ側）
+// .txt は base64 の文字（公開先が .glb や .hdr を置けないとき）、それ以外はそのままのデータ
+async function readBytes(file, res) {
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return file.endsWith(".txt") ? Uint8Array.from(atob(await res.text()), c => c.charCodeAt(0)).buffer : res.arrayBuffer();
+}
+async function loadEnv() {
+  const tex = new HDRLoader().setDataType(THREE.FloatType).parse(await readBytes("studio.hdr", await fetch("studio.hdr")));
+  // 白の色味をそろえる（この HDRI は少し青い。床やケースが青みがからないように）。
+  // あわせて、上向きの面が受ける光の量を計る
+  const { data, width: w, height: h } = tex;
+  const sum = [0, 0, 0];
+  for (let j = 0; j < h / 2; j++) {
+    const el = Math.PI / 2 - (j + 0.5) / h * Math.PI; // 上の行ほど高い
+    const wgt = Math.sin(el) * Math.cos(el);
+    for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4;
+      sum[0] += data[k] * wgt; sum[1] += data[k + 1] * wgt; sum[2] += data[k + 2] * wgt;
+    }
+  }
+  const norm = 2 / (w * h / 2) * (Math.PI / 2); // Σ sin·cos·dθ·dφ / π の係数
+  const irr = sum.map(v => v * norm);
+  const gray = 0.2126 * irr[0] + 0.7152 * irr[1] + 0.0722 * irr[2];
+  const bal = irr.map(v => gray / v);
+  // 小さくて強すぎる光は抑える（仕上げのときに白い点のノイズになる）
+  const MAXV = 150;
+  for (let k = 0; k < data.length; k += 4) {
+    data[k] = Math.min(MAXV, data[k] * bal[0]);
+    data[k + 1] = Math.min(MAXV, data[k + 1] * bal[1]);
+    data[k + 2] = Math.min(MAXV, data[k + 2] * bal[2]);
+  }
+  const rad = Math.PI / 180;
+  const lamps = SOFT.map(([az, el, size, k]) => [Math.cos(az * rad) * Math.cos(el * rad), Math.sin(el * rad), Math.sin(az * rad) * Math.cos(el * rad), Math.cos(size * rad), k]);
+  for (let j = 0; j < h; j++) {
+    const el = Math.PI / 2 - (j + 0.5) / h * Math.PI, y = Math.sin(el);
+    for (let i = 0; i < w; i++) {
+      const az = ((i + 0.5) / w - 0.5) * 2 * Math.PI, x = Math.cos(az) * Math.cos(el), z = Math.sin(az) * Math.cos(el);
+      let add = BOUNCE * THREE.MathUtils.smoothstep(-y, -0.05, 0.3);
+      for (const [lx, ly, lz, edge, k] of lamps) add += k * THREE.MathUtils.smoothstep(x * lx + y * ly + z * lz, edge, 1);
+      const p = (j * w + i) * 4;
+      data[p] += add; data[p + 1] += add; data[p + 2] += add;
+    }
+  }
+  // 足したあとの光の量で計り直す
+  let after = 0;
+  for (let j = 0; j < h / 2; j++) {
+    const el = Math.PI / 2 - (j + 0.5) / h * Math.PI;
+    const wgt = Math.sin(el) * Math.cos(el);
+    for (let i = 0; i < w; i++) after += data[(j * w + i) * 4 + 1] * wgt;
+  }
+  ENV_IRRADIANCE = after * norm;
+  const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+  t.colorSpace = THREE.LinearSRGBColorSpace;
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.flipY = true; t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+}
+
+// 真上やや奥の大きな柔らかい光（キーの天面のつや。Blender の Sky と同じ置き方）
+RectAreaLightUniformsLib.init();
+const SKY = { intensity: 3.3, w: 0.5, h: 0.4, up: 0.55, back: 0.12 };
+const sky = new THREE.RectAreaLight(0xffffff, SKY.intensity, SKY.w, SKY.h);
+scene.add(sky);
+
+const camera = new THREE.PerspectiveCamera(24, 16 / 10, 0.005, 10);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.08;
+controls.maxDistance = 4;
+controls.addEventListener("change", () => { dirty = true; });
+
+// 後処理：隙間の陰（GTAO）→ 色調（OutputPass）。縁のギザギザは MSAA で消す
+const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);
+gtao.updateGtaoMaterial({ radius: 0.008, distanceExponent: 1.5, thickness: 0.006, scale: 1.2, samples: 16 });
+gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+// 陰の計算がいちばん重い。ぼんやりした陰なので、粗く計算して引き伸ばす
+const AO_PIXELS = 1.5e6;
+const gtaoSetSize = gtao.setSize.bind(gtao);
+gtao.setSize = (w, h) => { const k = Math.min(1, Math.sqrt(AO_PIXELS / (w * h))); gtaoSetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
+// 床は陰の計算から外す（透けて見えない端まで拾って、線になる。床の影は接地影で付けている）
+const gtaoOverride = gtao._renderOverride;
+gtao._renderOverride = function (...a) { const v = floor.visible; floor.visible = false; gtaoOverride.apply(this, a); floor.visible = v; };
+composer.addPass(gtao);
+composer.addPass(new OutputPass());
+
+let dirty = true;
+const invalidate = () => { dirty = true; };
+// 止まったあとの仕上げ（光の計算）で、作り直しが要るもの
+let sceneStale = true, camStale = true, matStale = true, envStale = true;
+
+// 製品を見せる範囲（ツールボックスなどに隠れない所）。off は、その中心へ絵をずらす量
+const wide = matchMedia("(min-width: 720px)");
+const tools = document.getElementById("tools");
+const view = { w: 16, h: 10, uw: 16, uh: 10 }, off = new THREE.Vector2(), offTo = new THREE.Vector2();
+function measureView() {
+  const w = view.w = stage.clientWidth || 1, h = view.h = stage.clientHeight || 1;
+  const closed = tools.classList.contains("closed");
+  const right = wide.matches && !closed ? tools.offsetWidth + 16 : 0;
+  const sheet = wide.matches ? 0 : tools.offsetHeight;
+  stage.style.setProperty("--side", right + "px");
+  stage.style.setProperty("--sheet", sheet + "px");
+  let top = Math.min(56, h * 0.12), bottom = sheet + Math.min(60, h * 0.14);
+  view.uw = w - right;
+  view.uh = Math.max(h - top - bottom, h * 0.25);
+  offTo.set(right / 2, (bottom - top) / 2);
+}
+function applyLens() {
+  camera.aspect = view.w / view.h;
+  camera.setViewOffset(view.w, view.h, off.x, off.y, view.w, view.h); // projection も更新される
+  camStale = true;
+  invalidate();
+}
+function resize() {
+  reframe(measureView, false);
+  fitPixels();
+  applyLens();
+}
+// 描く画素数の上限。大きな画面でも重くならないように。動きが遅い端末では、さらに下げる
+let maxPixels = matchMedia("(pointer: coarse)").matches ? 4e6 : 8e6;
+const ratioFor = (limit, most) => Math.min(devicePixelRatio, most, Math.sqrt(limit / (view.w * view.h)));
+function fitPixels() {
+  renderer.setPixelRatio(ratioFor(maxPixels, 2));
+  renderer.setSize(view.w, view.h, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(view.w, view.h);
+  invalidate();
+}
+// 続けて動いている間のコマの間隔を見て、平均が 26 ミリ秒（約 38 コマ／秒）より遅ければ画素数を減らす
+let moving = false, lastMove = 0, slowSum = 0, slowCount = 0;
+function watchSpeed(now) {
+  const gap = now - lastMove;
+  lastMove = now;
+  if (!moving || gap > 2000) { moving = true; slowSum = slowCount = 0; return; }
+  slowSum += gap;
+  if (++slowCount < 20 && slowSum < 1500) return;
+  if (slowSum / slowCount > 26 && maxPixels > 1e6) {
+    maxPixels = Math.max(1e6, Math.min(maxPixels, view.w * view.h * renderer.getPixelRatio() ** 2) * 0.6);
+    fitPixels();
+  }
+  slowSum = slowCount = 0;
+}
+
+// 撮影台の色は、背景のボタンで選ぶ。選ぶまではページの明暗に合わせる。
+// 背景も色調（Neutral）を通るので、暗い色が青黒く沈まないよう、通したあとに元の色になる値を渡す
+function untoned(hex) {
+  const t = new THREE.Color(hex);
+  const tm = Math.min(t.r, t.g, t.b);
+  const add = tm < 0.04 ? Math.sqrt(tm / 6.25) - tm : 0.04;
+  return new THREE.Color(t.r + add, t.g + add, t.b + add);
+}
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+// 床：光を受ける本物の床。影のない所がちょうど撮影台の色になるように、
+// 受ける光で明るくなる分（影が出る）と、自分で光る分（影が出ない）を配分する
+const floorMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), floorMat);
+// 仕上げ用の床とスイッチの筐体（仕上げは別の場面に写して描くので、材質を分けておける）
+const floorFinishMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+const glassFinishMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transmission: 1, ior: 1.5, thickness: 0.001 });
+let glassMat = null, modelRoot = null;
+floor.renderOrder = -2;
+// 離れるほど透けて背景に溶ける（低い角度から見たときに、床の端が水平線のように見えないように）
+{
+  const c = document.createElement("canvas"), n = c.width = c.height = 512, g = c.getContext("2d");
+  const fade = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); // 床は 4 m 四方なので、半径 1 = 2 m
+  for (let i = 0; i <= 24; i++) {
+    const r = i / 24, v = Math.round(255 * (1 - THREE.MathUtils.smoothstep(r, 0.08, 0.34)));
+    fade.addColorStop(r, `rgb(${v},${v},${v})`);
+  }
+  g.fillStyle = fade; g.fillRect(0, 0, n, n);
+  const map = new THREE.CanvasTexture(c);
+  for (const m of [floorMat, floorFinishMat]) { m.alphaMap = map; m.transparent = true; }
+}
+const bgButtons = document.querySelectorAll("[data-bg-set]");
+let bgChoice = ["white", "black"].includes(params.get("bg")) ? params.get("bg") : null;
+function pageIsDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : darkMq.matches;
+}
+function setBackground(name) { bgChoice = name; applyStage(); }
+bgButtons.forEach(b => b.addEventListener("click", () => setBackground(b.dataset.bgSet)));
+function applyStage() {
+  const bg = bgChoice || (pageIsDark() ? "black" : "white");
+  stage.dataset.bg = bg;
+  bgButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.bgSet === bg ? "true" : "false"));
+  const cs = getComputedStyle(stage);
+  const target = untoned(cs.getPropertyValue("--stage").trim());
+  scene.background = target;
+  const skyIrr = SKY.intensity * (SKY.w * SKY.h) / (Math.PI * SKY.up * SKY.up + SKY.w * SKY.h);
+  const share = parseFloat(cs.getPropertyValue("--shadow")) || 0.8; // 光を受ける分の割合（影の濃さ）
+  for (const mode of ["raster", "finish"]) {
+    const gain = parseFloat(cs.getPropertyValue(mode === "raster" ? "--floor-raster" : "--floor-finish")) || 1;
+    const lit = (ENV_IRRADIANCE * ENV_INTENSITY + skyIrr) * gain;
+    const k = Math.max(target.r, target.g, target.b) || 1;
+    const a = Math.min(0.95, share * k / lit);
+    const color = new THREE.Color(a * target.r / k, a * target.g / k, a * target.b / k);
+    const emissive = new THREE.Color(Math.max(0, target.r - color.r * lit),
+      Math.max(0, target.g - color.g * lit), Math.max(0, target.b - color.b * lit));
+    const m = mode === "raster" ? floorMat : floorFinishMat;
+    m.color.copy(color); m.emissive.copy(emissive);
+  }
+  contact.plane.material.opacity = share;
+  matStale = envStale = true;
+  invalidate();
+}
+darkMq.addEventListener("change", applyStage);
+new MutationObserver(applyStage).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ---- 読み込み ----
+const draco = new DRACOLoader();
+draco.setDecoderPath("./draco/");
+draco.setDecoderConfig({ type: "js" });
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const mats = {};
+let groups = [];
+let legends = [];  // キーの文字
+let center = new THREE.Vector3(), dims = new THREE.Vector3(0.22, 0.02, 0.075);
+
+// ---- 床の影（接地影）：床から真上を見た深さをぼかして、床に貼る。浮いた物ほど薄く広がる ----
+const contact = (() => {
+  const W = 0.56, H = 0.3, HEIGHT = 0.12, RES = 560;
+  const group = new THREE.Group();
+  const rt = new THREE.WebGLRenderTarget(RES, RES * H / W);
+  const rtBlur = new THREE.WebGLRenderTarget(RES, RES * H / W);
+  rt.texture.generateMipmaps = rtBlur.texture.generateMipmaps = false;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: rt.texture, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
+  plane.scale.y = -1;
+  plane.renderOrder = -1;
+  group.add(plane);
+  const blurPlane = new THREE.Mesh(plane.geometry);
+  blurPlane.visible = false;
+  group.add(blurPlane);
+  const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0, HEIGHT);
+  cam.rotation.x = Math.PI / 2;
+  group.add(cam);
+  const depthMat = new THREE.MeshDepthMaterial();
+  depthMat.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace("gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );",
+      "gl_FragColor = vec4( vec3( 0.0 ), pow( 1.0 - fragCoordZ, 1.2 ) );");
+  };
+  depthMat.depthTest = depthMat.depthWrite = false;
+  const hBlur = new THREE.ShaderMaterial(HorizontalBlurShader); hBlur.depthTest = false;
+  const vBlur = new THREE.ShaderMaterial(VerticalBlurShader); vBlur.depthTest = false;
+  function blur(amount) {
+    blurPlane.visible = true;
+    blurPlane.material = hBlur; hBlur.uniforms.tDiffuse.value = rt.texture; hBlur.uniforms.h.value = amount / 256;
+    renderer.setRenderTarget(rtBlur); renderer.render(blurPlane, cam);
+    blurPlane.material = vBlur; vBlur.uniforms.tDiffuse.value = rtBlur.texture; vBlur.uniforms.v.value = amount / 256;
+    renderer.setRenderTarget(rt); renderer.render(blurPlane, cam);
+    blurPlane.visible = false;
+  }
+  let needs = true;
+  return {
+    group, plane,
+    invalidate() { needs = true; },
+    update() {
+      if (!needs) return;
+      needs = false;
+      const bg = scene.background, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+      plane.visible = false; scene.background = null; scene.overrideMaterial = depthMat;
+      renderer.setClearColor(0x000000, 0);
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+      scene.overrideMaterial = null;
+      blur(1.6); blur(0.6);
+      renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
+      scene.background = bg; plane.visible = true;
+    },
+  };
+})();
+applyStage();
+
+async function loadModel(file, showProgress) {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  // 圧縮して送られてきたときの content-length は、受け取る量と合わないので使わない
+  const total = res.headers.get("content-encoding") ? 0 : Number(res.headers.get("content-length")) || 0;
+  const reader = res.body.getReader();
+  const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    if (total && showProgress) status.textContent = `読み込み中… ${Math.round(got / total * 100)}%`;
+  }
+  const bin = await readBytes(file, new Response(new Blob(chunks)));
+  return new Promise((ok, ng) => loader.parse(bin, "", ok, ng));
+}
+// 役割の材質（ケースの色など）は、製品とモジュールで 1 つを使い回す。色を変えると全部に効く
+function shareMaterials(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const name = o.material.name;
+    if (!name.startsWith("web_") && name !== "switch_glass") return;
+    if (!mats[name]) {
+      const m = mats[name] = o.material;
+      // スイッチの透明な筐体
+      if (name === "switch_glass") {
+        m.transparent = true; m.opacity = 0.2; m.depthWrite = false;
+        m.color.set("#e8edf0"); m.roughness = 0.05; m.metalness = 0;
+        m.envMapIntensity = 0.7;
+        glassMat = m;
+      }
+    }
+    o.material = mats[name];
+  });
+}
+// 分解図のまとまり（extras の layer）
+function findGroups(root) {
+  const list = [];
+  root.traverse(o => {
+    if (o.userData.layer === undefined) return;
+    o.userData.baseX = o.position.x;
+    o.userData.baseY = o.position.y;
+    list.push(o);
+  });
+  return list;
+}
+const productRoots = {};  // 読み込んだ製品（切り替えて戻ったときは読み直さない）
+const productGroups = {};
+let moduleGroups = [];    // 全部のモジュール（左右ぶん）
+let product = null, productWanted = null;
+async function getProduct(id) {
+  return productRoots[id] ??= loadModel(PRODUCTS[id].file, true).then(gltf => {
+    shareMaterials(gltf.scene);
+    return gltf.scene;
+  }).catch(err => { delete productRoots[id]; throw err; });
+}
+async function loadModules() {
+  const root = (await loadModel("modules_web.glb", false)).scene;
+  shareMaterials(root);
+  const list = findGroups(root);
+  for (const g of [...list]) {
+    const [id, side = "L"] = g.userData.module.split(/_(?=[LR]$)/); // ball19_L・ball19_R だけ左右で形が違う
+    g.userData.module = id;
+    g.userData.side = side;
+    if (id === "ball19") continue;
+    // 右の差し込み口のぶん。形は同じで、置く場所だけ違う
+    const c = g.clone();
+    c.userData = { ...g.userData, side: "R", baseX: g.userData.baseX + SLOT_SHIFT };
+    g.parent.add(c);
+    list.push(c);
+  }
+  moduleGroups = list;
+  return root;
+}
+async function setProduct(id) {
+  if (id === productWanted) return;
+  productWanted = id;
+  for (const b of document.querySelectorAll("[data-product]")) b.setAttribute("aria-pressed", b.dataset.product === id ? "true" : "false");
+  if (product) { status.textContent = "読み込み中…"; status.hidden = false; }
+  const root = await getProduct(id);
+  if (productWanted !== id) return; // 待っている間に、別の製品が選ばれた
+  const first = !product;
+  // 切り替えても、いまの向きと寄り具合を保つ（分解図の高さや幅が、製品で違うため）
+  if (tween) reframe(() => {}, false);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  const f0 = first ? null : focus(), d0 = first ? 1 : fit(dir);
+  if (product) modelRoot.remove(await getProduct(product));
+  product = id;
+  modelRoot.add(root);
+  const own = productGroups[id] ??= findGroups(root);
+  groups = [...own, ...moduleGroups];
+  legends = [];
+  root.traverse(o => { if (o.isMesh && o.material.name === "web_legend") legends.push(o); });
+  topLayer = Math.max(...own.map(g => g.userData.layer));
+
+  // 大きさは、分解や左右の間隔を戻した形で測る
+  for (const g of own) g.position.set(g.userData.baseX, g.userData.baseY, g.position.z);
+  const box = new THREE.Box3().setFromObject(root);
+  box.getCenter(center);
+  box.getSize(dims);
+  // 接地影の板を床の高さに。下から見たときは見えない（片面）
+  contact.group.position.set(center.x, box.min.y - 0.0003, center.z);
+  floor.position.set(center.x, box.min.y - 0.0006, center.z);
+  sky.position.set(center.x, box.min.y + SKY.up, center.z - SKY.back);
+  sky.lookAt(center.x, box.min.y, center.z);
+
+  const p = PRODUCTS[id];
+  document.getElementById("title").textContent = p.name;
+  document.title = p.name + " 3D Viewer";
+  hiddenParts.clear();
+  moduleAutoHidden = false;
+  buildParts(p.parts);
+  if (first) { applyStage(); setPalette(palette); moduleChoice = { ...p.modules, ...askedModules }; }
+  else if (explodeGoal) hideModules();
+  setLegend(legendBtn.getAttribute("aria-checked") === "true");
+  layout();
+  setCase(caseName);
+  setModule("L", moduleChoice.L); setModule("R", moduleChoice.R);
+  if (!first) {
+    const arm = camera.position.clone().sub(controls.target).multiplyScalar(fit(dir) / d0);
+    controls.target.add(focus().sub(f0));
+    camera.position.copy(controls.target).add(arm);
+  }
+  if (ptReady) buildFinishScene();
+  if (first) setView("front", false);
+  if (!fixedProduct) try { history.replaceState(null, "", "#" + id); } catch { /* 埋め込み先によっては変えられない */ }
+  status.hidden = true;
+}
+const failed = err => {
+  status.textContent = "読み込めませんでした。ページを開き直してください。";
+  status.hidden = false;
+  console.error(err);
+};
+// ?product= があるとき（と、製品が 1 つのとき）は、その製品だけ。切り替えは出さず、名前を出す
+const onlyProduct = Object.keys(PRODUCTS).length === 1 ? Object.keys(PRODUCTS)[0] : null;
+const fixedProduct = PRODUCTS[params.get("product")] ? params.get("product") : onlyProduct;
+document.getElementById("products").hidden = !!fixedProduct;
+document.getElementById("title").hidden = !fixedProduct;
+for (const [id, p] of Object.entries(PRODUCTS)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.product = id; b.id = "product-" + id; b.textContent = p.name;
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => setProduct(id).catch(failed));
+  document.getElementById("products").append(b);
+}
+
+// ---- 色 ----
+function applyFil(m, key) {
+  if (!m) return;
+  const [hex, fin] = FIL[key];
+  m.color.set(hex);
+  m.metalness = FINISH[fin][0];
+  m.roughness = FINISH[fin][1];
+}
+const palRow = document.getElementById("palettes");
+let palette = PALETTES.some(x => x[0] === params.get("color")) ? params.get("color") : PALETTES[0][0];
+// キーキャップ：auto（選ぶまで。黒いケースは黒、ほかは白）・white・black・#rrggbb
+let capChoice = "auto";
+function setPalette(id) {
+  const p = PALETTES.find(x => x[0] === id);
+  const [, , base, accent] = p;
+  applyFil(mats.web_base, base);
+  applyFil(mats.web_accent, accent);
+  palette = id;
+  applyCap();
+  for (const b of palRow.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false");
+}
+for (const [id, name, base, accent] of PALETTES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = base === accent ? "key solo" : "key"; b.dataset.id = id; b.id = "pal-" + id;
+  b.innerHTML = `<b style="--c:${FIL[base][0]};--a:${FIL[accent][0]}"></b>`;
+  b.append(base === accent ? name : name.split(" × ")[1]);
+  b.setAttribute("aria-label", name); b.title = name;
+  b.addEventListener("click", () => setPalette(id));
+  palRow.appendChild(b);
+}
+
+// ---- キーキャップの色と文字 ----
+// 文字の色は自動：キーキャップが暗ければ白、明るければ黒
+const capRow = document.getElementById("caps"), capColor = document.getElementById("capColor"), capFree = document.getElementById("cap-free");
+const toCap = v => v === "white" || v === "black" ? v : /^#?[0-9a-f]{6}$/i.test(v || "") ? "#" + v.replace("#", "").toLowerCase() : null;
+capChoice = toCap(params.get("cap")) || "auto";
+function applyCap() {
+  const base = PALETTES.find(x => x[0] === palette)[2];
+  const cap = capChoice === "auto" ? (base === "black" ? "black" : "white") : capChoice;
+  const hex = FIL[cap]?.[0] || cap;
+  if (mats.web_keycap) { mats.web_keycap.color.set(hex); mats.web_keycap.metalness = 0; mats.web_keycap.roughness = 0.45; }
+  const c = new THREE.Color(hex);
+  const dark = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.2;
+  if (mats.web_legend) mats.web_legend.color.set(LEGEND[dark ? "black" : "white"]);
+  for (const b of capRow.querySelectorAll("[data-cap]")) b.setAttribute("aria-pressed", b.dataset.cap === cap ? "true" : "false");
+  capFree.setAttribute("aria-pressed", cap[0] === "#" ? "true" : "false");
+  if (cap[0] === "#") { capColor.value = cap; capFree.style.setProperty("--c", cap); }
+  matStale = true;
+  invalidate();
+}
+for (const b of capRow.querySelectorAll("[data-cap]")) {
+  b.style.setProperty("--c", FIL[b.dataset.cap][0]);
+  b.addEventListener("click", () => { capChoice = b.dataset.cap; applyCap(); });
+}
+// 押したらその色にして、選んでいる間も続けて変える
+for (const type of ["click", "input"]) capColor.addEventListener(type, () => { capChoice = capColor.value; applyCap(); });
+const legendBtn = document.getElementById("legend");
+function setLegend(on) {
+  for (const m of legends) m.visible = on;
+  legendBtn.setAttribute("aria-checked", on ? "true" : "false");
+  invalidate();
+}
+legendBtn.addEventListener("click", () => setLegend(legendBtn.getAttribute("aria-checked") !== "true"));
+
+// ---- 部品の表示（分解図の層ごと・左右ごと） ----
+let partOf = {};
+const hiddenParts = new Set(); // "keycaps:L" の形
+const partsBox = document.getElementById("parts"), showAllBtn = document.getElementById("showAll");
+let caseName = params.get("case") === "flat" ? "flat" : "float", moduleAutoHidden = false;
+function buildParts(parts) {
+  partOf = {};
+  partsBox.replaceChildren();
+  for (const [id, name, gs, sides] of parts) {
+    for (const g of gs) partOf[g] = id;
+    const row = document.createElement("div");
+    row.className = "part";
+    // 名前の側は左右いっしょに、右の「左」「右」は片方ずつ
+    const both = document.createElement("button");
+    both.type = "button"; both.className = "switch"; both.setAttribute("role", "switch");
+    both.id = "part-" + id; both.dataset.both = id; both.textContent = name;
+    both.addEventListener("click", () => {
+      const ks = [...sides].map(x => id + ":" + x), show = ks.every(k => hiddenParts.has(k)) || (id === "module" && partState(id) === "false");
+      for (const k of ks) show ? hiddenParts.delete(k) : hiddenParts.add(k);
+      if (id === "module") moduleAutoHidden = false;
+      refreshVisible();
+    });
+    const box = document.createElement("div");
+    box.className = "sides";
+    for (const side of sides) {
+      const b = document.createElement("button"), word = side === "L" ? "左" : "右";
+      b.type = "button"; b.dataset.part = id + ":" + side; b.id = `part-${id}-${side}`;
+      b.textContent = word;
+      b.setAttribute("aria-label", `${name} ${word}`);
+      b.addEventListener("click", () => {
+        const k = b.dataset.part;
+        if (!hiddenParts.delete(k)) hiddenParts.add(k);
+        if (id === "module") moduleAutoHidden = false;
+        refreshVisible();
+      });
+      box.append(b);
+    }
+    row.append(both, box);
+    partsBox.append(row);
+  }
+}
+// 左右とも出ていれば true、片方だけなら mixed。付いていないモジュールは数えない
+function partState(id) {
+  const on = [..."LR"].filter(x => id !== "module" || moduleChoice[x]).map(x => !hiddenParts.has(id + ":" + x));
+  return on.length && on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false";
+}
+showAllBtn.addEventListener("click", () => { hiddenParts.clear(); moduleAutoHidden = false; refreshVisible(); });
+function refreshVisible() {
+  for (const g of groups) {
+    const u = g.userData;
+    const on = !hiddenParts.has(partOf[u.group] + ":" + u.side);
+    if (u.module) g.visible = on && moduleChoice[u.side] === u.module;
+    // 19 mm のトラックボールが掛かるキーは、付けている間だけ外す
+    else if (u.hook) g.visible = on && !(moduleChoice[u.side] === "ball19" && !hiddenParts.has("module:" + u.side));
+    else g.visible = on && (!u.case || u.case === caseName);
+  }
+  for (const b of partsBox.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", hiddenParts.has(b.dataset.part) ? "false" : "true");
+  for (const b of partsBox.querySelectorAll("[data-both]")) b.setAttribute("aria-checked", partState(b.dataset.both));
+  for (const side of "LR") {
+    const b = document.getElementById("part-module-" + side);
+    if (b) b.disabled = !moduleChoice[side];
+  }
+  const bothModules = document.getElementById("part-module");
+  if (bothModules) bothModules.disabled = !moduleChoice.L && !moduleChoice.R;
+  showAllBtn.disabled = hiddenParts.size === 0;
+  contact.invalidate();
+  invalidate();
+}
+
+// ---- モジュール（左右の差し込み口に、1 つずつ付ける） ----
+let moduleChoice = { L: "", R: "" };
+const askedModules = {};
+for (const [side, key] of [["L", "left"], ["R", "right"]]) if (MODULES.some(m => m[0] === params.get(key))) askedModules[side] = params.get(key);
+function setModule(side, id) {
+  moduleChoice[side] = id;
+  document.getElementById("mod-" + side).value = id;
+  refreshVisible();
+}
+for (const side of "LR") {
+  const sel = document.getElementById("mod-" + side);
+  for (const [id, name] of MODULES) sel.add(new Option(name, id));
+  sel.addEventListener("change", () => {
+    hiddenParts.delete("module:" + side); // 選んだら見えるように（分解図でも）
+    setModule(side, sel.value);
+  });
+}
+// 分解図では、モジュールを隠しておく（部品の表示から出せる）
+function hideModules() {
+  hiddenParts.add("module:L"); hiddenParts.add("module:R");
+  moduleAutoHidden = true;
+  refreshVisible();
+}
+
+// ---- ケースの形 ----
+function setCase(name) {
+  caseName = name;
+  refreshVisible();
+  for (const b of document.querySelectorAll("[data-case]")) b.setAttribute("aria-pressed", b.dataset.case === name ? "true" : "false");
+}
+document.querySelectorAll("[data-case]").forEach(b => b.addEventListener("click", () => setCase(b.dataset.case)));
+
+// ---- 向き（three.js は Y が上、手前は +Z） ----
+let tween = null;
+function setView(name, animate = true) {
+  const dirs = {
+    front: new THREE.Vector3(0.35, 0.75, 1.0),
+    back: new THREE.Vector3(-0.35, 0.75, -1.0),
+    top: new THREE.Vector3(0, 1, 0.001),
+    under: new THREE.Vector3(0.25, -0.9, 0.6),
+  };
+  const dir = dirs[name].normalize(), aim = focus();
+  const to = aim.clone().add(dir.clone().multiplyScalar(fit(dir)));
+  if (tween?.fromO) { off.copy(offTo); applyLens(); }
+  if (!animate) { camera.position.copy(to); controls.target.copy(aim); controls.update(); return; }
+  tween = { from: camera.position.clone(), to, fromT: controls.target.clone(), toT: aim, t: 0 };
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+// ---- 分解図と、左右の間隔 ----
+const explodeBtn = document.getElementById("explode");
+let exploded = 0, explodeGoal = 0;
+const CAD_GAP = 4;   // CAD のままの左右の間隔（mm）
+let topLayer = 7;    // いちばん上（キーキャップ）の層。製品で決まる
+let gapMm = 30, stepMm = 16; // 左右の間隔と、分解図で層ごとに浮かせる高さ
+// 分解図では、横へずらす部品が入るように、左右の間隔を広げる
+const gapAt = k => gapMm + Math.max(0, (PRODUCTS[product]?.spread || 0) - gapMm) * k;
+function layout() {
+  const k = ease(exploded), dx = (gapAt(k) - CAD_GAP) / 2000, slide = PRODUCTS[product]?.slide || {};
+  for (const g of groups) {
+    const u = g.userData;
+    g.position.x = u.baseX + (u.side === "L" ? -1 : 1) * (dx - (slide[u.group] || 0) / 1000 * k);
+    g.position.y = u.baseY + u.layer * stepMm / 1000 * k;
+  }
+  contact.invalidate();
+  invalidate();
+}
+// 見る中心と、全体が入る距離（左右の間隔と分解図の高さで変わる）
+const lift = () => explodeGoal * topLayer * stepMm / 1000;
+const focus = () => center.clone().setY(center.y + lift() / 2);
+// dir（製品からカメラへの向き）から見て、角が全部、見せる範囲に収まる距離
+function fit(dir) {
+  const r = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), u = dir.clone().cross(r);
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.9; // まわりに少し余白
+  const tx = tan * view.uw / view.h, ty = tan * view.uh / view.h;
+  const half = new THREE.Vector3(dims.x + (gapAt(explodeGoal) - CAD_GAP) / 1000, dims.y + lift(), dims.z).multiplyScalar(0.5);
+  let d = 0;
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
+    const p = half.clone().multiply(new THREE.Vector3(x, y, z));
+    d = Math.max(d, p.dot(dir) + Math.max(Math.abs(p.dot(r)) / tx, Math.abs(p.dot(u)) / ty));
+  }
+  return d;
+}
+// 大きさが変わる操作のあいだ、いまの向きと寄り具合を保つ
+function reframe(change, animate) {
+  if (tween) { camera.position.copy(tween.to); controls.target.copy(tween.toT); off.copy(offTo); tween = null; applyLens(); }
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  const ready = product && dir.lengthSq() > 0;
+  const f0 = focus(), d0 = ready ? fit(dir) : 1;
+  change();
+  if (!ready) { off.copy(offTo); return; }
+  const from = camera.position.clone(), fromT = controls.target.clone();
+  const toT = fromT.clone().add(focus().sub(f0));
+  const to = toT.clone().add(from.clone().sub(fromT).multiplyScalar(fit(dir) / d0));
+  if (animate) tween = { from, to, fromT, toT, fromO: off.clone(), t: 0 };
+  else { camera.position.copy(to); controls.target.copy(toT); off.copy(offTo); }
+}
+new ResizeObserver(resize).observe(stage);
+const gapIn = document.getElementById("gap"), stepIn = document.getElementById("step");
+function setGap(v) {
+  reframe(() => { gapMm = v; }, false);
+  gapIn.value = v; document.getElementById("gapOut").textContent = v + " mm";
+  layout();
+}
+function setStep(v) {
+  reframe(() => { stepMm = v; }, false);
+  stepIn.value = v; document.getElementById("stepOut").textContent = v + " mm";
+  layout();
+}
+gapIn.addEventListener("input", () => setGap(Number(gapIn.value)));
+stepIn.addEventListener("input", () => setStep(Number(stepIn.value)));
+function setExplode(on) {
+  if (on === !!explodeGoal) return;
+  reframe(() => { explodeGoal = on ? 1 : 0; }, true);
+  explodeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  document.getElementById("stepRow").hidden = !on;
+  if (on && !hiddenParts.has("module:L") && !hiddenParts.has("module:R")) hideModules();
+}
+explodeBtn.addEventListener("click", () => setExplode(!explodeGoal));
+
+// ---- この角度を使う（Blender の座標・mm に直す） ----
+const toBlender = v => [v.x * 1000, -v.z * 1000, v.y * 1000].map(n => n.toFixed(1)).join(",");
+document.getElementById("cameraBox").hidden = !params.has("dev");
+document.getElementById("useAngle").addEventListener("click", () => {
+  document.getElementById("cameraText").textContent = `--cam ${toBlender(camera.position)} --target ${toBlender(controls.target)} --vfov ${camera.fov.toFixed(1)} --gap ${gapMm}`;
+});
+
+// ---- ツールボックス ----
+const tabBox = document.getElementById("tabs"), fold = document.getElementById("fold");
+const panes = [...document.querySelectorAll("[data-pane]")];
+let tab = 0;
+function showTab(i) {
+  tab = i;
+  panes.forEach((p, k) => { p.hidden = k !== i; });
+  [...tabBox.children].forEach((b, k) => { b.setAttribute("aria-selected", k === i ? "true" : "false"); b.tabIndex = k === i ? 0 : -1; });
+  document.getElementById("panes").scrollTop = 0;
+}
+function openTools(open, animate = true) {
+  if (open === !tools.classList.contains("closed")) return;
+  reframe(() => { tools.classList.toggle("closed", !open); measureView(); }, animate && !!product);
+  labelFold();
+}
+function labelFold() {
+  const open = !tools.classList.contains("closed");
+  fold.setAttribute("aria-expanded", open ? "true" : "false");
+  fold.setAttribute("aria-label", open ? "ツールボックスをたたむ" : "ツールボックスを開く");
+}
+panes.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "tab-" + i; b.setAttribute("role", "tab"); b.textContent = p.dataset.pane;
+  p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", b.id);
+  // 選んでいるタブをもう一度押すと、たたむ
+  b.addEventListener("click", () => {
+    if (tab === i && !tools.classList.contains("closed")) return openTools(false);
+    showTab(i); openTools(true);
+  });
+  b.addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    showTab((i + d + panes.length) % panes.length);
+    tabBox.children[tab].focus();
+  });
+  tabBox.append(b);
+});
+fold.addEventListener("click", () => openTools(tools.classList.contains("closed")));
+showTab(0);
+// 最初は、広ければ開き、せまい・低いときはたたんで製品を大きく見せる
+openTools(params.has("tools") ? params.get("tools") !== "closed" : wide.matches && innerHeight >= 480, false);
+labelFold();
+
+// ---- 埋め込み：ページのスクロールを奪わない ----
+// ホイールは、一度押してからマウスが外に出るまでだけ効かせる。指は、上下になぞるとページが動き、横になぞると製品が回る
+let active = !embedded;
+const coarse = matchMedia("(pointer: coarse)").matches;
+const hint = document.getElementById("hint");
+hint.textContent = coarse ? (embedded ? "横になぞって回す ・ 2 本指で寄る" : "1 本指で回す ・ 2 本指で寄る")
+  : embedded ? "ドラッグで回す ・ 一度押すとホイールで寄れます" : "ドラッグで回す ・ ホイールで寄る ・ 右ドラッグで動かす";
+renderer.domElement.addEventListener("pointerdown", () => { active = true; hint.classList.add("done"); });
+stage.addEventListener("wheel", e => { if (!active) e.stopPropagation(); }, { capture: true, passive: true });
+if (embedded) {
+  document.documentElement.addEventListener("mouseleave", () => { active = !!document.fullscreenElement; });
+  renderer.domElement.style.touchAction = "pan-y";
+}
+// 全画面。使えないブラウザ（iPhone など）の埋め込みでは、別のタブで開く
+const full = document.getElementById("full");
+full.hidden = !document.fullscreenEnabled && !embedded;
+full.addEventListener("click", () => {
+  if (!document.fullscreenEnabled) return void window.open(location.href, "_blank", "noopener");
+  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+});
+document.addEventListener("fullscreenchange", () => {
+  const on = !!document.fullscreenElement, word = on ? "全画面をやめる" : "全画面で見る";
+  full.setAttribute("aria-label", word); full.title = word;
+  if (embedded) { active = on; renderer.domElement.style.touchAction = on ? "none" : "pan-y"; }
+});
+
+// ---- ページが新しい版に替わったときに、選んだ内容を引き継ぐ ----
+var loaded, savedState;
+const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
+  hidden: [...hiddenParts].filter(k => !(moduleAutoHidden && k.startsWith("module:"))) });
+function restore(d) {
+  if (PALETTES.some(x => x[0] === d.palette)) setPalette(d.palette);
+  const cap = toCap(FIL[d.capChoice] && !["white", "black"].includes(d.capChoice) ? FIL[d.capChoice][0] : d.capChoice);
+  if (cap) { capChoice = cap; applyCap(); }
+  if (d.bgChoice) setBackground(d.bgChoice);
+  if (d.gapMm) setGap(d.gapMm);
+  if (d.stepMm) setStep(d.stepMm);
+  if (d.legend === false) setLegend(false);
+  if (d.finish) { finishOn = true; updateFinishButton(); }
+  for (const k of d.hidden || []) hiddenParts.add(k);
+  for (const side of "LR") if (MODULES.some(m => m[0] === d.modules?.[side])) setModule(side, d.modules[side]);
+  if (d.caseName) setCase(d.caseName);
+}
+const applySaved = async () => {
+  if (PRODUCTS[savedState.product] && !fixedProduct) await setProduct(savedState.product);
+  restore(savedState);
+};
+window.claude?.hot?.snapshot?.(snapshot);
+window.claude?.hot?.ready?.(d => { if (d?.palette) { savedState = d; if (loaded) applySaved().catch(failed); } });
+
+// ---- 始める。どちらを開くかは、URL の最後の #lism・#pro で決められる ----
+modelRoot = new THREE.Group();
+scene.add(modelRoot, contact.group, floor);
+const asked = location.hash.slice(1);
+Promise.all([loadEnv(), loadModules()]).then(async ([env, mods]) => {
+  scene.environment = env;
+  modelRoot.add(mods);
+  await setProduct(fixedProduct || (PRODUCTS[asked] ? asked : Object.keys(PRODUCTS)[0]));
+  loaded = true;
+  if (savedState) await applySaved();
+}).catch(failed);
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (PRODUCTS[id] && !fixedProduct) setProduct(id).catch(failed); });
+
+// ---- 毎フレーム ----
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+renderer.setAnimationLoop(() => {
+  if (tween) {
+    tween.t = Math.min(1, tween.t + (reduce ? 1 : 0.045));
+    const k = ease(tween.t);
+    camera.position.lerpVectors(tween.from, tween.to, k);
+    controls.target.lerpVectors(tween.fromT, tween.toT, k);
+    if (tween.fromO) { off.lerpVectors(tween.fromO, offTo, k); applyLens(); }
+    if (tween.t >= 1) tween = null;
+    dirty = true;
+  }
+  if (exploded !== explodeGoal) {
+    exploded += Math.sign(explodeGoal - exploded) * (reduce ? 1 : 0.04);
+    exploded = Math.min(1, Math.max(0, exploded));
+    layout();
+    if (exploded === 0 && moduleAutoHidden) { hiddenParts.delete("module:L"); hiddenParts.delete("module:R"); moduleAutoHidden = false; refreshVisible(); }
+  }
+  if (controls.update()) dirty = true;
+  // 動いている間は、速い描き方で描く
+  if (dirty) {
+    // 下から見るときは床を外す（床が光をさえぎって、裏が真っ黒になる）
+    const above = camera.position.y > floor.position.y;
+    if (floor.visible !== above) {
+      floor.visible = above;
+      scene.environmentIntensity = above ? ENV_INTENSITY : ENV_UNDER;
+      envStale = true;
+    }
+    dirty = false;
+    camStale = true;
+    idleSince = performance.now();
+    watchSpeed(idleSince);
+    contact.update();
+    composer.render();
+    hideFinish();
+    return;
+  }
+  moving = false;
+  // 止まって少し経ったら、光を計算し直して仕上げる（だんだんきれいになる）
+  if (!finishOn || !scene.environment || performance.now() - idleSince < 400) return;
+  finish();
+});
+
+// ---- 止まったら仕上げる（three-gpu-pathtracer の WebGPU 版） ----
+// 速い描き方（WebGL）の上に、WebGPU の絵を重ねる。WebGPU のないブラウザは速い描き方だけ
+const MAX_SAMPLES = matchMedia("(pointer: coarse)").matches ? 128 : 512;
+let idleSince = 0, finishOn = false, finishAvailable = "navigator" in window && !!navigator.gpu;
+let pt = null, gpuRenderer = null, gpuCanvas = null, ptScene = null, pairs = [];
+let ptInit = null, ptReady = false, building = false, samplesNow = 0;
+const finishBtn = document.getElementById("finish");
+const finishState = document.getElementById("finishState");
+function updateFinishButton() {
+  document.getElementById("finishRow").hidden = !finishAvailable;
+  finishBtn.setAttribute("aria-checked", finishOn ? "true" : "false");
+}
+updateFinishButton();
+finishBtn.addEventListener("click", () => {
+  finishOn = !finishOn;
+  updateFinishButton();
+  invalidate();
+});
+function showFinish(text) { finishState.textContent = text || ""; }
+function hideFinish() {
+  if (gpuCanvas) gpuCanvas.classList.remove("show");
+  samplesNow = 0;
+  showFinish("");
+}
+function resizeFinish() {
+  if (!gpuRenderer) return;
+  gpuRenderer.setPixelRatio(ratioFor(4e6, 1.5));
+  gpuRenderer.setSize(stage.clientWidth, stage.clientHeight, false);
+}
+new ResizeObserver(resizeFinish).observe(stage);
+
+async function initFinish() {
+  const GPU = await import("three/webgpu");
+  const { WebGPUPathTracer } = await import("three-gpu-pathtracer/webgpu");
+  gpuRenderer = new GPU.WebGPURenderer({ antialias: false, trackTimestamp: true });
+  await gpuRenderer.init();
+  if (!gpuRenderer.backend.isWebGPUBackend) throw new Error("WebGPU が使えない");
+  gpuRenderer.toneMapping = GPU.NeutralToneMapping;
+  gpuCanvas = gpuRenderer.domElement;
+  gpuCanvas.classList.add("finish");
+  gpuCanvas.setAttribute("aria-hidden", "true");
+  renderer.domElement.after(gpuCanvas);
+  resizeFinish();
+
+  pt = new WebGPUPathTracer(gpuRenderer);
+  pt.maxSamples = MAX_SAMPLES;
+  pt.maxBounces = 6;
+  pt.maxTransparentBounces = 12;
+  pt.filterGlossyFactor = 1;
+  pt.minSamples = 1;
+  pt.renderDelay = 0;
+  pt.fadeDuration = 0;
+  pt.targetFrameTime = 33; // 止まっている間は 30 コマ／秒で十分。そのぶん 1 コマで多く計算する
+  pt.useMegakernel(true);  // このモデルでは、こちらが速かった
+  pt.addEventListener("progress", e => { if (e.samples) samplesNow = e.samples.min; });
+
+  buildFinishScene();
+  ptReady = true;
+}
+// 仕上げ用の場面：形と材質は共有し、床とスイッチの筐体だけ仕上げ用の材質にする。製品を替えたら作り直す
+function buildFinishScene() {
+  ptScene = new THREE.Scene();
+  const ptRoot = modelRoot.clone();
+  const a = [], b = [];
+  modelRoot.traverse(o => a.push(o));
+  ptRoot.traverse(o => b.push(o));
+  pairs = a.map((o, i) => [o, b[i]]);
+  ptRoot.traverse(o => { if (o.isMesh && o.material === glassMat) o.material = glassFinishMat; });
+  const ptFloor = new THREE.Mesh(floor.geometry, floorFinishMat);
+  ptFloor.position.copy(floor.position);
+  pairs.push([floor, ptFloor]);
+  ptScene.add(ptRoot, ptFloor, sky.clone());
+  syncEnv();
+  sceneStale = true;
+}
+function syncEnv() {
+  ptScene.environment = scene.environment;
+  ptScene.environmentIntensity = scene.environmentIntensity;
+  ptScene.environmentRotation.copy(scene.environmentRotation);
+  ptScene.background = scene.background;
+}
+// 速い描き方の場面の表示・位置を、仕上げ用の場面へ写す
+function syncScene() {
+  let vis = false, moved = false;
+  for (const [o, c] of pairs) {
+    if (o.visible !== c.visible) { c.visible = o.visible; vis = true; }
+    if (!c.position.equals(o.position)) { c.position.copy(o.position); moved = true; }
+  }
+  return { vis, moved };
+}
+
+function finish() {
+  if (!finishAvailable) return;
+  if (!ptInit) {
+    showFinish("仕上げの準備中…");
+    ptInit = initFinish().catch(err => {
+      console.warn("仕上げは使えません:", err);
+      finishAvailable = false;
+      updateFinishButton();
+      showFinish("");
+    });
+    return;
+  }
+  if (!ptReady || building) return;
+  const { vis, moved } = syncScene();
+  if (vis || sceneStale) {
+    // 形を読み直す（表示を切り替えたとき）。少し止まるので、先に表示を出してから
+    building = true;
+    sceneStale = camStale = matStale = envStale = false;
+    showFinish("仕上げの準備中…");
+    setTimeout(() => {
+      syncEnv();
+      pt.setScene(ptScene, camera).then(() => { building = false; }, err => {
+        console.warn(err); building = false; finishAvailable = false; updateFinishButton();
+      });
+    }, 30);
+    return;
+  }
+  if (moved) pt.updateTransforms();
+  if (camStale) { pt.updateCamera(); camStale = false; }
+  if (matStale) { pt.updateMaterials(); matStale = false; }
+  if (envStale) { syncEnv(); pt.updateEnvironment(); envStale = false; }
+  if (pt.complete) { showFinish(""); return; }
+  pt.renderSample();
+  // ある程度たまったら、仕上げの絵を浮かび上がらせる
+  if (samplesNow >= 6) gpuCanvas.classList.add("show");
+  showFinish(`仕上げ中 ${Math.min(99, Math.round(samplesNow / MAX_SAMPLES * 100))}%`);
+}
+</script>
+</body>
+</html>

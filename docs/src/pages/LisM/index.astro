@@ -14,6 +14,10 @@ import specDiagram from '../../assets/product/20261002_180000_spec-light-white.p
 import specDiagramDark from '../../assets/product/20261002_171000_lism-spec-dark-wide.png';
 import studioLight from '../../assets/product/keeb-studio-keymap-light.jpg';
 import studioDark from '../../assets/product/keeb-studio-keymap-dark.jpg';
+import viewerLight from '../../assets/product/viewer-3d-light.jpg';
+import viewerDark from '../../assets/product/viewer-3d-dark.jpg';
+import viewerLightTall from '../../assets/product/viewer-3d-light-tall.jpg';
+import viewerDarkTall from '../../assets/product/viewer-3d-dark-tall.jpg';
 const base = '/LisM';
 const shop = 'https://shop.4mple-lab.com/items/119269662';
 const description = '親指の1Uを自分らしく。LisMは左右それぞれの親指位置のモジュールを交換できる、コンパクトな分割キーボードです。';
@@ -93,6 +97,19 @@ const modules = [
    <div class="studio-shot"><Image class="studio-image-light" src={studioLight} alt="4mple Keeb Studio でキーの役割を選んでいる画面" widths={[640, 972]} sizes="(max-width: 760px) 100vw, 60vw" /><Image class="studio-image-dark" src={studioDark} alt="4mple Keeb Studio でキーの役割を選んでいる画面（ダーク）" widths={[640, 972]} sizes="(max-width: 760px) 100vw, 60vw" /></div>
    <div><p class="eyebrow">4MPLE KEEB STUDIO</p><h2>設定は<br />ブラウザで</h2><p class="lead">キーマップも、モジュールも、<br />FW の更新も。</p><p>4mple Keeb Studio は、LisM の設定をブラウザから変えるアプリです。キーマップ・コンボ・判定時間・LED などを、FW を書き換えずに変えられます。インストールは要りません。</p><p>FW の更新も、USB でつないで「最新にする」を押すだけ（v2.2.0 以降）。ダウンロードもドライブへのコピーも要りません。</p><div class="actions"><a class="button" href="https://4mple-keeb-studio.pages.dev/" target="_blank" rel="noopener noreferrer">4mple Keeb Studio を開く ↗</a><a class="button secondary" href={`${base}/firmware/`}>使い方を見る →</a></div><p class="studio-note">Chrome・Edge で動きます。</p></div>
   </section>
+  <section id="viewer" class="section soft"><div class="wrap">
+   <p class="eyebrow">3D VIEWER</p><h2>回して、選んで<br />確かめる</h2><p class="lead">ケースやキーキャップの色、左右の親指のモジュール。<br />組み合わせながら見られます。</p>
+   <div class="viewer3d">
+    <a class="viewer3d-start" href={`${base}/viewer/`} data-viewer>
+     {[['light', viewerLight, viewerLightTall], ['dark', viewerDark, viewerDarkTall]].map(([theme, wide, tall]) => <span class={`viewer3d-${theme}`}>
+      <Image class="viewer3d-wide" src={wide} alt="3D ビューアに表示した LisM" widths={[1120, 2240]} sizes="1120px" />
+      <Image class="viewer3d-tall" src={tall} alt="3D ビューアに表示した LisM" widths={[510, 1020]} sizes="100vw" />
+     </span>)}
+     <span class="button">3D で見る</span>
+    </a>
+   </div>
+   <p class="note">押すと、3D のデータ（約 5 MB）を読み込みます。色や質感は実物と異なる場合があります。<a class="viewer3d-open" href={`${base}/viewer/`} target="_blank" rel="noopener">別のタブで大きく開く ↗</a></p>
+  </div></section>
   <section id="specs" class="section wrap specs"><div><p class="eyebrow">SPECIFICATIONS</p><h2>小さなボディの<br />基本仕様</h2></div><dl><div><dt>キー数</dt><dd>40キー（最大42キー）</dd></div><div><dt>配列</dt><dd>オーソリニア／17mmピッチ</dd></div><div><dt>対応スイッチ</dt><dd>Kailh Choc V1 / V2</dd></div><div><dt>サイズ</dt><dd>W 109 × D 75 × H 17.5 mm<small>高さはキートップまで</small></dd></div><div><dt>重量</dt><dd>左右合計 約200g<small>14mmボール・垂直エンコーダー構成時</small></dd></div><div><dt>ファームウェア</dt><dd>ZMK<small>将来的なRMK対応も検討中</small></dd></div></dl><div class="spec-diagram"><Image class="spec-image-light" src={specDiagram} alt="LisMのサイズと仕様を示す図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /><Image class="spec-image-dark" src={specDiagramDark} alt="黒いLisMの構成例と寸法・重量を示す仕様図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /></div></section>
   <section class="section soft"><div class="wrap"><p class="eyebrow">SEE IT IN ACTION</p><h2>使うところを<br />見てみよう</h2><p class="lead">にょろ様に制作・ナレーションいただいた、LisMの使用感を紹介する動画です。</p>
    <div class="video"><iframe loading="lazy" src="https://www.youtube.com/embed/7TakXXCns3c" title="LisM 使用感 — にょろ様" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
@@ -103,5 +120,18 @@ const modules = [
   </section>
  </main>
  <SiteFooter />
+ <script is:inline>
+  // 3D ビューアは重いので、押されてから、画像と入れ替えて読み込む
+  document.querySelector('[data-viewer]').addEventListener('click', (e) => {
+   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+   e.preventDefault();
+   const frame = document.createElement('iframe');
+   frame.src = e.currentTarget.href;
+   frame.title = 'LisM 3D ビューア';
+   frame.allow = 'fullscreen';
+   e.currentTarget.replaceWith(frame);
+   frame.focus();
+  });
+ </script>
 </body>
 </html>

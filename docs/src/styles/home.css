@@ -480,3 +480,25 @@ dl>div {
 .studio .actions { margin-top:24px; }
 .studio-note { font-size:12px !important; margin-top:10px; }
 @media (max-width:760px) { .studio { grid-template-columns:1fr; } }
+
+/* 3D viewer: a picture of it first, replaced by the viewer when it is pressed. The backgrounds match the viewer's. */
+.viewer3d { margin-top:48px; aspect-ratio:16 / 10; border-radius:8px; overflow:hidden; background:#ebebeb; }
+:root[data-theme="dark"] .viewer3d { background:#1c1c1c; }
+.viewer3d iframe { display:block; width:100%; height:100%; border:0; }
+.viewer3d-start { position:relative; display:block; height:100%; }
+.viewer3d-start > span:not(.button) { height:100%; }
+.viewer3d-start img { width:100%; height:100%; object-fit:cover; }
+.viewer3d-start .viewer3d-tall { display:none; }
+.viewer3d-start .button { position:absolute; left:50%; bottom:32px; transform:translateX(-50%); }
+.viewer3d-start:focus-visible { outline-offset:-3px; }
+.viewer3d-light { display:block; }
+.viewer3d-dark { display:none; }
+:root[data-theme="dark"] .viewer3d-light { display:none; }
+:root[data-theme="dark"] .viewer3d-dark { display:block; }
+.viewer3d-open { margin-left:12px; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:760px) {
+  .viewer3d { aspect-ratio:3 / 4; margin-top:32px; }
+  .viewer3d-start .viewer3d-wide { display:none; }
+  .viewer3d-start .viewer3d-tall { display:block; }
+  .viewer3d-open { display:block; margin:8px 0 0; }
+}
