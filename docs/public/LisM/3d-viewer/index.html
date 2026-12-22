@@ -584,8 +584,9 @@ function applyStage() {
   matStale = envStale = true;
   invalidate();
 }
-darkMq.addEventListener("change", applyStage);
-new MutationObserver(applyStage).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+function onTheme() { applyStage(); if (paletteAuto) setPalette(themePalette()); }
+darkMq.addEventListener("change", onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 // ---- 読み込み ----
 const draco = new DRACOLoader();
@@ -806,7 +807,7 @@ async function setProduct(id) {
   hiddenParts.clear();
   moduleAutoHidden = false;
   buildParts(p.parts);
-  if (first) { applyStage(); setPalette(palette); moduleChoice = { ...p.modules, ...askedModules }; }
+  if (first) { applyStage(); setPalette(paletteAuto ? themePalette() : palette); moduleChoice = { ...p.modules, ...askedModules }; }
   else if (explodeGoal) hideModules();
   setLegend(legendBtn.getAttribute("aria-checked") === "true");
   layout();
@@ -849,7 +850,10 @@ function applyFil(m, key) {
   m.roughness = FINISH[fin][1];
 }
 const palRow = document.getElementById("palettes");
-let palette = PALETTES.some(x => x[0] === params.get("color")) ? params.get("color") : PALETTES[0][0];
+// ケースの色は、選ぶまでは明暗に合わせる（暗ければ黒、明るければ白。アクセントなし）。URL の color・bg があれば、それに従う
+const themePalette = () => (["white", "black"].includes(params.get("bg")) ? params.get("bg") === "black" : pageIsDark()) ? "black" : "white";
+let paletteAuto = !PALETTES.some(x => x[0] === params.get("color"));
+let palette = paletteAuto ? themePalette() : params.get("color");
 // キーキャップ：auto（選ぶまで。黒いケースは黒、ほかは白）・white・black・#rrggbb
 let capChoice = "auto";
 function setPalette(id) {
@@ -868,7 +872,7 @@ for (const [id, name, base, accent] of PALETTES) {
   b.innerHTML = `<b style="--c:${FIL[base][0]};--a:${FIL[accent][0]}"></b>`;
   b.append(base === accent ? name : name.split(" × ")[1]);
   b.setAttribute("aria-label", name); b.title = name;
-  b.addEventListener("click", () => setPalette(id));
+  b.addEventListener("click", () => { paletteAuto = false; setPalette(id); });
   palRow.appendChild(b);
 }
 
@@ -1176,10 +1180,10 @@ document.addEventListener("fullscreenchange", () => {
 
 // ---- ページが新しい版に替わったときに、選んだ内容を引き継ぐ ----
 var loaded, savedState;
-const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
+const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
   hidden: [...hiddenParts].filter(k => !(moduleAutoHidden && k.startsWith("module:"))) });
 function restore(d) {
-  if (PALETTES.some(x => x[0] === d.palette)) setPalette(d.palette);
+  if (PALETTES.some(x => x[0] === d.palette)) { paletteAuto = false; setPalette(d.palette); }
   const cap = toCap(FIL[d.capChoice] && !["white", "black"].includes(d.capChoice) ? FIL[d.capChoice][0] : d.capChoice);
   if (cap) { capChoice = cap; applyCap(); }
   if (d.bgChoice) setBackground(d.bgChoice);
@@ -1196,7 +1200,7 @@ const applySaved = async () => {
   restore(savedState);
 };
 window.claude?.hot?.snapshot?.(snapshot);
-window.claude?.hot?.ready?.(d => { if (d?.palette) { savedState = d; if (loaded) applySaved().catch(failed); } });
+window.claude?.hot?.ready?.(d => { if (d?.modules) { savedState = d; if (loaded) applySaved().catch(failed); } });
 
 // ---- 始める。どちらを開くかは、URL の最後の #lism・#pro で決められる ----
 modelRoot = new THREE.Group();
