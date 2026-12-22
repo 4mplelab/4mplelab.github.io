@@ -214,7 +214,8 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
           <div class="seg" role="group" aria-label="ケースの形">
             <button type="button" data-case="float" aria-pressed="true">フローティング</button>
             <button type="button" data-case="flat" aria-pressed="false">フラット</button>
-          </div></div>
+          </div>
+          <p class="help" id="case-help" style="margin-top:8px" aria-live="polite"></p></div>
         <div><h2>色</h2><div class="keys" id="palettes" role="group" aria-label="ケースの色"></div></div>
       </div>
       <div class="pane" data-pane="キー">
@@ -913,6 +914,7 @@ legendBtn.addEventListener("click", () => setLegend(legendBtn.getAttribute("aria
 let partOf = {};
 const hiddenParts = new Set(); // "keycaps:L" の形
 const partsBox = document.getElementById("parts"), showAllBtn = document.getElementById("showAll");
+const CASE_HELP = { float: "縁が低く、キーが浮いて見えます。全体が薄く見えるデザインです。", flat: "縁が高く、キースイッチの横を隠します。マイコン部と高さがそろい、統一感があります。" };
 let caseName = params.get("case") === "flat" ? "flat" : "float", moduleAutoHidden = false;
 function buildParts(parts) {
   partOf = {};
@@ -1007,6 +1009,7 @@ function setCase(name) {
   caseName = name;
   refreshVisible();
   for (const b of document.querySelectorAll("[data-case]")) b.setAttribute("aria-pressed", b.dataset.case === name ? "true" : "false");
+  document.getElementById("case-help").textContent = CASE_HELP[name];
 }
 document.querySelectorAll("[data-case]").forEach(b => b.addEventListener("click", () => setCase(b.dataset.case)));
 

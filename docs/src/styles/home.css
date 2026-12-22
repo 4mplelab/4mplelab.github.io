@@ -487,6 +487,22 @@ dl>div {
   .spec-figure text { font-size:34px; }
 }
 
+.case-note { margin:0 0 64px; }
+.case-note a { text-decoration:underline; text-underline-offset:3px; }
+
+/* The two kinds of case, side by side. */
+.case-types { margin:24px 0 88px; }
+.case-types > div { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:20px; }
+.case-types figure { margin:0; }
+.case-types img { width:100%; }
+.case-types h4 { font-size:16px; font-weight:650; margin:20px 0 0; }
+.case-types figcaption p { font-size:14px; color:var(--muted); margin:8px 0 0; }
+.case-types .note { margin:28px 0 0; }
+@media(max-width:760px) {
+  .case-types { margin-bottom:56px; }
+  .case-types > div { grid-template-columns:1fr; gap:32px; }
+}
+
 /* The body, and one module per cell. All the modules are in one picture, eight cells wide. */
 .module-photo { margin:12px 0 56px; }
 .module-photo > img { width:100%; }

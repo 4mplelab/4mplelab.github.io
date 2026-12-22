@@ -12,6 +12,10 @@ import modulesLight from '../../assets/product/modules-cg-light.png';
 import modulesDark from '../../assets/product/modules-cg-dark.png';
 import black from '../../assets/product/20261002_180000_color-keycaps-white.png';
 import caseColors from '../../assets/product/case-colors-cg.png';
+import caseFloatLight from '../../assets/product/case-float-cg-light.png';
+import caseFloatDark from '../../assets/product/case-float-cg-dark.png';
+import caseFlatLight from '../../assets/product/case-flat-cg-light.png';
+import caseFlatDark from '../../assets/product/case-flat-cg-dark.png';
 import blackCopper from '../../assets/product/black-copper.jpg';
 import redBlack from '../../assets/product/20261002_180000_red-black-white.png';
 import specLight from '../../assets/product/spec-cg-light.png';
@@ -38,6 +42,10 @@ const modules = [
 ];
 // モジュールの画像は 8 等分のマスに 1 個ずつ並んでいる（cad の LisM/render/lism_scene.py の LIST と同じ順）
 const moduleNames = [['キースイッチ'], ['垂直ロータリー', 'エンコーダー'], ['水平ロータリー', 'エンコーダー'], ['4way', 'スティック'], ['トラックボール', '10mm'], ['トラックボール', '12mm'], ['トラックボール', '14mm'], ['トラックボール', '19mm']];
+const cases = [
+ { name: 'フローティングデザイン', images: [['light', caseFloatLight], ['dark', caseFloatDark]], text: '縁が低く（7mm）、キーが浮いて見えるデザイン。キースイッチの横は見えますが、全体が薄く見えます。' },
+ { name: 'フラットデザイン', images: [['light', caseFlatLight], ['dark', caseFlatDark]], text: '縁が高く（11mm）、キースイッチの横を隠すデザイン。マイコン部と同じ高さで外周を囲むので、統一感があります。' },
+];
 const specs = [
  { theme: 'light', name: '白いLisM', src: specLight, fronts: [frontLeftLight, frontRightLight], dims: specDims.light, switches: 'Lofree Hades', modules: ['Vertical Rotary Encoder', 'TrackBall 14mm'] },
  { theme: 'dark', name: '黒いLisM', src: specDark, fronts: [frontLeftDark, frontRightDark], dims: specDims.dark, switches: 'Kailh Black Cloud', modules: ['TrackBall 12mm', '4way Stick'] },
@@ -104,6 +112,11 @@ const specs = [
   <section class="section soft"><div class="wrap">
    <p class="eyebrow">ROOM TO CUSTOMIZE</p><h2>中身も見た目も<br />あなたの道具に</h2>
    <Image class="wide-photo" src={caseColors} alt="白・ライトグレー・グレー・黒のLisMケースを重ねたカラーバリエーション" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" />
+   <p class="note case-note">ホワイトは、裏面の薄い部分（マグネットやバッテリーのあたり）が少し透けて見えます。<a href="#viewer">3D ビューア</a>で「白」を選び、「裏」を押すと、見え方の目安を確認できます。</p>
+   <div class="case-types"><h3>ケースは2種類</h3>
+    <div>{cases.map(({ name, images, text }) => <figure>{images.map(([theme, src]) => <Image class={`cg-${theme}`} src={src} alt={`${name}のケース`} widths={[640, 1080, 1600]} sizes="(max-width: 760px) 100vw, 540px" />)}<figcaption><h4>{name}</h4><p>{text}</p></figcaption></figure>)}</div>
+    <p class="note">大きさ、キーの配置、キートップの高さは、どちらも同じです。</p>
+   </div>
    <div class="three-grid"><article><h3>キーの役割を変える</h3><p>ZMKファームウェアに対応。ブラウザのアプリ 4mple Keeb Studio で、キーマップやモジュールの切り替えを変えられます。</p><a href="#keeb-studio">4mple Keeb Studio について ↓</a></article><article><h3>手入れをしやすく</h3><p>本体ケースはネジレス構造。内部にアクセスしやすく、メンテナンスにも配慮しています。一部モジュールにはネジを使用します。</p><a href={`${base}/build_guides/`}>組み立て方を見る →</a></article><article><h3>好きな色でつくる</h3><p>ケースの3Dデータを公開。自分で印刷して、用意されたカラー以外の組み合わせも楽しめます。</p><a href="https://github.com/4mplelab/LisM/tree/main/3d-data" target="_blank" rel="noopener noreferrer">3Dデータを見る ↗</a></article></div>
    <div class="product-gallery">
     <figure><Image src={redBlack} alt="赤と黒のトラックボールを組み合わせた白いLisM" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" /><figcaption>白いケースに、赤と黒のトラックボールを。</figcaption></figure>
