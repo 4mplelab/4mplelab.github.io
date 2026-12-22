@@ -324,6 +324,7 @@ const PART = {
 // slide は、分解図で横（左右の間）へずらす量（mm）。spread は、そのために広げる左右の間隔（mm）
 const PRODUCTS = {
   lism: {
+    battery: [14.75, 42.25, 10.25, 22.5, 0.5, 1], // 底の透け（THIN）。厚み 0.5 mm
     name: "LisM", file: "lism_web.glb", modules: { L: "enc_v", R: "ball14" },
     parts: [PART.keycaps, PART.switches, ["topcover", "MCU カバー", ["topcover"], "LR"], PART.plate, PART.pcb,
       ["power", "電池", ["power"], "LR"], PART.bottom, PART.module],
@@ -669,6 +670,44 @@ async function loadModel(file, showProgress) {
   const bin = await readBytes(file, new Response(new Blob(chunks)));
   return new Promise((ok, ng) => loader.parse(bin, "", ok, ng));
 }
+// 白いケースの底は、薄い所（厚み 0.4〜0.8 mm。ほかは 1.5 mm）で、裏のマグネットや電池が透けて見える。
+// 位置から計算して、底の色をグレーに寄せる（光を透かす計算はしない）。寸法は CAD のとおりで、左右は対称。
+// [形, 中心の X の絶対値, 中心の奥行き, 半分の幅, 半分の奥行き, 輪郭のぼけ（mm）, 濃さ]。電池は製品で違うので、PRODUCTS の battery に同じ順で書く
+const THIN = [
+  ["hex", 31, 9, 4.95, 0, 0.5, 0.9], ["hex", 31, 60, 4.95, 0, 0.5, 0.9],    // マグネット（0.4 mm）
+  ["hex", 82, 9, 4.95, 0, 0.5, 0.9], ["hex", 82, 60, 4.95, 0, 0.5, 0.9],
+  ["box", 48, 12.5, 3.5, 10.5, 0.8, 0.12],                                  // モジュールの下のくぼみ（0.8 mm）
+];
+const WHITE_UNDER = 1.5; // 裏は光が弱く、白が灰色に見えるので、白いケースの下を向いた面だけ明るくする（横の面と同じくらいの白さ）
+const THIN_TINT = [0.72, 0.79, 0.85]; // いちばん濃い所で、底の色に掛ける
+const thinU = { on: { value: 0 }, dx: { value: 0 }, bottom: { value: 0 }, ...Object.fromEntries(["x", "y", "w", "h", "soft", "k"].map(n => ["b" + n, { value: n === "soft" ? 1 : 0 }])),
+  ...Object.fromEntries(["x", "yl", "yr", "w", "k"].map(n => ["m" + n, { value: 0 }])) };
+function thinShader(m) {
+  const f = n => n.toFixed(4);
+  const terms = THIN.map(([shape, x, y, w, h, soft, k]) => {
+    const q = `abs(p - vec2(${f(x)}, ${f(-y)}))`;
+    const d = shape === "hex" ? `thinHex(${q}, ${f(w)})` : `thinBox(${q}, vec2(${f(w)}, ${f(h)}))`;
+    return `t = max(t, (1.0 - smoothstep(${f(-soft)}, ${f(soft)}, ${d})) * ${f(k)});`;
+  });
+  terms.push("t = max(t, (1.0 - smoothstep(-thin_bsoft, thin_bsoft, thinBox(abs(p - vec2(thin_bx, -thin_by)), vec2(thin_bw, thin_bh)))) * thin_bk);");
+  terms.push("t = max(t, (1.0 - smoothstep(-0.5, 0.5, thinHex(abs(p - vec2(thin_mx, vThinP.x < 0.0 ? -thin_myl : -thin_myr)), thin_mw))) * thin_mk);");
+  m.onBeforeCompile = sh => {
+    for (const [k, u] of Object.entries(thinU)) sh.uniforms["thin_" + k] = u;
+    sh.vertexShader = "varying vec3 vThinP; varying vec3 vThinN;\n" + sh.vertexShader.replace("#include <project_vertex>",
+      "#include <project_vertex>\nvThinP = (modelMatrix * vec4(transformed, 1.0)).xyz; vThinN = mat3(modelMatrix) * objectNormal;");
+    sh.fragmentShader = `varying vec3 vThinP; varying vec3 vThinN;
+uniform float ${Object.keys(thinU).map(k => "thin_" + k).join(", ")};
+float thinHex(vec2 q, float w) { return max(q.x, q.x * 0.5 + q.y * 0.8660254) - w; }
+float thinBox(vec2 q, vec2 h) { return max(q.x - h.x, q.y - h.y); }
+` + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+diffuseColor.rgb *= 1.0 + ${f(WHITE_UNDER - 1)} * thin_on * smoothstep(0.3, 0.95, -normalize(vThinN).y);
+if (thin_on > 0.0 && vThinP.y < thin_bottom + 0.0003 && normalize(vThinN).y < -0.95) {
+  vec2 p = vec2(abs(vThinP.x) - thin_dx, vThinP.z) * 1000.0; float t = 0.0;
+  ${terms.join("\n  ")}
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(${THIN_TINT.map(f).join(", ")}), t);
+}`);
+  };
+}
 // 役割の材質（ケースの色など）は、製品とモジュールで 1 つを使い回す。色を変えると全部に効く
 function shareMaterials(root) {
   root.traverse(o => {
@@ -677,6 +716,7 @@ function shareMaterials(root) {
     if (!name.startsWith("web_") && name !== "switch_glass") return;
     if (!mats[name]) {
       const m = mats[name] = o.material;
+      if (name === "web_base") thinShader(m);
       // スイッチの透明な筐体
       if (name === "switch_glass") {
         m.transparent = true; m.opacity = 0.2; m.depthWrite = false;
@@ -756,6 +796,7 @@ async function setProduct(id) {
   // 接地影の板を床の高さに。下から見たときは見えない（片面）
   contact.group.position.set(center.x, box.min.y - 0.0003, center.z);
   floor.position.set(center.x, box.min.y - 0.0006, center.z);
+  thinU.bottom.value = box.min.y;
   sky.position.set(center.x, box.min.y + SKY.up, center.z - SKY.back);
   sky.lookAt(center.x, box.min.y, center.z);
 
@@ -815,6 +856,7 @@ function setPalette(id) {
   const p = PALETTES.find(x => x[0] === id);
   const [, , base, accent] = p;
   applyFil(mats.web_base, base);
+  thinU.on.value = base === "white" ? 1 : 0;
   applyFil(mats.web_accent, accent);
   palette = id;
   applyCap();
@@ -991,6 +1033,10 @@ let gapMm = 30, stepMm = 16; // 左右の間隔と、分解図で層ごとに浮
 const gapAt = k => gapMm + Math.max(0, (PRODUCTS[product]?.spread || 0) - gapMm) * k;
 function layout() {
   const k = ease(exploded), dx = (gapAt(k) - CAD_GAP) / 2000, slide = PRODUCTS[product]?.slide || {};
+  thinU.dx.value = dx; matStale = true;
+  ["x", "y", "w", "h", "soft", "k"].forEach((n, i) => { thinU["b" + n].value = PRODUCTS[product].battery[i]; });
+  ["x", "yl", "yr", "w", "k"].forEach((n, i) => { thinU["m" + n].value = PRODUCTS[product].magnet?.[i] ?? 0; });
+  thinU.bk.value *= 1 - k; // 電池は、分解図で離れると透けなくなる
   for (const g of groups) {
     const u = g.userData;
     g.position.x = u.baseX + (u.side === "L" ? -1 : 1) * (dx - (slide[u.group] || 0) / 1000 * k);
@@ -1273,9 +1319,10 @@ async function initFinish() {
 //   側面：積層痕（本体 0.2 mm、モジュール 0.1 mm）。層ごとに膨らみの強さがばらつく。上を向いた面ほど弱い。
 //         向きは部品ごと（モジュールの下の部品は、手前の面を下にして立てて印刷している。export_web.py の PRINT_UP）
 //   本体の底：PEI シートの凹凸。ゆるい起伏と細かい粒（PEI の [1 m あたりの細かさ, 傾き, 陰影の割合]）。
-//         裏の光は均一で、傾けただけでは起伏が見えないので、横から光が当たったときの陰影を濃淡で足す（PEI_SHADE）。モジュールは Supertack なのでなめらか
+//         裏の光は均一で、傾けただけでは起伏が見えないので、横から光が当たったときの陰影を濃淡で足す（PEI_SHADE）。モジュールは Supertack なのでなめらか。
+//         あわせて、45° に並ぶ印刷の筋（BED_LINE の [間隔, 傾き, 濃淡]）と、薄い所の透け（THIN）
 //   アクセントの天面：外形に沿った、ノズルの幅ごとの線（ほかの天面はアイロンでなめらか）
-const LAYER_H = 0.0002, PEI = [[1300, 0.22, 0.6], [4200, 0.3, 0.4]], PEI_SHADE = 0.4, TOP_PITCH = 0.0004, PRINT_DEPTH = 0.000042 * 0.65; // 深さは商品画像の 65%（同じにすると、黒で荒れて見える）
+const LAYER_H = 0.0002, PEI = [[1300, 0.22, 0.6], [4200, 0.3, 0.4]], PEI_SHADE = 0.4, BED_LINE = [0.00045, 0.1, 0.05], TOP_PITCH = 0.0004, PRINT_DEPTH = 0.000042 * 0.65; // 深さは商品画像の 65%（同じにすると、黒で荒れて見える）
 let printed = null; // { web_base, web_accent }
 function makePrinted(GPU, T) {
   const { float, vec3, positionWorld, normalView, cameraViewMatrix, cameraWorldMatrix, uv, mx_noise_vec3, uniform, vec4 } = T;
@@ -1309,7 +1356,20 @@ function makePrinted(GPU, T) {
         shade = shade.add(bump.dot(vec3(0.7, 0, 0.7)).mul(part));
       }
       m.userData.tint = uniform(new THREE.Color());
-      m.colorNode = vec4(m.userData.tint.mul(shade.mul(bed).mul(PEI_SHADE).add(1)), 1);
+      const line = p.x.add(p.z).mul(Math.SQRT1_2 * 2 * Math.PI / BED_LINE[0]).toVar();
+      grad = grad.add(vec3(Math.SQRT1_2, 0, Math.SQRT1_2).mul(line.cos().mul(bed).mul(BED_LINE[1])));
+      const u = m.userData.thin = Object.fromEntries(Object.keys(thinU).map(k => [k, uniform(0)]));
+      const px = p.x.abs().sub(u.dx).mul(1000).toVar(), pz = p.z.mul(1000).toVar();
+      let thin = float(0);
+      for (const [shape, x, y, w, h, soft, k] of [...THIN, ["box", u.bx, u.by, u.bw, u.bh, u.bsoft, u.bk],
+        ["hex", u.mx, p.x.lessThan(0).select(u.myl, u.myr), u.mw, 0, 0.5, u.mk]]) {
+        const qx = px.sub(x).abs(), qz = pz.add(y).abs();
+        const d = shape === "hex" ? qx.max(qx.mul(0.5).add(qz.mul(0.8660254))).sub(w) : qx.sub(w).max(qz.sub(h));
+        thin = thin.max(float(1).sub(d.smoothstep(float(soft).negate(), soft)).mul(k));
+      }
+      const under = bed.mul(p.y.lessThan(u.bottom.add(0.0003)).select(1, 0)).mul(u.on);
+      const tone = shade.mul(PEI_SHADE).add(line.sin().mul(BED_LINE[2])).mul(bed).add(1);
+      m.colorNode = vec4(m.userData.tint.mul(tone).mul(n.y.negate().smoothstep(0.3, 0.95).mul(u.on).mul(WHITE_UNDER - 1).add(1)).mul(vec3(1, 1, 1).sub(vec3(...THIN_TINT.map(v => 1 - v)).mul(thin.mul(under)))), 1);
     }
     if (lines) {
       // uv：外形の箱の中心からの位置、uv1：箱の半分の大きさ（addOutline）
@@ -1328,6 +1388,7 @@ function makePrinted(GPU, T) {
 function syncPrinted() {
   for (const [name, m] of Object.entries(printed)) {
     m.color.copy(mats[name].color); m.userData.tint?.value.copy(m.color); m.metalness = mats[name].metalness; m.roughness = mats[name].roughness;
+    for (const [k, u] of Object.entries(m.userData.thin || {})) u.value = thinU[k].value;
   }
 }
 // 上から見た外形の箱を、uv に入れる（形は共有したまま）
@@ -1403,7 +1464,7 @@ function finish() {
     sceneStale = camStale = matStale = envStale = false;
     showFinish("仕上げの準備中…");
     setTimeout(() => {
-      syncEnv();
+      syncEnv(); syncPrinted();
       pt.setScene(ptScene, camera).then(() => { building = false; }, err => {
         console.warn(err); building = false; finishAvailable = false; updateFinishButton();
       });
