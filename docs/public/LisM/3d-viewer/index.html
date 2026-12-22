@@ -359,7 +359,10 @@ const scene = new THREE.Scene();
 // HDRI に足す柔らかい光（商品画像の補助光と同じ役目）。[左右の角度, 高さ, 広がり, 明るさ]。角度は度で、0 が右、90 が手前、-90 が奥
 const SOFT = [[90, 25, 48, 1.6], [-145, 25, 38, 2.0], [-60, 20, 40, 1.0]];
 const BOUNCE = 0.3; // 下からの光（白い机の照り返し）。側面と裏が暗く沈まないように
-const ENV_INTENSITY = 0.58, ENV_UNDER = 1.4; // 下から見るときは真上の光が当たらないので、そのぶん強める
+const ENV_INTENSITY = 0.58;
+// 下から見るときは、環境の下側だけを UNDER 倍にして、裏を明るくする（全体を強めると、横の面が白く飛ぶ）
+const UNDER = 2.8;
+let envs = null; // { above, under }
 let ENV_IRRADIANCE = 0.48; // 上向きの面が受ける HDRI の光（強さ 1 のとき）。読み込んだ HDRI から計り直す
 scene.environmentIntensity = ENV_INTENSITY;
 scene.environmentRotation.y = 0; // いちばん強い光が左奥から来る向き（Blender の主光と同じ側）
@@ -413,6 +416,14 @@ async function loadEnv() {
     for (let i = 0; i < w; i++) after += data[(j * w + i) * 4 + 1] * wgt;
   }
   ENV_IRRADIANCE = after * norm;
+  const dataUnder = data.slice();
+  for (let j = h >> 1; j < h; j++) {
+    const k = 1 + (UNDER - 1) * THREE.MathUtils.smoothstep(Math.sin((j + 0.5) / h * Math.PI - Math.PI / 2), 0, 0.3);
+    for (let p = j * w * 4; p < (j + 1) * w * 4; p++) dataUnder[p] *= k;
+  }
+  return { above: envTexture(data, w, h), under: envTexture(dataUnder, w, h) };
+}
+function envTexture(data, w, h) {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
   t.colorSpace = THREE.LinearSRGBColorSpace;
   t.mapping = THREE.EquirectangularReflectionMapping;
@@ -1146,7 +1157,8 @@ modelRoot = new THREE.Group();
 scene.add(modelRoot, contact.group, floor);
 const asked = location.hash.slice(1);
 Promise.all([loadEnv(), loadModules()]).then(async ([env, mods]) => {
-  scene.environment = env;
+  envs = env;
+  scene.environment = envs.above;
   modelRoot.add(mods);
   await setProduct(fixedProduct || (PRODUCTS[asked] ? asked : Object.keys(PRODUCTS)[0]));
   loaded = true;
@@ -1179,7 +1191,7 @@ renderer.setAnimationLoop(() => {
     const above = camera.position.y > floor.position.y;
     if (floor.visible !== above) {
       floor.visible = above;
-      scene.environmentIntensity = above ? ENV_INTENSITY : ENV_UNDER;
+      if (envs) scene.environment = above ? envs.above : envs.under;
       envStale = true;
     }
     dirty = false;
@@ -1253,10 +1265,85 @@ async function initFinish() {
   pt.useMegakernel(true);  // このモデルでは、こちらが速かった
   pt.addEventListener("progress", e => { if (e.samples) samplesNow = e.samples.min; });
 
+  printed = makePrinted(GPU, await import("three/tsl"));
   buildFinishScene();
   ptReady = true;
 }
-// 仕上げ用の場面：形と材質は共有し、床とスイッチの筐体だけ仕上げ用の材質にする。製品を替えたら作り直す
+// 3D プリントの表面（仕上げだけ）。商品画像（lism_pro_scene.py の add_surface）と同じ式で、位置から光の当たり方を変える。
+//   側面：積層痕（本体 0.2 mm、モジュール 0.1 mm）。層ごとに膨らみの強さがばらつく。上を向いた面ほど弱い。
+//         向きは部品ごと（モジュールの下の部品は、手前の面を下にして立てて印刷している。export_web.py の PRINT_UP）
+//   本体の底：PEI シートの凹凸。ゆるい起伏と細かい粒（PEI の [1 m あたりの細かさ, 傾き, 陰影の割合]）。
+//         裏の光は均一で、傾けただけでは起伏が見えないので、横から光が当たったときの陰影を濃淡で足す（PEI_SHADE）。モジュールは Supertack なのでなめらか
+//   アクセントの天面：外形に沿った、ノズルの幅ごとの線（ほかの天面はアイロンでなめらか）
+const LAYER_H = 0.0002, PEI = [[1300, 0.22, 0.6], [4200, 0.3, 0.4]], PEI_SHADE = 0.4, TOP_PITCH = 0.0004, PRINT_DEPTH = 0.000042 * 0.65; // 深さは商品画像の 65%（同じにすると、黒で荒れて見える）
+let printed = null; // { web_base, web_accent }
+function makePrinted(GPU, T) {
+  const { float, vec3, positionWorld, normalView, cameraViewMatrix, cameraWorldMatrix, uv, mx_noise_vec3, uniform, vec4 } = T;
+  const make = lines => {
+    const n = normalView.transformDirection(cameraWorldMatrix).toVar();
+    // 印刷したときの上の向きと、積層の高さ
+    let up = vec3(0, 1, 0), layer = float(LAYER_H);
+    if (!lines) {
+      const code = uv(0);
+      up = code.x.greaterThan(2.5).select(vec3(1, 0, 0), code.x.greaterThan(1.5).select(vec3(0, 0, -1), code.x.greaterThan(0.5).select(vec3(0, -1, 0), vec3(0, 1, 0)))).toVar();
+      layer = code.y.greaterThan(0.5).select(LAYER_H / 2, LAYER_H).toVar();
+    }
+    const nUp = n.dot(up);
+    const y = positionWorld.dot(up).div(layer);
+    // 山は |cos|、溝は細い。高さの傾きを直接計算する
+    const f = y.fract().sub(0.5).mul(Math.PI);
+    const vary = y.floor().mul(12.9898).sin().mul(43758.5453).fract().pow(2).mul(1.4).add(0.6);
+    const side = float(1).sub(nUp.abs()).max(0).pow(2);
+    const slope = f.sin().negate().mul(vary).mul(side).mul(PRINT_DEPTH * Math.PI / LAYER_H);
+    // 傾きは積層の高さによらず同じ（薄い層は、山も低い）
+    let grad = up.mul(slope);
+    const m = new GPU.MeshStandardNodeMaterial();
+    if (!lines) {
+      let shade = float(0);
+      const bed = nUp.lessThan(-0.95).and(uv(0).y.lessThan(0.5)).select(1, 0);
+      const p = positionWorld; // 格子の向きが見えないように、斜めに切る
+      const at = vec3(p.x.mul(0.8).add(p.z.mul(0.6)), p.y.add(p.x.mul(0.37)).add(p.z.mul(0.21)), p.z.mul(0.8).sub(p.x.mul(0.6))).toVar();
+      for (const [fine, k, part] of PEI) {
+        const bump = mx_noise_vec3(at.mul(fine)).toVar();
+        grad = grad.add(bump.mul(bed.mul(k)));
+        shade = shade.add(bump.dot(vec3(0.7, 0, 0.7)).mul(part));
+      }
+      m.userData.tint = uniform(new THREE.Color());
+      m.colorNode = vec4(m.userData.tint.mul(shade.mul(bed).mul(PEI_SHADE).add(1)), 1);
+    }
+    if (lines) {
+      // uv：外形の箱の中心からの位置、uv1：箱の半分の大きさ（addOutline）
+      const p = uv(0), gap = uv(1).sub(p.abs());
+      const alongX = gap.x.lessThan(gap.y);
+      const d = alongX.select(gap.x, gap.y);
+      const k = d.mul(2 * Math.PI / TOP_PITCH).cos().mul(0.12 * PRINT_DEPTH * 2 * Math.PI / TOP_PITCH).mul(n.y.greaterThan(0.95).select(1, 0));
+      grad = grad.add(alongX.select(vec3(p.x.sign().negate(), 0, 0), vec3(0, 0, p.y.sign().negate())).mul(k));
+    }
+    m.normalNode = n.sub(grad.sub(n.mul(grad.dot(n)))).normalize().transformDirection(cameraViewMatrix);
+    return m;
+  };
+  return { web_base: make(false), web_accent: make(true) };
+}
+// 色とつやは、速い描き方の材質に合わせる
+function syncPrinted() {
+  for (const [name, m] of Object.entries(printed)) {
+    m.color.copy(mats[name].color); m.userData.tint?.value.copy(m.color); m.metalness = mats[name].metalness; m.roughness = mats[name].roughness;
+  }
+}
+// 上から見た外形の箱を、uv に入れる（形は共有したまま）
+function addOutline(mesh) {
+  const src = mesh.geometry, g = new THREE.BufferGeometry();
+  g.setIndex(src.index);
+  for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
+  const p = src.attributes.position, v = new THREE.Vector3(), box = new THREE.Box3(), at = [];
+  mesh.updateWorldMatrix(true, false);
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld); at.push(v.x, v.z); box.expandByPoint(v); }
+  const c = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(at.map((x, i) => x - (i % 2 ? c.z : c.x)), 2));
+  g.setAttribute("uv1", new THREE.Float32BufferAttribute(at.map((_, i) => i % 2 ? h.z : h.x), 2));
+  mesh.geometry = g;
+}
+// 仕上げ用の場面：形と材質は共有し、床・スイッチの筐体・印刷する部品だけ仕上げ用の材質にする。製品を替えたら作り直す
 function buildFinishScene() {
   ptScene = new THREE.Scene();
   const ptRoot = modelRoot.clone();
@@ -1264,7 +1351,15 @@ function buildFinishScene() {
   modelRoot.traverse(o => a.push(o));
   ptRoot.traverse(o => b.push(o));
   pairs = a.map((o, i) => [o, b[i]]);
-  ptRoot.traverse(o => { if (o.isMesh && o.material === glassMat) o.material = glassFinishMat; });
+  ptRoot.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material === glassMat) o.material = glassFinishMat;
+    else if (printed[o.material.name]) {
+      if (o.material.name === "web_accent") addOutline(o);
+      o.material = printed[o.material.name];
+    }
+  });
+  syncPrinted();
   const ptFloor = new THREE.Mesh(floor.geometry, floorFinishMat);
   ptFloor.position.copy(floor.position);
   pairs.push([floor, ptFloor]);
@@ -1317,7 +1412,7 @@ function finish() {
   }
   if (moved) pt.updateTransforms();
   if (camStale) { pt.updateCamera(); camStale = false; }
-  if (matStale) { pt.updateMaterials(); matStale = false; }
+  if (matStale) { syncPrinted(); pt.updateMaterials(); matStale = false; }
   if (envStale) { syncEnv(); pt.updateEnvironment(); envStale = false; }
   if (pt.complete) { showFinish(""); return; }
   pt.renderSample();
