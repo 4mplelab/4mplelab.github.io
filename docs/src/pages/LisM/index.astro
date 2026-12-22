@@ -4,7 +4,8 @@ import '../../styles/home.css';
 import ThemeInit from '../../theme/components/ThemeInit.astro';
 import ProductHeader from '../../components/ProductHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import hero from '../../assets/product/20261002_180000_hero-white.png';
+import heroLight from '../../assets/product/hero-cg-light.png';
+import heroDark from '../../assets/product/hero-cg-dark.png';
 import allModules from '../../assets/product/20261002_184500_modules-centered.png';
 import black from '../../assets/product/20261002_180000_color-keycaps-white.png';
 import caseColors from '../../assets/product/20261002_180000_case-colors-white.png';
@@ -59,7 +60,7 @@ const modules = [
    <h1>親指の1Uを<br />自分らしく</h1>
    <p class="intro">トラックボールも、ダイヤルも、キーも。<br />左右の親指から、使い心地を変えられる。<br class="mobile-break" />分割キーボード、LisM（リズム）。</p>
    <a class="text-link" href="#features">LisMを知る <span aria-hidden="true">↓</span></a>
-   <Image class="hero-photo" src={hero} alt="左右に分かれた白いLisMと、交換用の親指モジュール" loading="eager" fetchpriority="high" />
+   {[['light', heroLight, '白い'], ['dark', heroDark, '黒い']].map(([theme, src, color]) => <Image class={`hero-photo hero-photo-${theme}`} src={src} alt={`左右に分かれた${color}LisMと、交換用の親指モジュール`} widths={[640, 960, 1440, 1920]} sizes="(max-width: 1000px) 100vw, 960px" loading="lazy" fetchpriority="high" />)}
    <div class="hero-facts"><div><strong>17<span>mm</span></strong><p>キーの間隔</p></div><div><strong>40<span>keys</span></strong><p>モジュール次第で最大42キー</p></div><div><strong>1<span>U</span></strong><p>左右それぞれ、交換できる親指部</p></div></div>
   </section>
   <section id="features" class="section soft">

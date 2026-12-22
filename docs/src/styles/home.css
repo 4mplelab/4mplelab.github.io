@@ -470,6 +470,10 @@ dl>div {
 .spec-image-dark { aspect-ratio:16 / 9; object-fit:cover; }
 
 .hero-photo { aspect-ratio:16 / 9; object-fit:cover; }
+/* One picture per theme. They are lazy so that the hidden one is not downloaded. */
+.hero-photo-dark { display:none; }
+:root[data-theme="dark"] .hero-photo-light { display:none; }
+:root[data-theme="dark"] .hero-photo-dark { display:block; }
 
 /* 4mple Keeb Studio: the screenshot on the left, in the theme the page shows. */
 .studio { grid-template-columns:1.4fr 1fr; }

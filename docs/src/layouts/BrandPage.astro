@@ -53,6 +53,9 @@ h1 { font-size:clamp(40px,6vw,76px); line-height:1.35; margin:24px 0; letter-spa
 p { line-height:1.9; color:var(--muted); } .lead { font-size:18px; }
 .card { display:grid; grid-template-columns:1fr 1.3fr; gap:40px; padding:40px; background:var(--soft); border:1px solid var(--border); border-radius:12px; align-items:center; margin-bottom:64px; }
 .top-product-photo { aspect-ratio:16 / 9; object-fit:cover; }
+.card .top-product-photo-dark { display:none; }
+:root[data-theme="dark"] .card .top-product-photo-light { display:none; }
+:root[data-theme="dark"] .card .top-product-photo-dark { display:block; }
 .card img { width:100%; height:auto; display:block; border-radius:8px; }
 h2 { font-size:32px; } .links { display:flex; flex-wrap:wrap; gap:24px; margin-top:24px; }.links a { text-decoration:underline; text-underline-offset:6px; }
 .skip { position:absolute; top:-100px; }.skip:focus { top:8px; background:var(--bg); padding:12px; }
