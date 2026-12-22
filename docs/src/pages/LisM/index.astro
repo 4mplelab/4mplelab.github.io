@@ -100,7 +100,7 @@ const modules = [
   <section id="viewer" class="section soft"><div class="wrap">
    <p class="eyebrow">3D VIEWER</p><h2>回して、選んで<br />確かめる</h2><p class="lead">ケースやキーキャップの色、左右の親指のモジュール。<br />組み合わせながら見られます。</p>
    <div class="viewer3d">
-    <a class="viewer3d-start" href={`${base}/viewer/`} data-viewer>
+    <a class="viewer3d-start" href={`${base}/3d-viewer/`} data-viewer>
      {[['light', viewerLight, viewerLightTall], ['dark', viewerDark, viewerDarkTall]].map(([theme, wide, tall]) => <span class={`viewer3d-${theme}`}>
       <Image class="viewer3d-wide" src={wide} alt="3D ビューアに表示した LisM" widths={[1120, 2240]} sizes="1120px" />
       <Image class="viewer3d-tall" src={tall} alt="3D ビューアに表示した LisM" widths={[510, 1020]} sizes="100vw" />
@@ -108,7 +108,7 @@ const modules = [
      <span class="button">3D で見る</span>
     </a>
    </div>
-   <p class="note">押すと、3D のデータ（約 5 MB）を読み込みます。色や質感は実物と異なる場合があります。<a class="viewer3d-open" href={`${base}/viewer/`} target="_blank" rel="noopener">別のタブで大きく開く ↗</a></p>
+   <p class="note">押すと、3D のデータ（約 5 MB）を読み込みます。色や質感は実物と異なる場合があります。<a class="viewer3d-open" href={`${base}/3d-viewer/`} target="_blank" rel="noopener">別のタブで大きく開く ↗</a></p>
   </div></section>
   <section id="specs" class="section wrap specs"><div><p class="eyebrow">SPECIFICATIONS</p><h2>小さなボディの<br />基本仕様</h2></div><dl><div><dt>キー数</dt><dd>40キー（最大42キー）</dd></div><div><dt>配列</dt><dd>オーソリニア／17mmピッチ</dd></div><div><dt>対応スイッチ</dt><dd>Kailh Choc V1 / V2</dd></div><div><dt>サイズ</dt><dd>W 109 × D 75 × H 17.5 mm<small>高さはキートップまで</small></dd></div><div><dt>重量</dt><dd>左右合計 約200g<small>14mmボール・垂直エンコーダー構成時</small></dd></div><div><dt>ファームウェア</dt><dd>ZMK<small>将来的なRMK対応も検討中</small></dd></div></dl><div class="spec-diagram"><Image class="spec-image-light" src={specDiagram} alt="LisMのサイズと仕様を示す図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /><Image class="spec-image-dark" src={specDiagramDark} alt="黒いLisMの構成例と寸法・重量を示す仕様図" widths={[640, 1024, 1600]} sizes="(max-width: 760px) 100vw, 1120px" /></div></section>
   <section class="section soft"><div class="wrap"><p class="eyebrow">SEE IT IN ACTION</p><h2>使うところを<br />見てみよう</h2><p class="lead">にょろ様に制作・ナレーションいただいた、LisMの使用感を紹介する動画です。</p>
