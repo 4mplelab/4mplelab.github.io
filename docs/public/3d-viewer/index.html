@@ -133,6 +133,16 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--text); }
 select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
 .mods { display: grid; gap: 8px; }
 .mods label { display: grid; grid-template-columns: 20px 1fr; align-items: center; }
+.mod-colors { display: flex; align-items: center; gap: 10px; padding: 4px 0 0 20px; }
+.mod-colors + .mod-colors, .mod-note + .mod-colors { padding-top: 0; }
+.mod-note { margin: 4px 0 -4px 20px; font-size: 11px; color: var(--muted); }
+.mod-colors[hidden], .mod-note[hidden] { display: none; }
+.mod-colors button { cursor: pointer; }
+.mod-colors .same { font-size: 12px; color: var(--muted); padding: 6px 0; margin-right: auto; white-space: nowrap; }
+.mod-colors .same[aria-pressed="true"] { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.mod-colors .dot { width: 28px; height: 28px; border-radius: 7px; background: var(--c); box-shadow: 0 0 0 1px var(--key-edge); }
+.mod-colors .dot[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 3px; }
+.mod-colors button:disabled { opacity: 0.35; cursor: default; }
 
 /* オン・オフ */
 .switch { display: flex; align-items: center; gap: 10px; min-height: 32px; text-align: left; }
@@ -232,7 +242,15 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
         <div><h2>親指のモジュール</h2>
           <div class="mods">
             <label>左 <select id="mod-L"></select></label>
-            <label>右 <select id="mod-R"></select></label>
+            <p class="mod-note" data-sensor="L" hidden>ボール側のケース</p>
+            <div class="mod-colors" id="modColors-L" role="group" aria-label="左のモジュールの色"></div>
+            <p class="mod-note" data-sensor="L" hidden>センサー側のケース</p>
+            <div class="mod-colors" id="modColors-sensorL" data-sensor="L" role="group" aria-label="左のセンサー側のケースの色" hidden></div>
+            <label style="margin-top:10px">右 <select id="mod-R"></select></label>
+            <p class="mod-note" data-sensor="R" hidden>ボール側のケース</p>
+            <div class="mod-colors" id="modColors-R" role="group" aria-label="右のモジュールの色"></div>
+            <p class="mod-note" data-sensor="R" hidden>センサー側のケース</p>
+            <div class="mod-colors" id="modColors-sensorR" data-sensor="R" role="group" aria-label="右のセンサー側のケースの色" hidden></div>
           </div></div>
       </div>
       <div class="pane" data-pane="部品">
@@ -348,13 +366,18 @@ const MODULES = [
   ["ball10", "トラックボール 10 mm"], ["ball12", "トラックボール 12 mm"], ["ball14", "トラックボール 14 mm"],
   ["ball19", "トラックボール 19 mm"],
 ];
+// モジュールの色：単色の 4 色。左右別々に選べる。選ばなければ、ケースの色に合わせる
+const MODULE_COLORS = [["black", "黒"], ["white", "白"], ["gray", "グレー"], ["light_gray", "ライトグレー"]];
+// 色を選べる所と、その材質。sensor は、トラックボール 10〜14 mm のセンサーの側のケース（ボールの側とは別の部品）
+const COLOR_SPOTS = { L: "web_base_L", R: "web_base_R", sensorL: "web_sensor_L", sensorR: "web_sensor_R" };
+const WITH_SENSOR = ["ball10", "ball12", "ball14"];
 const SLOT_SHIFT = 0.096; // 左の差し込み口から右の差し込み口まで（m）
 const LEGEND = { black: "#e4e4df", white: "#2a2a2a" };
 
 // ---- 描画の準備 ----
 // 埋め込むときは、URL で最初の状態を決められる。例：?product=lism&color=white_copper&cap=white&left=ball14&bg=white
 // product（この製品だけにして切り替えを出さない）・color（PALETTES の名前）・cap（white・black・6 桁の色）・case（float・flat）・
-// left・right（MODULES の名前）・bg（white・black）・tools（open・closed）
+// left・right（MODULES の名前）・leftColor・rightColor・leftSensorColor・rightSensorColor（MODULE_COLORS の名前。省略するとケースに合わせる）・bg（white・black）・tools（open・closed）
 const params = new URLSearchParams(location.search);
 const embedded = window.self !== window.top && !window.claude;
 const stage = document.getElementById("stage");
@@ -694,7 +717,9 @@ const WHITE_UNDER = 1.5; // 裏は光が弱く、白が灰色に見えるので�
 const THIN_TINT = [0.72, 0.79, 0.85]; // いちばん濃い所で、底の色に掛ける
 const thinU = { on: { value: 0 }, dx: { value: 0 }, bottom: { value: 0 }, ...Object.fromEntries(["x", "y", "w", "h", "soft", "k"].map(n => ["b" + n, { value: n === "soft" ? 1 : 0 }])),
   ...Object.fromEntries(["x", "yl", "yr", "w", "k"].map(n => ["m" + n, { value: 0 }])) };
-function thinShader(m) {
+// モジュールの色は左右別々なので、白のときの明るさ（on）だけ別に持つ。ほかは本体と共通
+const thinOf = { web_base: thinU, ...Object.fromEntries(Object.values(COLOR_SPOTS).map(n => [n, { ...thinU, on: { value: 0 } }])) };
+function thinShader(m, uniforms = thinU) {
   const f = n => n.toFixed(4);
   const terms = THIN.map(([shape, x, y, w, h, soft, k]) => {
     const q = `abs(p - vec2(${f(x)}, ${f(-y)}))`;
@@ -704,7 +729,7 @@ function thinShader(m) {
   terms.push("t = max(t, (1.0 - smoothstep(-thin_bsoft, thin_bsoft, thinBox(abs(p - vec2(thin_bx, -thin_by)), vec2(thin_bw, thin_bh)))) * thin_bk);");
   terms.push("t = max(t, (1.0 - smoothstep(-0.5, 0.5, thinHex(abs(p - vec2(thin_mx, vThinP.x < 0.0 ? -thin_myl : -thin_myr)), thin_mw))) * thin_mk);");
   m.onBeforeCompile = sh => {
-    for (const [k, u] of Object.entries(thinU)) sh.uniforms["thin_" + k] = u;
+    for (const [k, u] of Object.entries(uniforms)) sh.uniforms["thin_" + k] = u;
     sh.vertexShader = "varying vec3 vThinP; varying vec3 vThinN;\n" + sh.vertexShader.replace("#include <project_vertex>",
       "#include <project_vertex>\nvThinP = (modelMatrix * vec4(transformed, 1.0)).xyz; vThinN = mat3(modelMatrix) * objectNormal;");
     sh.fragmentShader = `varying vec3 vThinP; varying vec3 vThinN;
@@ -776,6 +801,13 @@ async function loadModules() {
     g.parent.add(c);
     list.push(c);
   }
+  // ケースと同じ色の部品は、左右それぞれの材質にする（色を別々に選べるように）
+  for (const name of Object.values(COLOR_SPOTS)) {
+    const m = mats[name] = mats.web_base.clone();
+    m.name = name;
+    thinShader(m, thinOf[name]);
+  }
+  for (const g of list) g.traverse(o => { if (o.material === mats.web_base || o.material === mats.web_sensor) o.material = mats[o.material.name + "_" + g.userData.side]; });
   moduleGroups = list;
   return root;
 }
@@ -874,6 +906,7 @@ function setPalette(id) {
   thinU.on.value = base === "white" ? 1 : 0;
   applyFil(mats.web_accent, accent);
   palette = id;
+  applyModuleColors();
   applyCap();
   for (const b of palRow.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false");
 }
@@ -885,6 +918,29 @@ for (const [id, name, base, accent] of PALETTES) {
   b.setAttribute("aria-label", name); b.title = name;
   b.addEventListener("click", () => { paletteAuto = false; setPalette(id); });
   palRow.appendChild(b);
+}
+
+// ---- モジュールの色（左右別々。"" はケースに合わせる） ----
+const toModuleColor = v => MODULE_COLORS.some(x => x[0] === v) ? v : "";
+const moduleColor = { L: toModuleColor(params.get("leftColor")), R: toModuleColor(params.get("rightColor")),
+  sensorL: toModuleColor(params.get("leftSensorColor")), sensorR: toModuleColor(params.get("rightSensorColor")) };
+function applyModuleColors() {
+  for (const [spot, name] of Object.entries(COLOR_SPOTS)) {
+    const key = moduleColor[spot] || PALETTES.find(x => x[0] === palette)[2];
+    applyFil(mats[name], key);
+    thinOf[name].on.value = key === "white" ? 1 : 0;
+    for (const b of document.getElementById("modColors-" + spot).children) b.setAttribute("aria-pressed", b.dataset.color === moduleColor[spot] ? "true" : "false");
+  }
+  matStale = true;
+  invalidate();
+}
+for (const spot of Object.keys(COLOR_SPOTS)) for (const [id, name] of [["", "ケースと同じ"], ...MODULE_COLORS]) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.color = id; b.className = id ? "dot" : "same";
+  if (id) { b.style.setProperty("--c", FIL[id][0]); b.title = name; b.setAttribute("aria-label", name); }
+  else b.textContent = name;
+  b.addEventListener("click", () => { moduleColor[spot] = id; applyModuleColors(); });
+  document.getElementById("modColors-" + spot).append(b);
 }
 
 // ---- キーキャップの色と文字 ----
@@ -998,6 +1054,8 @@ for (const [side, key] of [["L", "left"], ["R", "right"]]) if (MODULES.some(m =>
 function setModule(side, id) {
   moduleChoice[side] = id;
   document.getElementById("mod-" + side).value = id;
+  for (const b of document.getElementById("modColors-" + side).children) b.disabled = !id;
+  for (const e of document.querySelectorAll(`[data-sensor="${side}"]`)) e.hidden = !WITH_SENSOR.includes(id);
   refreshVisible();
 }
 for (const side of "LR") {
@@ -1194,7 +1252,7 @@ document.addEventListener("fullscreenchange", () => {
 
 // ---- ページが新しい版に替わったときに、選んだ内容を引き継ぐ ----
 var loaded, savedState;
-const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
+const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, moduleColor, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
   hidden: [...hiddenParts].filter(k => !(moduleAutoHidden && k.startsWith("module:"))) });
 function restore(d) {
   if (PALETTES.some(x => x[0] === d.palette)) { paletteAuto = false; setPalette(d.palette); }
@@ -1207,6 +1265,8 @@ function restore(d) {
   if (d.finish) { finishOn = true; updateFinishButton(); }
   for (const k of d.hidden || []) hiddenParts.add(k);
   for (const side of "LR") if (MODULES.some(m => m[0] === d.modules?.[side])) setModule(side, d.modules[side]);
+  for (const spot of Object.keys(COLOR_SPOTS)) moduleColor[spot] = toModuleColor(d.moduleColor?.[spot]);
+  applyModuleColors();
   if (d.caseName) setCase(d.caseName);
 }
 const applySaved = async () => {
@@ -1341,7 +1401,7 @@ async function initFinish() {
 //         あわせて、45° に並ぶ印刷の筋（BED_LINE の [間隔, 傾き, 濃淡]）と、薄い所の透け（THIN）
 //   アクセントの天面：外形に沿った、ノズルの幅ごとの線（ほかの天面はアイロンでなめらか）
 const LAYER_H = 0.0002, PEI = [[1300, 0.22, 0.6], [4200, 0.3, 0.4]], PEI_SHADE = 0.4, BED_LINE = [0.00045, 0.1, 0.05], TOP_PITCH = 0.0004, PRINT_DEPTH = 0.000042 * 0.65; // 深さは商品画像の 65%（同じにすると、黒で荒れて見える）
-let printed = null; // { web_base, web_accent }
+let printed = null; // { web_base, web_accent, COLOR_SPOTS の材質 }
 function makePrinted(GPU, T) {
   const { float, vec3, positionWorld, normalView, cameraViewMatrix, cameraWorldMatrix, uv, mx_noise_vec3, uniform, vec4 } = T;
   const make = lines => {
@@ -1400,13 +1460,13 @@ function makePrinted(GPU, T) {
     m.normalNode = n.sub(grad.sub(n.mul(grad.dot(n)))).normalize().transformDirection(cameraViewMatrix);
     return m;
   };
-  return { web_base: make(false), web_accent: make(true) };
+  return { web_base: make(false), ...Object.fromEntries(Object.values(COLOR_SPOTS).map(n => [n, make(false)])), web_accent: make(true) };
 }
 // 色とつやは、速い描き方の材質に合わせる
 function syncPrinted() {
   for (const [name, m] of Object.entries(printed)) {
     m.color.copy(mats[name].color); m.userData.tint?.value.copy(m.color); m.metalness = mats[name].metalness; m.roughness = mats[name].roughness;
-    for (const [k, u] of Object.entries(m.userData.thin || {})) u.value = thinU[k].value;
+    for (const [k, u] of Object.entries(m.userData.thin || {})) u.value = thinOf[name][k].value;
   }
 }
 // 上から見た外形の箱を、uv に入れる（形は共有したまま）
