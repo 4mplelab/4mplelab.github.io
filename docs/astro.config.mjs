@@ -96,7 +96,11 @@ export default defineConfig({
 						})();
 					`,
 				},
-				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://4mplelab.github.io/LisM/img/ogp_lism.png' } },
+				// 正方形でも横長でも欠けない画像。X だけは横長のほうを使う
+				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://4mplelab.github.io/LisM/img/ogp-lism-cg-dark-square.png' } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '1200' } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://4mplelab.github.io/LisM/img/ogp-lism-cg-dark-wide.png' } },
                 { tag: 'meta', attrs: { property: 'og:image:alt', content: 'モジュール式分割キーボード LisM' } },
 				{
 					tag: 'script',
