@@ -963,7 +963,8 @@ function refreshVisible() {
   for (const g of groups) {
     const u = g.userData;
     const on = !hiddenParts.has(partOf[u.group] + ":" + u.side);
-    if (u.module) g.visible = on && moduleChoice[u.side] === u.module;
+    // 19 mm のフタは、フローティングのときだけ付ける（u.case）
+    if (u.module) g.visible = on && moduleChoice[u.side] === u.module && (!u.case || u.case === caseName);
     // 19 mm のトラックボールが掛かるキーは、付けている間だけ外す
     else if (u.hook) g.visible = on && !(moduleChoice[u.side] === "ball19" && !hiddenParts.has("module:" + u.side));
     else g.visible = on && (!u.case || u.case === caseName);
