@@ -67,7 +67,7 @@ description: LisMのよくある質問。BLE の接続、4mple Keeb Studio、キ
 
 <nav class="faq-nav" aria-label="カテゴリ">
 <a href="#ble接続">BLE・接続<span>9</span></a>
-<a href="#4mple-keeb-studio">4mple Keeb Studio<span>9</span></a>
+<a href="#4mple-keeb-studio">4mple Keeb Studio<span>12</span></a>
 <a href="#キーマップ設定">キーマップ・設定<span>11</span></a>
 <a href="#モジュール">モジュール<span>6</span></a>
 <a href="#ファームウェア">ファームウェア<span>7</span></a>
@@ -272,6 +272,19 @@ Device レイヤー（[出し方](#q-device-layer)）のキーで消します。
 
 保存を押しても、実物のキーボードには何も書き込みません。
 買う前に、どんな設定ができるか見てみるのにも使えます。
+
+</div>
+</details>
+<details class="faq-item" id="q-ai">
+<summary><span class="faq-mark">Q</span>AI に頼んで設定を変えられる？</summary>
+<div class="faq-a">
+
+はい。4mple Keeb Studio の「設定」の「**AI とつなぐ**」で、Claude などの AI から、キーマップや設定を読んだり変えたりできます。
+
+たとえば「Mac 用のレイヤーを足して」のように頼めます。
+AI が変えたものは、**「キーボードに保存」を押すまで保存されません**。画面で確かめてから保存してください。
+
+つなぎ方は、[AI とつなぐ（使い方）](https://4mple-keeb-studio.pages.dev/help/ai)を参照してください。
 
 </div>
 </details>
