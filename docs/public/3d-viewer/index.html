@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D ビューア | 4mple Lab</title>
-<meta name="description" content="4mple Lab の製品を、3D で回して見られるビューアです。製品を切り替えて、大きさや形を見比べられます。">
+<title>キーボード 3D ビューア | 4mple Lab</title>
+<meta name="description" content="4mple Lab のキーボードを、3D で回して見られるビューアです。LisM と LisM Pro を切り替えて、ケースの色やモジュールも選べます。">
 <link rel="canonical" href="https://4mplelab.github.io/3d-viewer/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<meta property="og:title" content="3D ビューア | 4mple Lab">
-<meta property="og:description" content="4mple Lab の製品を、3D で回して見られるビューアです。製品を切り替えて、大きさや形を見比べられます。">
+<meta property="og:title" content="キーボード 3D ビューア | 4mple Lab">
+<meta property="og:description" content="4mple Lab のキーボードを、3D で回して見られるビューアです。LisM と LisM Pro を切り替えて、ケースの色やモジュールも選べます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://4mplelab.github.io/3d-viewer/">
-<meta property="og:image" content="https://4mplelab.github.io/img/ogp-brand.png">
+<meta property="og:image" content="https://4mplelab.github.io/img/ogp-3d-viewer-square.png">
 <meta property="og:site_name" content="4mple Lab">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://4mplelab.github.io/img/ogp-brand.png">
+<meta name="twitter:image" content="https://4mplelab.github.io/img/ogp-3d-viewer-wide.png">
 <script>
 // 明暗は、サイトの外観の設定に合わせる（自動なら OS に合わせる）。埋め込んだページで切り替えたときも、すぐ変わる
 {
@@ -142,6 +142,7 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
 .mod-colors .same[aria-pressed="true"] { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .mod-colors .dot { width: 28px; height: 28px; border-radius: 7px; background: var(--c); box-shadow: 0 0 0 1px var(--key-edge); }
 .mod-colors .dot[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 3px; }
+.mod-colors .switch { font-size: 12px; margin-right: auto; }
 .mod-colors button:disabled { opacity: 0.35; cursor: default; }
 
 /* オン・オフ */
@@ -247,11 +248,13 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
             <div class="mod-colors" id="modColors-L" role="group" aria-label="左のモジュールの色"></div>
             <p class="mod-note" data-sensor="L" hidden>センサー側のケース</p>
             <div class="mod-colors" id="modColors-sensorL" data-sensor="L" role="group" aria-label="左のセンサー側のケースの色" hidden></div>
+            <div class="mod-colors" id="modColors-siliconeL" data-silicone="L" role="group" aria-label="左のシリコンキャップ" hidden><button type="button" class="switch" role="switch" aria-checked="false">シリコンキャップ</button></div>
             <label style="margin-top:10px">右 <select id="mod-R"></select></label>
             <p class="mod-note" data-sensor="R" hidden>ボール側のケース</p>
             <div class="mod-colors" id="modColors-R" role="group" aria-label="右のモジュールの色"></div>
             <p class="mod-note" data-sensor="R" hidden>センサー側のケース</p>
             <div class="mod-colors" id="modColors-sensorR" data-sensor="R" role="group" aria-label="右のセンサー側のケースの色" hidden></div>
+            <div class="mod-colors" id="modColors-siliconeR" data-silicone="R" role="group" aria-label="右のシリコンキャップ" hidden><button type="button" class="switch" role="switch" aria-checked="false">シリコンキャップ</button></div>
           </div></div>
       </div>
       <div class="pane" data-pane="部品">
@@ -341,6 +344,7 @@ const PART = {
   plate: ["plate", "スイッチプレート", ["plate"], "LR"], pcb: ["pcb", "基板", ["pcb"], "LR"],
   bottom: ["bottom", "ボトムケース", ["bottom", "bottom_flat", "door"], "LR"],
   module: ["module", "モジュール", ["module"], "LR"],
+  ball: ["ball", "ボール", [], "LR"], // モジュールの中の、ボールの材質の部品だけ（refreshVisible）
 };
 // slide は、分解図で横（左右の間）へずらす量（mm）。spread は、そのために広げる左右の間隔（mm）
 const PRODUCTS = {
@@ -348,7 +352,7 @@ const PRODUCTS = {
     battery: [14.75, 42.25, 10.25, 22.5, 0.5, 1], // 底の透け（THIN）。厚み 0.5 mm
     name: "LisM", file: "/LisM/3d-viewer/lism_web.glb", modules: { L: "enc_v", R: "ball14" },
     parts: [PART.keycaps, PART.switches, ["topcover", "MCU カバー", ["topcover"], "LR"], PART.plate, PART.pcb,
-      ["power", "電池", ["power"], "LR"], PART.bottom, PART.module],
+      ["power", "電池", ["power"], "LR"], PART.bottom, PART.module, PART.ball],
   },
   pro: {
     slide: { power: 22 }, spread: 50,
@@ -357,7 +361,7 @@ const PRODUCTS = {
     name: "LisM Pro", file: "pro_web.glb", modules: { L: "enc_v", R: "ball14" },
     parts: [PART.keycaps, PART.switches, ["topcover", "トップカバー", ["topcover"], "LR"],
       ["trackpad", "トラックパッド基板", ["trackpad"], "LR"], PART.plate, PART.pcb,
-      ["power", "電池・電源基板", ["power"], "LR"], PART.bottom, PART.module],
+      ["power", "電池・電源基板", ["power"], "LR"], PART.bottom, PART.module, PART.ball],
   },
 };
 // モジュール：両方の製品で共通。左右どちらにも付く。19 mm だけ左右で形が違い、隣のキーを 1 つ外す
@@ -366,19 +370,24 @@ const MODULES = [
   ["stick", "4way スティック"], ["key", "キースイッチ"],
   ["ball10", "トラックボール 10 mm"], ["ball12", "トラックボール 12 mm"], ["ball14", "トラックボール 14 mm"],
   ["ball19", "トラックボール 19 mm"],
+  ["ball19v5r", "トラックボール 19 mm Ring（試作）"],
+  ["ball19v5a", "トラックボール 19 mm Hood v1・v2（試作）"],
+  ["ball19v5b", "トラックボール 19 mm Hood v2 only（試作）"],
 ];
 // モジュールの色：単色の 4 色。左右別々に選べる。選ばなければ、ケースの色に合わせる
 const MODULE_COLORS = [["black", "黒"], ["white", "白"], ["gray", "グレー"], ["light_gray", "ライトグレー"]];
 // 色を選べる所と、その材質。sensor は、トラックボール 10〜14 mm のセンサーの側のケース（ボールの側とは別の部品）
 const COLOR_SPOTS = { L: "web_base_L", R: "web_base_R", sensorL: "web_sensor_L", sensorR: "web_sensor_R" };
 const WITH_SENSOR = ["ball10", "ball12", "ball14"];
+// 4way スティックは、シリコンキャップを付けた形（GLB では stickcap）に切り替えられる。色は商品と同じ黒・白。左右別々
+const SILICONE = { black: ["黒", "#2b2b2d"], white: ["白", "#e9e8e3"] };
 const SLOT_SHIFT = 0.096; // 左の差し込み口から右の差し込み口まで（m）
 const LEGEND = { black: "#e4e4df", white: "#2a2a2a" };
 
 // ---- 描画の準備 ----
 // 埋め込むときは、URL で最初の状態を決められる。例：?product=lism&color=white_copper&cap=white&left=ball14&bg=white
 // product（この製品だけにして切り替えを出さない）・color（PALETTES の名前）・cap（white・black・6 桁の色）・case（float・flat）・
-// left・right（MODULES の名前）・leftColor・rightColor・leftSensorColor・rightSensorColor（MODULE_COLORS の名前。省略するとケースに合わせる）・bg（white・black）・tools（open・closed）
+// left・right（MODULES の名前）・leftColor・rightColor・leftSensorColor・rightSensorColor（MODULE_COLORS の名前。省略するとケースに合わせる）・leftSiliconeColor・rightSiliconeColor（SILICONE の名前。書くとシリコンキャップを付ける）・bg（white・black）・tools（open・closed）
 const params = new URLSearchParams(location.search);
 const embedded = window.self !== window.top && !window.claude;
 const stage = document.getElementById("stage");
@@ -808,9 +817,42 @@ async function loadModules() {
     m.name = name;
     thinShader(m, thinOf[name]);
   }
-  for (const g of list) g.traverse(o => { if (o.material === mats.web_base || o.material === mats.web_sensor) o.material = mats[o.material.name + "_" + g.userData.side]; });
+  if (mats.web_silicone) for (const side of "LR") { const m = mats["web_silicone_" + side] = mats.web_silicone.clone(); m.name = "web_silicone_" + side; }
+  sideMaterials(list);
   moduleGroups = list;
+  if (Object.values(askedModules).some(isTrial)) await loadTrial(root);
   return root;
+}
+function sideMaterials(list) {
+  for (const g of list) g.traverse(o => { if ([mats.web_base, mats.web_sensor, mats.web_silicone].includes(o.material)) o.material = mats[o.material.name + "_" + g.userData.side]; });
+}
+// 試作の 19 mm：Ring（v5r）・Hood v1・v2（v5a）・Hood v2 only（v5b）。データが大きいので、選んだときに初めて読み込む。
+// 製品によって形が違うので、製品に合う方だけを出す
+const isTrial = id => id.startsWith("ball19v5");
+let trial = null;
+function loadTrial(parent = modelRoot) {
+  return trial ??= loadModel("/LisM/3d-viewer/v5b_web.glb", false).then(gltf => {
+    shareMaterials(gltf.scene);
+    const list = findGroups(gltf.scene);
+    for (const g of list) {
+      const [, id, pro, side] = g.userData.module.match(/^(ball19v5[abr])(pro)?_([LR])$/);
+      Object.assign(g.userData, { module: id, side, product: pro ? "pro" : "lism" });
+    }
+    sideMaterials(list);
+    parent.add(gltf.scene);
+    moduleGroups.push(...list);
+    if (!product) return; // 最初の読み込みの途中。続きは setProduct がする
+    groups.push(...list);
+    layout();
+    refreshVisible();
+    if (ptReady) buildFinishScene();
+  }).catch(err => { trial = null; throw err; });
+}
+// 選んだあとに読み込むとき。読めなければ、ほかのモジュールはそのまま使える
+async function showTrial() {
+  status.textContent = "読み込み中…"; status.hidden = false;
+  try { await loadTrial(); status.hidden = true; }
+  catch (err) { status.textContent = "試作のケースを読み込めませんでした。選び直してください。"; console.error(err); }
 }
 async function setProduct(id) {
   if (id === productWanted) return;
@@ -925,12 +967,21 @@ for (const [id, name, base, accent] of PALETTES) {
 const toModuleColor = v => MODULE_COLORS.some(x => x[0] === v) ? v : "";
 const moduleColor = { L: toModuleColor(params.get("leftColor")), R: toModuleColor(params.get("rightColor")),
   sensorL: toModuleColor(params.get("leftSensorColor")), sensorR: toModuleColor(params.get("rightSensorColor")) };
+const toSilicone = v => SILICONE[v] ? v : "black";
+const siliconeColor = { L: toSilicone(params.get("leftSiliconeColor")), R: toSilicone(params.get("rightSiliconeColor")) };
+const siliconeOn = { L: params.has("leftSiliconeColor"), R: params.has("rightSiliconeColor") };
 function applyModuleColors() {
   for (const [spot, name] of Object.entries(COLOR_SPOTS)) {
     const key = moduleColor[spot] || PALETTES.find(x => x[0] === palette)[2];
     applyFil(mats[name], key);
     thinOf[name].on.value = key === "white" ? 1 : 0;
     for (const b of document.getElementById("modColors-" + spot).children) b.setAttribute("aria-pressed", b.dataset.color === moduleColor[spot] ? "true" : "false");
+  }
+  for (const side of "LR") {
+    mats["web_silicone_" + side]?.color.set(SILICONE[siliconeColor[side]][1]);
+    const [toggle, ...dots] = document.getElementById("modColors-silicone" + side).children;
+    toggle.setAttribute("aria-checked", siliconeOn[side] ? "true" : "false");
+    for (const b of dots) { b.disabled = !siliconeOn[side]; b.setAttribute("aria-pressed", siliconeOn[side] && b.dataset.color === siliconeColor[side] ? "true" : "false"); }
   }
   matStale = true;
   invalidate();
@@ -943,6 +994,17 @@ for (const spot of Object.keys(COLOR_SPOTS)) for (const [id, name] of [["", "ケ
   b.addEventListener("click", () => { moduleColor[spot] = id; applyModuleColors(); });
   document.getElementById("modColors-" + spot).append(b);
 }
+for (const side of "LR") for (const [id, [name, hex]] of Object.entries(SILICONE)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.color = id; b.className = "dot"; b.style.setProperty("--c", hex); b.title = name; b.setAttribute("aria-label", name);
+  b.addEventListener("click", () => { siliconeColor[side] = id; applyModuleColors(); });
+  document.getElementById("modColors-silicone" + side).append(b);
+}
+for (const side of "LR") document.getElementById("modColors-silicone" + side).firstElementChild.addEventListener("click", () => {
+  siliconeOn[side] = !siliconeOn[side];
+  applyModuleColors();
+  refreshVisible();
+});
 
 // ---- キーキャップの色と文字 ----
 // 文字の色は自動：キーキャップが暗ければ白、明るければ黒
@@ -995,7 +1057,7 @@ function buildParts(parts) {
     both.type = "button"; both.className = "switch"; both.setAttribute("role", "switch");
     both.id = "part-" + id; both.dataset.both = id; both.textContent = name;
     both.addEventListener("click", () => {
-      const ks = [...sides].map(x => id + ":" + x), show = ks.every(k => hiddenParts.has(k)) || (id === "module" && partState(id) === "false");
+      const ks = [...sides].map(x => id + ":" + x), show = ks.every(k => hiddenParts.has(k)) || (["module", "ball"].includes(id) && partState(id) === "false");
       for (const k of ks) show ? hiddenParts.delete(k) : hiddenParts.add(k);
       if (id === "module") moduleAutoHidden = false;
       refreshVisible();
@@ -1019,9 +1081,12 @@ function buildParts(parts) {
     partsBox.append(row);
   }
 }
+// その側に付いているか。モジュールとボールは、選んでいるものによる
+const shownModule = side => moduleChoice[side] === "stick" && siliconeOn[side] ? "stickcap" : moduleChoice[side];
+const hasPart = (id, side) => id === "module" ? !!moduleChoice[side] : id === "ball" ? moduleChoice[side].startsWith("ball") : true;
 // 左右とも出ていれば true、片方だけなら mixed。付いていないモジュールは数えない
 function partState(id) {
-  const on = [..."LR"].filter(x => id !== "module" || moduleChoice[x]).map(x => !hiddenParts.has(id + ":" + x));
+  const on = [..."LR"].filter(x => hasPart(id, x)).map(x => !hiddenParts.has(id + ":" + x));
   return on.length && on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false";
 }
 showAllBtn.addEventListener("click", () => { hiddenParts.clear(); moduleAutoHidden = false; refreshVisible(); });
@@ -1029,20 +1094,22 @@ function refreshVisible() {
   for (const g of groups) {
     const u = g.userData;
     const on = !hiddenParts.has(partOf[u.group] + ":" + u.side);
+    // ボールだけ隠せる（中のベアリングが見える）
+    if (u.module) g.traverse(o => { if (o.isMesh && o.material.name === "web_ball") o.visible = !hiddenParts.has("ball:" + u.side); });
     // 19 mm のフタは、フローティングのときだけ付ける（u.case）
-    if (u.module) g.visible = on && moduleChoice[u.side] === u.module && (!u.case || u.case === caseName) && (!u.product || u.product === product);
+    if (u.module) g.visible = on && shownModule(u.side) === u.module && (!u.case || u.case === caseName) && (!u.product || u.product === product);
     // 19 mm のトラックボールが掛かるキーは、付けている間だけ外す
     else if (u.hook) g.visible = on && !(moduleChoice[u.side].startsWith("ball19") && !hiddenParts.has("module:" + u.side));
     else g.visible = on && (!u.case || u.case === caseName);
   }
   for (const b of partsBox.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", hiddenParts.has(b.dataset.part) ? "false" : "true");
   for (const b of partsBox.querySelectorAll("[data-both]")) b.setAttribute("aria-checked", partState(b.dataset.both));
-  for (const side of "LR") {
-    const b = document.getElementById("part-module-" + side);
-    if (b) b.disabled = !moduleChoice[side];
+  for (const id of ["module", "ball"]) {
+    const both = document.getElementById("part-" + id);
+    if (!both) continue;
+    both.disabled = !hasPart(id, "L") && !hasPart(id, "R");
+    for (const side of "LR") document.getElementById(`part-${id}-${side}`).disabled = !hasPart(id, side);
   }
-  const bothModules = document.getElementById("part-module");
-  if (bothModules) bothModules.disabled = !moduleChoice.L && !moduleChoice.R;
   showAllBtn.disabled = hiddenParts.size === 0;
   contact.invalidate();
   invalidate();
@@ -1057,7 +1124,9 @@ function setModule(side, id) {
   document.getElementById("mod-" + side).value = id;
   for (const b of document.getElementById("modColors-" + side).children) b.disabled = !id;
   for (const e of document.querySelectorAll(`[data-sensor="${side}"]`)) e.hidden = !WITH_SENSOR.includes(id);
+  for (const e of document.querySelectorAll(`[data-silicone="${side}"]`)) e.hidden = id !== "stick";
   refreshVisible();
+  if (isTrial(id) && !trial) showTrial();
 }
 for (const side of "LR") {
   const sel = document.getElementById("mod-" + side);
@@ -1254,7 +1323,7 @@ document.addEventListener("fullscreenchange", () => {
 
 // ---- ページが新しい版に替わったときに、選んだ内容を引き継ぐ ----
 var loaded, savedState;
-const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, moduleColor, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
+const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, moduleColor, siliconeColor, siliconeOn, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
   hidden: [...hiddenParts].filter(k => !(moduleAutoHidden && k.startsWith("module:"))) });
 function restore(d) {
   if (PALETTES.some(x => x[0] === d.palette)) { paletteAuto = false; setPalette(d.palette); }
@@ -1266,6 +1335,7 @@ function restore(d) {
   if (d.legend === false) setLegend(false);
   if (d.finish) { finishOn = true; updateFinishButton(); }
   for (const k of d.hidden || []) hiddenParts.add(k);
+  for (const side of "LR") { siliconeColor[side] = toSilicone(d.siliconeColor?.[side]); siliconeOn[side] = !!d.siliconeOn?.[side]; }
   for (const side of "LR") if (MODULES.some(m => m[0] === d.modules?.[side])) setModule(side, d.modules[side]);
   for (const spot of Object.keys(COLOR_SPOTS)) moduleColor[spot] = toModuleColor(d.moduleColor?.[spot]);
   applyModuleColors();
