@@ -797,13 +797,17 @@ async function getProduct(id) {
   }).catch(err => { delete productRoots[id]; throw err; });
 }
 async function loadModules() {
-  const root = (await loadModel("/LisM/3d-viewer/modules_web.glb", false)).scene;
+  // v5b_web は、試作の 19 mm：Ring（v5r）・Hood v1・v2（v5a）・Hood v2 only（v5b）
+  const [root, trial] = (await Promise.all([loadModel("/LisM/3d-viewer/modules_web.glb", false), loadModel("/LisM/3d-viewer/v5b_web.glb", false)])).map(gltf => gltf.scene);
+  root.add(trial);
   shareMaterials(root);
   const list = findGroups(root);
   for (const g of [...list]) {
     const [id, side = "L"] = g.userData.module.split(/_(?=[LR]$)/); // 19 mm だけ左右で形が違う
     g.userData.module = id;
     g.userData.side = side;
+    // 試作の 19 mm は、製品によって形が違うので、製品に合う方だけを出す
+    if (id.startsWith("ball19v5")) Object.assign(g.userData, { module: id.replace(/pro$/, ""), product: id.endsWith("pro") ? "pro" : "lism" });
     if (id.startsWith("ball19")) continue;
     // 右の差し込み口のぶん。形は同じで、置く場所だけ違う
     const c = g.clone();
@@ -820,39 +824,10 @@ async function loadModules() {
   if (mats.web_silicone) for (const side of "LR") { const m = mats["web_silicone_" + side] = mats.web_silicone.clone(); m.name = "web_silicone_" + side; }
   sideMaterials(list);
   moduleGroups = list;
-  if (Object.values(askedModules).some(isTrial)) await loadTrial(root);
   return root;
 }
 function sideMaterials(list) {
   for (const g of list) g.traverse(o => { if ([mats.web_base, mats.web_sensor, mats.web_silicone].includes(o.material)) o.material = mats[o.material.name + "_" + g.userData.side]; });
-}
-// 試作の 19 mm：Ring（v5r）・Hood v1・v2（v5a）・Hood v2 only（v5b）。データが大きいので、選んだときに初めて読み込む。
-// 製品によって形が違うので、製品に合う方だけを出す
-const isTrial = id => id.startsWith("ball19v5");
-let trial = null;
-function loadTrial(parent = modelRoot) {
-  return trial ??= loadModel("/LisM/3d-viewer/v5b_web.glb", false).then(gltf => {
-    shareMaterials(gltf.scene);
-    const list = findGroups(gltf.scene);
-    for (const g of list) {
-      const [, id, pro, side] = g.userData.module.match(/^(ball19v5[abr])(pro)?_([LR])$/);
-      Object.assign(g.userData, { module: id, side, product: pro ? "pro" : "lism" });
-    }
-    sideMaterials(list);
-    parent.add(gltf.scene);
-    moduleGroups.push(...list);
-    if (!product) return; // 最初の読み込みの途中。続きは setProduct がする
-    groups.push(...list);
-    layout();
-    refreshVisible();
-    if (ptReady) buildFinishScene();
-  }).catch(err => { trial = null; throw err; });
-}
-// 選んだあとに読み込むとき。読めなければ、ほかのモジュールはそのまま使える
-async function showTrial() {
-  status.textContent = "読み込み中…"; status.hidden = false;
-  try { await loadTrial(); status.hidden = true; }
-  catch (err) { status.textContent = "試作のケースを読み込めませんでした。選び直してください。"; console.error(err); }
 }
 async function setProduct(id) {
   if (id === productWanted) return;
@@ -1126,7 +1101,6 @@ function setModule(side, id) {
   for (const e of document.querySelectorAll(`[data-sensor="${side}"]`)) e.hidden = !WITH_SENSOR.includes(id);
   for (const e of document.querySelectorAll(`[data-silicone="${side}"]`)) e.hidden = id !== "stick";
   refreshVisible();
-  if (isTrial(id) && !trial) showTrial();
 }
 for (const side of "LR") {
   const sel = document.getElementById("mod-" + side);
