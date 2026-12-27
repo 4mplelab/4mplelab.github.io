@@ -1,10 +1,11 @@
 ---
 slug: LisM/build_guides/modules/key
 title: キースイッチモジュール ビルドガイド
-description: LisMのキースイッチモジュールの組み立て手順。部品とケースの確認から組み立てまで、写真付きで案内します。
+description: LisMのキースイッチモジュールの組み立て手順。部品とケースの確認から組み立てまで、画像付きで案内します。
 ---
 
 import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro';
+import Cg from '../../../../../components/guide/Cg.astro';
 
 1Uサイズの`キースイッチ`モジュールのビルドガイドです。  
 このモジュールはホットスワップ非対応です。
@@ -12,7 +13,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 <CaseFittingNotice />
 
 ## 内容物
-![内容物](img/key01-hamekomi.png)
+<Cg name="key-contents" alt="基板（FFCコネクタのある面）" />
 
 | 部品名 | 数量 | 備考 |
 | :--- | :--- | :--- |
@@ -20,7 +21,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 | <span class="legacy-item-label">旧仕様のみ</span> マグネット | 4 | 3mm x 1mm<br />旧マグネット式に同梱（現行は同梱なし） |
 
 ## ケース
-![ケース](img/key02.jpg)
+<Cg name="key-parts" alt="左がケース、右がスイッチプレート" />
 
 :::note[ケースをご自身で用意される方は]
 [ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`KeySwitch.step`をご使用ください。  
@@ -61,11 +62,17 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 
 
 ### 1. はんだ付け
-1. キースイッチにスイッチプレートを取り付けます。  
-    ![スイッチプレート](img/key-build01-01.jpeg)
-   
-2. 基板に差し込んでキースイッチのはんだ付けをします。  
-    ![はんだ付け](img/key-build01-02.jpeg)
+1. キースイッチを裏返し、スイッチプレートを取り付けます。
+
+   <Cg name="key-plate" alt="裏返したキースイッチに、スイッチプレートを上からはめる" />
+
+2. FFCコネクタのある面を上にして、基板の穴にキースイッチの足を通します。
+
+   <Cg name="key-pcb" alt="キースイッチの足に、基板を上から差し込む" />
+
+3. 足を2か所はんだ付けします。
+
+   <Cg name="key-solder" alt="足にはんだごてを当て、はんだを入れて離す。2か所とも同じ" />
 
     :::danger[スイッチプレートの変形に注意]
     スイッチプレートの素材は熱に弱いので、素早くはんだ付けを行ってください。
@@ -89,11 +96,18 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 ### 2. ケース組み立て
-1. FFCコネクタが奥になるように、キースイッチをケースへ差し込んで完成です。
-    ![fin](img/key-build03-01.jpeg)
+1. FFCコネクタが奥になるように、キースイッチをケースへ差し込みます。
+
+   <Cg name="key-case" alt="FFCコネクタが奥になる向きで、ケースへ真上から差し込む" />
    
     :::tip[緩い場合はテープ等で隙間を埋めてください]
     :::
+
+   **完成した状態**
+
+   <Cg name="key-done" alt="完成したキースイッチモジュール" />
+
+<span class="rich-caption">このページの画像は3DCGです。実物とは、質感などが異なる場合があります。</span>
 
 ---
 

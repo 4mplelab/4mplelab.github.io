@@ -1,0 +1,22 @@
+---
+/**
+ * 組み立てる側（右・左）の切り替え。選んだものは覚えておく。
+ * <html data-ball-side> を変えると、画像と、文章の class="only-right" / "only-left" が切り替わる
+ */
+---
+<div class="guide-switches not-content">
+  <fieldset class="side-switch">
+    <legend>組み立てる側</legend>
+    <label><input type="radio" name="ball-side" value="left" /><span>左側キーボード</span></label>
+    <label><input type="radio" name="ball-side" value="right" checked /><span>右側キーボード</span></label>
+  </fieldset>
+</div>
+<script>
+  const KEY = 'lism-ball-side';
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('input[name="ball-side"]')];
+  const set = (value: string) => { document.documentElement.dataset.ballSide = value; inputs.forEach((i) => { i.checked = i.value === value; }); };
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(KEY); } catch {}
+  set(saved === 'left' ? 'left' : 'right');
+  inputs.forEach((i) => i.addEventListener('change', () => { set(i.value); try { localStorage.setItem(KEY, i.value); } catch {} }));
+</script>

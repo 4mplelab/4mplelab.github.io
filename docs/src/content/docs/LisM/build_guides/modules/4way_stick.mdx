@@ -1,17 +1,18 @@
 ---
 slug: LisM/build_guides/modules/4way_stick
 title: 4wayスティックモジュール ビルドガイド
-description: LisMの4wayスティックモジュールの組み立て手順。部品とケースの確認から組み立てまで、写真付きで案内します。
+description: LisMの4wayスティックモジュールの組み立て手順。部品とケースの確認から組み立てまで、画像付きで案内します。
 ---
 
 import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro';
+import Cg from '../../../../../components/guide/Cg.astro';
 
 1Uサイズの`4wayスティック`モジュールのビルドガイドです。  
 
 <CaseFittingNotice />
 
 ## 内容物
-![内容物](img/4way-01-hamekomi.png)
+<Cg name="stick-contents" alt="左から、4方向スイッチ、基板、ネジ2本、シリコンキャップ" />
 
 | 部品名 | 数量 | 備考 |
 | :--- | :--- | :--- |
@@ -22,7 +23,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 | <span class="legacy-item-label">旧仕様のみ</span> マグネット | 2 | N54 3mm x 1mm<br />旧マグネット式に同梱（現行は同梱なし） |
 
 ## ケース
-![ケース](img/4way-02.png)
+<Cg name="stick-parts" alt="左から、スティック、シリコンキャップ用のスティック、トップケース、ボトムケース" />
 
 :::note[ケースをご自身で用意される方は]
 [ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`4wayStick.step`をご使用ください。  
@@ -66,9 +67,13 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 
 
 ### 1. はんだ付け
-1. 基板の△マークとスイッチの切り欠きの向きを合わせて差し込み、8か所はんだ付けをしてください。  
-    ![はんだ付け前](img/4way-03.jpeg)
-    ![はんだ付け後](img/4way-04.jpeg)
+1. 基板の△マークとスイッチの切り欠きの向きを合わせて差し込んでください。
+
+   <Cg name="stick-place" alt="スイッチの切り欠きを、基板の右奥の△マークに合わせて差し込む" />
+
+2. 8か所はんだ付けをしてください。
+
+   <Cg name="stick-solder" alt="スイッチのまわりの端子8か所を、順にはんだ付けする" />
 
 <details class="details-card">
 <summary>旧マグネット式ケースのみ：3mmマグネットの取り付け（2個）</summary>
@@ -83,23 +88,31 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 ### 2. トップケースへ基板取り付け
-1. トップケース裏の穴と基板のネジ穴が合う向きでトップケースを被せてください。  
-    ![位置合わせ](img/4way-05.jpeg)  
-    ![取り付け後](img/4way-06.jpeg)
+1. トップケース裏の穴と基板のネジ穴が合う向きでトップケースを被せてください。
+
+   <Cg name="stick-top" alt="基板のネジ穴に合わせて、トップケースを上から被せる" />
 
 ### 3. ケース組み立て
 1. トップケースと基板をスライドし、ボトムケース壁面の凹へトップケースの凸を嵌め合わせてください。
-    ![ケース組み立て](img/4way-08.jpeg)  
-    ![ケース組み立て](img/4way-09.jpeg)
+
+   <Cg name="stick-slide" alt="トップケースと基板を奥から手前へ滑らせ、ボトムケースに入れる" />
 
 2. M2ネジで固定します。(締め過ぎ注意)
-    ![ネジ止め](img/4way-10.jpeg)
 
-3. スティックを挿入して完成です。  
-    ![完成](img/4way-11.jpeg)  
+   <Cg name="stick-screw" alt="裏返して、奥側の2か所をネジで固定する" />
+
+3. スティックを挿入して完成です。
+
+   <Cg name="stick-crown" alt="スティックを上から差し込む" />
+
+   **完成した状態**
+
+   <Cg name="stick-done" alt="完成した4wayスティックモジュール" />
 
     :::tip[操作感を柔らかくしたい場合]
     `スティック`の代わりに`スティック(シリコンキャップ用)`+`シリコンキャップ`を取り付けることができます。
+
+    <Cg name="stick-cap" alt="シリコンキャップ用のスティックを差し込み、その上にシリコンキャップを被せる" />
     :::
 
 ---

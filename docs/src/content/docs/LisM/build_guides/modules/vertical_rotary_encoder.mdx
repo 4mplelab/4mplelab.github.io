@@ -1,10 +1,11 @@
 ---
 slug: LisM/build_guides/modules/vertical_rotary_encoder
 title: 垂直ロータリーエンコーダーモジュール　ビルドガイド
-description: LisMの垂直ロータリーエンコーダーモジュールの組み立て手順。部品とケースの確認から組み立てまで、写真付きで案内します。
+description: LisMの垂直ロータリーエンコーダーモジュールの組み立て手順。部品とケースの確認から組み立てまで、画像付きで案内します。
 ---
 
 import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro';
+import Cg from '../../../../../components/guide/Cg.astro';
 
 1Uサイズの`垂直ロータリーエンコーダー`モジュールのビルドガイドです。  
 ロータリーエンコーダーは5pin（プッシュスイッチ）に対応していますが、同梱しているエンコーダーは3pinです。
@@ -12,7 +13,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 <CaseFittingNotice />
 
 ## 内容物
-![部品](img/venc01-hamekomi.png)
+<Cg name="venc-contents" alt="左から、基板、エンコーダー、ネジ2本" />
 
 | 部品名 | 数量 | 備考 |
 | :--- | :--- | :--- |
@@ -22,7 +23,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 | <span class="legacy-item-label">旧仕様のみ</span> マグネット | 2 | 3mm x 1mm<br />旧マグネット式に同梱（現行は同梱なし） |
 
 ## ケース
-![ケース](img/v_enc_case.jpg)
+<Cg name="venc-parts" alt="左から、トップケース、ボトムケース、ノブ" />
 
 :::note[ケースをご自身で用意される方は]
 [ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`VerticalRotaryEncoder.step`をご使用ください。  
@@ -75,16 +76,26 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 
-1. エンコーダーを基板に挿入し、はんだ付けを行ってください。  
-    ![はんだ付け](img/venc-build01-01.jpeg)
-   
-2. 画像の赤丸の足は、ケースやFFCを通す時に干渉するため、切断してください。  
-   (切断してからはんだ付けでもOKですが、切り過ぎにはご注意ください)
-    ![cut](img/venc-build01-02.jpg)
+1. エンコーダーを基板に挿入してください。
 
-    :::note[(推奨)FFCを保護するため、FFCが通る部分をテープ等で覆ってください。]
-    ![保護](img/venc-build01-03.jpeg)
-    :::
+   <Cg name="venc-place" alt="基板の上から、エンコーダーの足を穴に差し込む" />
+
+2. 裏返して、はんだ付けの前に、画像の「切る」の足をニッパーで切ってください。  
+   ケースやFFCを通す時に干渉するためです。奥側（FFCコネクタの差し込み口側）の1本は、基板の面と同じ高さか、少し中に入るくらいまで切ってください。
+
+   <Cg name="venc-cut" alt="切る足は、端子3本と、FFCコネクタの差し込み口側（奥側）の足1本。手前の足は切らない" />
+
+3. 奥側の、切った足をはんだ付けしてください。
+
+   <Cg name="venc-tab" alt="奥側の足1か所をはんだ付けする" />
+
+4. 手前の、切っていない足を内側へ折ってください。はんだ付けは不要です。
+
+   <Cg name="venc-bend" alt="手前の足を、コネクタのある内側へ折る" />
+
+5. 端子3か所をはんだ付けしてください。
+
+   <Cg name="venc-solder" alt="切った端子3か所をはんだ付けする" />
 
 <details class="details-card">
 <summary>旧マグネット式ケースのみ：3mmマグネットの取り付け（2個）</summary>
@@ -100,17 +111,25 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 
 ### 2. ケース組み立て
 1. ネジ穴を合わせ、トップケースの中に基板を入れてください。
-    ![case](img/venc-build03-01.jpeg)
-   
-2. ボトムケースの(奥側の)ネジ穴を合わせ、M2ネジで固定してください。(締め過ぎ注意)  
-    ![case](img/venc-build03-02.jpeg)
-   
-3. ノブの向きを合わせながらエンコーダーに取り付けて完成です。  
-    ![knob](img/venc-build03-03.jpeg)
+
+   <Cg name="venc-top" alt="ネジ穴の位置を合わせて、基板にトップケースを被せる" />
+
+2. ボトムケースの(奥側の)ネジ穴を合わせ、M2ネジで固定してください。(締め過ぎ注意)
+
+   <Cg name="venc-bottom" alt="裏返してボトムケースを載せ、奥側の2か所をネジで固定する" />
+
+3. ノブの向きを合わせながらエンコーダーに取り付けて完成です。
+
+   <Cg name="venc-knob" alt="軸の平らな面に向きを合わせて、ノブを上から押し込む" />
+
+   **完成した状態**
+
+   <Cg name="venc-done" alt="完成した垂直ロータリーエンコーダーモジュール" />
 
 ## 本体との接続時の注意事項
-FFCはモジュールの奥側からケース内を通してコネクタと接続してください。  
-![ffc](img/venc03.jpeg)
+FFCはモジュールの奥側からケース内を通してコネクタと接続してください。
+
+<Cg name="venc-ffc" alt="裏返したモジュールの奥側のすき間から、FFCをコネクタまで通す" />
 
 ---
 

@@ -1,0 +1,99 @@
+{
+ "all": {
+  "base-solder": {
+   "aspect": 2.6,
+   "labels": [
+    {
+     "text": "良い例",
+     "at": [
+      0.1521,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "少ない",
+     "at": [
+      0.384,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "多すぎ",
+     "at": [
+      0.616,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ブリッジ",
+     "at": [
+      0.8522,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "base-ffc": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "1. 起こす",
+     "at": [
+      0.22,
+      0.72
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. まっすぐ差し込む",
+     "at": [
+      0.22,
+      0.83
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "3. 倒す",
+     "at": [
+      0.22,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "アクチュエータ",
+     "at": [
+      0.5,
+      0.1
+     ],
+     "to": [
+      0.5,
+      0.5
+     ],
+     "dir": "up",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  }
+ }
+}

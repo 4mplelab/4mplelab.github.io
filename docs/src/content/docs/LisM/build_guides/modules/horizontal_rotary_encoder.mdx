@@ -1,17 +1,18 @@
 ---
 slug: LisM/build_guides/modules/horizontal_rotary_encoder
 title: 水平ロータリーエンコーダーモジュール ビルドガイド
-description: LisMの水平ロータリーエンコーダーモジュールの組み立て手順。部品とケースの確認から組み立てまで、写真付きで案内します。
+description: LisMの水平ロータリーエンコーダーモジュールの組み立て手順。部品とケースの確認から組み立てまで、画像付きで案内します。
 ---
 
 import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro';
+import Cg from '../../../../../components/guide/Cg.astro';
 
 1Uサイズの`水平ロータリーエンコーダー`モジュールのビルドガイドです。
 
 <CaseFittingNotice />
 
 ## 内容物
-![部品](img/henc01-hamekomi.png)
+<Cg name="henc-contents" alt="左から、基板、エンコーダー、スイッチ、ネジ2本" />
 
 | 部品名 | 数量 | 備考 |
 | :--- | :--- | :--- |
@@ -22,7 +23,7 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 | <span class="legacy-item-label">旧仕様のみ</span> マグネット | 2 | 3mm x 1mm<br />旧マグネット式に同梱（現行は同梱なし） |
 
 ## ケース
-![ケース](img/henc02.jpg)
+<Cg name="henc-parts" alt="左から、トップケース、ボトムケース、ホイール、ステム" />
 
 :::note[ケースをご自身で用意される方は]
 [ケースデータ](https://github.com/4mplelab/LisM/tree/main/3d-data/case/modules)の`HorizontalRotaryEncoder.step`をご使用ください。  
@@ -68,18 +69,25 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 :::tip[細いこて先の方が作業しやすいです]
 :::
 
-1. エンコーダーを画像のように配置してください。(テープ等で固定した方がやりやすいです)  
-    ![はんだ付け](img/henc-build01-01.jpeg)
-   
-2. 両端のはんだ付けを行ってください。  
-    ![はんだ付け](img/henc-build01-02.jpg)
-   
-3. 端子のはんだ付けを行ってください。  
-4. スイッチの両端をはんだ付けしてください。  
-    ![はんだ付け](img/henc-build01-03.jpeg)
+1. エンコーダーを画像のように配置してください。(テープ等で固定した方がやりやすいです)
+
+   <Cg name="henc-place" alt="基板の左側に、エンコーダーを垂直に立てて置く" />
+
+2. 両端のはんだ付けを行ってください。
+
+   <Cg name="henc-ends" alt="エンコーダーの両端2か所をはんだ付けする" />
+
+3. 端子3か所をはんだ付けし、続けてスイッチの両端をはんだ付けしてください。
+
+   <Cg name="henc-pins" alt="エンコーダーの端子3か所と、スイッチの両端2か所をはんだ付けする" />
 
 :::danger[エンコーダーが垂直に取り付けられているか確認]
 垂直に取り付けられていない場合（特に外側に斜めになっている場合）、ケースが変形してホイール回転時に引っかかってしまいます。
+
+<div class="cg-pair">
+<Cg name="henc-tilt-ok" badge="ok" note="垂直に付いている" alt="よい例：エンコーダーが基板に垂直に付いている" />
+<Cg name="henc-tilt-bad" badge="ng" note="外側に傾いている" alt="悪い例：エンコーダーが外側に傾いている" />
+</div>
 :::
 
 <details class="details-card">
@@ -95,8 +103,10 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
 </details>
 
 ### 2. ケース組み立て
-1. ホイールを置き、スイッチ側からホイールの穴をステムで通し、ステムの先端をロータリーエンコーダーに差し込んでください。  
-    
+1. ホイールを置き、スイッチ側からホイールの穴をステムで通し、ステムの先端をロータリーエンコーダーに差し込んでください。
+
+   <Cg name="henc-stem" alt="スイッチの側から、ホイールの穴を通してステムをエンコーダーに差し込む" />
+
     :::tip[嵌め合いがゆるい場合]
     ステムにテープを巻き、調整してください。  
     特にケースをご購入いただいた方は、ステムのみ材質が異なり、個体差が大きくなっております。
@@ -105,16 +115,19 @@ import CaseFittingNotice from '../../../../../components/CaseFittingNotice.astro
     :::caution[ステムは折れやすいので慎重に！]
     ステムの先端とエンコーダーの穴は六角形になっています。  
     少しずつ回し、抵抗なく入る位置になったら差し込んでください。
-
-    ![ステム](img/henc-build03-01.jpeg)  
-    ![ステム](img/henc-build03-01_2.jpeg)
     :::
 
-1. 上からトップケースを被せてください。  
-    ![トップ](img/henc-build03-02.jpeg)
-   
-2. ボトムケースの(奥側の)ネジ穴を合わせ、M2ネジで固定して完成です。(締め過ぎ注意)
-    ![ボトム](img/henc-build03-03.jpeg)
+2. 上からトップケースを被せてください。
+
+   <Cg name="henc-top" alt="トップケースを上から被せる" />
+
+3. ボトムケースの(奥側の)ネジ穴を合わせ、M2ネジで固定して完成です。(締め過ぎ注意)
+
+   <Cg name="henc-bottom" alt="裏返してボトムケースを載せ、奥側の2か所をネジで固定する" />
+
+   **完成した状態**
+
+   <Cg name="henc-done" alt="完成した水平ロータリーエンコーダーモジュール" />
 
 ---
 

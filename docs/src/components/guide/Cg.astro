@@ -1,0 +1,99 @@
+---
+/**
+ * ビルドガイドの CG。説明の文字は、画像に描かずに上へ重ねる（矢印は CG の中に描いてある）（位置は src/data/ の ページごとの .json。cad の trackball19_web.py が書き出す）。
+ * 動く場面は、見えている間だけ動画をくり返す。明・暗のテーマと、選んだ側（右・左）に合うものだけを読み込む。
+ *   <Cg name="step-lock" alt="…" />
+ */
+const sets = Object.values(import.meta.glob('../../data/{ball19rh,key,ball,sensor,henc,venc,stick,base,how,mods}.json', { eager: true, import: 'default' })) as Record<string, Record<string, unknown>>[];
+const files = import.meta.glob([
+  '../../content/docs/LisM/build_guides/units/img/ball19rh/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/units/img/ball/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/modules/img/key/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/modules/img/sensor/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/modules/img/henc/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/modules/img/venc/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/modules/img/stick/*.{jpg,mp4}',
+  '../../content/docs/LisM/build_guides/img/base/*.{jpg,mp4}',
+  '../../content/docs/LisM/img/how/*.{jpg,mp4}',
+  '../../content/docs/LisM/img/mods/*.{jpg,mp4}',
+], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const url = (file: string) => Object.entries(files).find(([k]) => k.endsWith(`/${file}`))?.[1];
+
+interface Mark { aspect: number; clip?: boolean; hold?: number; labels: { text: string; to: number[] | null; at: number[]; dir: string | null; first: boolean }[] }
+interface Props { name: string; alt: string; badge?: 'ok' | 'ng'; note?: string }
+const { name, alt, badge, note } = Astro.props;
+const all: Record<string, Record<string, Mark>> = {};
+for (const set of sets) for (const [side, list] of Object.entries(set)) all[side] = { ...all[side], ...(list as Record<string, Mark>) };
+const sides = ['all', 'right', 'left'].filter((s) => all[s]?.[name]);   // all：左右の区別がない絵
+if (!sides.length) throw new Error(`CG の位置データがない: ${name}`);
+const W = 1000;
+
+// 名前のおよその幅（em）。画像の左右の端で切れないように使う
+const wide = (t: string) => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.62 : 1), 1.3).toFixed(1);
+---
+<figure class:list={['cg', badge && `cg--${badge}`]}>
+  {sides.map((side) => {
+    const m = all[side][name];
+    const h = W / m.aspect;
+    return (
+      <div class="cg-side" data-side={sides.length > 1 ? side : undefined} style={`aspect-ratio:${m.aspect}`} data-hold={m.hold}>
+        {['light', 'dark'].map((theme) => {
+          const file = side === 'all' ? `${name}-${theme}` : `${name}-${side}-${theme}`;
+          const poster = url(`${file}.jpg`);
+          return m.clip
+            ? <video class={`img-${theme}`} muted loop playsinline preload="none" poster={undefined} data-poster={poster} data-src={url(`${file}.mp4`)} aria-label={alt} />
+            : <img class={`img-${theme} no-style`} src={poster} alt={alt} loading="lazy" decoding="async" width="1080" height={Math.round(1080 / m.aspect)} />;
+        })}
+        <svg viewBox={`0 0 ${W} ${h.toFixed(1)}`} aria-hidden="true">
+          {m.labels.filter((l) => l.to).map((l) => (
+            <g class:list={['cg-lead', l.first && 'cg-first']}>
+              <line x1={l.at[0] * W} y1={l.at[1] * h} x2={l.to![0] * W} y2={l.to![1] * h} />
+              <circle cx={l.to![0] * W} cy={l.to![1] * h} r="4.5" />
+            </g>
+          ))}
+        </svg>
+        {m.labels.map((l) => <span class:list={['cg-label', l.dir && `to-${l.dir}`, l.first && 'cg-first']} style={`--w:${wide(l.text)}em;left:clamp(var(--l), ${l.at[0] * 100}%, 100% - var(--r));top:clamp(var(--t), ${l.at[1] * 100}%, 100% - var(--b))`}>{l.text}</span>)}
+        {m.clip && <button class="cg-pause" type="button" aria-label="動きを止める" title="動きを止める"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-pause" d="M8 6v12M16 6v12" /><path class="p-play" d="M8 5.5v13l10.5-6.5z" /></svg></button>}
+      </div>
+    );
+  })}
+  {badge && <figcaption><b>{badge === 'ok' ? 'OK' : 'NG'}</b>{note}</figcaption>}
+</figure>
+
+<script>
+  const root = document.documentElement;
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('.cg video')];
+  const seen = new Map<Element, boolean>();
+  const boxOf = (el: Element) => el.closest<HTMLElement>('.cg-side')!;
+  const update = (v: HTMLVideoElement) => {
+    const on = !!seen.get(v) && v.offsetParent !== null;
+    if (on && !v.poster) v.poster = v.dataset.poster!;
+    if (on && !boxOf(v).classList.contains('is-paused')) {
+      if (!v.src) v.src = v.dataset.src!;
+      v.play().catch(() => {});
+    } else v.pause();
+  };
+  /** 1 つの絵を、止める・動かす */
+  const pause = (box: HTMLElement, off: boolean) => {
+    box.classList.toggle('is-paused', off);
+    const b = box.querySelector<HTMLButtonElement>('.cg-pause')!;
+    b.ariaLabel = b.title = off ? '動かす' : '動きを止める';
+    box.querySelectorAll('video').forEach(update);
+  };
+  const boxes = [...new Set(videos.map(boxOf))];
+  const all = () => boxes.forEach((box) => pause(box, root.dataset.cgMotion === 'off'));
+  // 近づいたら絵だけ先に読み、見えたら動かす
+  const near = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !v.poster) v.poster = v.dataset.poster!; }), { rootMargin: '600px' });
+  const view = new IntersectionObserver((es) => es.forEach((e) => { seen.set(e.target, e.isIntersecting); update(e.target as HTMLVideoElement); }), { threshold: 0.35 });
+  for (const v of videos) {
+    const box = boxOf(v), hold = Number(box.dataset.hold);
+    near.observe(v); view.observe(v);
+    const tick = () => { if (v.paused) return; box.classList.toggle('is-moving', v.currentTime > hold && v.currentTime < v.duration - 0.15); requestAnimationFrame(tick); };
+    v.addEventListener('play', tick);
+  }
+  for (const box of boxes) box.querySelector('.cg-pause')!.addEventListener('click', () => pause(box, !box.classList.contains('is-paused')));
+  all();
+  // テーマか左右を切り替えたら、見えているものに替える
+  new MutationObserver((ms) => { if (ms.some((m) => m.attributeName === 'data-cg-motion')) all(); else videos.forEach(update); })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-ball-side', 'data-cg-motion'] });
+</script>

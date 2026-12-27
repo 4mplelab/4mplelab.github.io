@@ -1,0 +1,289 @@
+{
+ "all": {
+  "venc-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "基板",
+     "at": [
+      0.2365,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "エンコーダー",
+     "at": [
+      0.5277,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ネジ",
+     "at": [
+      0.8051,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "venc-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.2331,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.5,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ノブ",
+     "at": [
+      0.7669,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "venc-cut": {
+   "aspect": 1.9,
+   "labels": [
+    {
+     "text": "切る（3本）",
+     "at": [
+      0.0962,
+      0.93
+     ],
+     "to": [
+      0.0962,
+      0.5089
+     ],
+     "dir": "down",
+     "first": false
+    },
+    {
+     "text": "切る（1本）",
+     "at": [
+      0.2746,
+      0.07
+     ],
+     "to": [
+      0.2746,
+      0.2472
+     ],
+     "dir": "up",
+     "first": false
+    },
+    {
+     "text": "切ったあと",
+     "at": [
+      0.7335,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "venc-done": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "venc-place": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "エンコーダー",
+     "at": [
+      0.18,
+      0.2521
+     ],
+     "to": [
+      0.3159,
+      0.2521
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "venc-solder": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "端子3か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "venc-top": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.18,
+      0.2127
+     ],
+     "to": [
+      0.2917,
+      0.2127
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "venc-bottom": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.18,
+      0.3534
+     ],
+     "to": [
+      0.2795,
+      0.3534
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "ネジ2本",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "venc-knob": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ノブ",
+     "at": [
+      0.18,
+      0.1691
+     ],
+     "to": [
+      0.3771,
+      0.1691
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "軸の平らな面に合わせる",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "venc-ffc": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "FFC",
+     "at": [
+      0.8,
+      0.86
+     ],
+     "to": null,
+     "dir": null,
+     "first": true
+    },
+    {
+     "text": "コネクタ",
+     "at": [
+      0.4764,
+      0.1
+     ],
+     "to": [
+      0.4764,
+      0.3692
+     ],
+     "dir": "up",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "venc-bend": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "内側へ折る",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "venc-tab": {
+   "aspect": 1.5,
+   "labels": [],
+   "clip": true,
+   "hold": 0.0
+  }
+ }
+}

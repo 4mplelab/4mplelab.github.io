@@ -1,0 +1,339 @@
+{
+ "all": {
+  "ball-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "POM球",
+     "at": [
+      0.1736,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ベアリング",
+     "at": [
+      0.3912,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "シャフト",
+     "at": [
+      0.6088,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "マグネット",
+     "at": [
+      0.8264,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "ball-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "10mm",
+     "at": [
+      0.2244,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "12mm",
+     "at": [
+      0.5,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "14mm",
+     "at": [
+      0.7756,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "ball-done": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "10mm",
+     "at": [
+      0.2253,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "12mm",
+     "at": [
+      0.5,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "14mm",
+     "at": [
+      0.7747,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "ball-shaft": {
+   "aspect": 1.8,
+   "labels": [
+    {
+     "text": "シャフト",
+     "at": [
+      0.2648,
+      0.16
+     ],
+     "to": [
+      0.2648,
+      0.6063
+     ],
+     "dir": "up",
+     "first": true
+    },
+    {
+     "text": "ベアリング",
+     "at": [
+      0.6024,
+      0.16
+     ],
+     "to": [
+      0.6024,
+      0.3145
+     ],
+     "dir": "up",
+     "first": false
+    },
+    {
+     "text": "両端を同じ長さに",
+     "at": [
+      0.5,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-magnet": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ケース（裏）",
+     "at": [
+      0.3324,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "センサー",
+     "at": [
+      0.6858,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-bearing": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "奥まで入れなくてOK",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-ball": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "上から押し込む",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-glue": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "少量でOK",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ケース（裏）",
+     "at": [
+      0.16,
+      0.6184
+     ],
+     "to": [
+      0.3753,
+      0.6184
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "ball-out": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "センサーの窓",
+     "at": [
+      0.24,
+      0.6767
+     ],
+     "to": [
+      0.4846,
+      0.6767
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-push-back": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ベアリング",
+     "at": [
+      0.5194,
+      0.1
+     ],
+     "to": [
+      0.5194,
+      0.4782
+     ],
+     "dir": "up",
+     "first": true
+    },
+    {
+     "text": "外側の穴",
+     "at": [
+      0.562,
+      0.9
+     ],
+     "to": [
+      0.562,
+      0.5018
+     ],
+     "dir": "down",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "ball-push-front": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ベアリング",
+     "at": [
+      0.375,
+      0.1
+     ],
+     "to": [
+      0.375,
+      0.3986
+     ],
+     "dir": "up",
+     "first": true
+    },
+    {
+     "text": "底の穴",
+     "at": [
+      0.24,
+      0.5685
+     ],
+     "to": [
+      0.3461,
+      0.5685
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  }
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "all": {
+  "stick-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "4方向スイッチ",
+     "at": [
+      0.1627,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "基板",
+     "at": [
+      0.3786,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ネジ",
+     "at": [
+      0.6147,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "シリコンキャップ",
+     "at": [
+      0.8238,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "stick-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "スティック",
+     "at": [
+      0.1572,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "キャップ用",
+     "at": [
+      0.3341,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "トップケース",
+     "at": [
+      0.5553,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.7986,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "stick-done": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "stick-place": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "切り欠き",
+     "at": [
+      0.84,
+      0.1705
+     ],
+     "to": [
+      0.5993,
+      0.1705
+     ],
+     "dir": "right",
+     "first": true
+    },
+    {
+     "text": "△マーク",
+     "at": [
+      0.84,
+      0.4161
+     ],
+     "to": [
+      0.6326,
+      0.4161
+     ],
+     "dir": "right",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "stick-solder": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "8か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "stick-top": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.18,
+      0.2598
+     ],
+     "to": [
+      0.2844,
+      0.2598
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "stick-slide": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.2,
+      0.86
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "凸を凹へ",
+     "at": [
+      0.5311,
+      0.12
+     ],
+     "to": [
+      0.5311,
+      0.4412
+     ],
+     "dir": "up",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "stick-screw": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ネジ2本",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "stick-crown": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "スティック",
+     "at": [
+      0.18,
+      0.2523
+     ],
+     "to": [
+      0.3964,
+      0.2523
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "stick-cap": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "シリコンキャップ",
+     "at": [
+      0.21,
+      0.1297
+     ],
+     "to": [
+      0.4114,
+      0.1297
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "スティック",
+     "at": [
+      0.84,
+      0.3781
+     ],
+     "to": [
+      0.5515,
+      0.3781
+     ],
+     "dir": "right",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  }
+ }
+}

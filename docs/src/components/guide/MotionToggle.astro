@@ -1,0 +1,41 @@
+---
+/**
+ * 画像（CG）の動きの、止める・動かすの切り替え。ヘッダーに置き、CG のあるページだけに出す。
+ * <html data-cg-motion="on|off"> を変え、選んだものは覚えておく（全ページ共通）。はじめは、OS の「視差効果を減らす」に合わせる
+ */
+const body = Astro.locals.starlightRoute?.entry?.body ?? '';
+const show = /<(Cg|ScrollFlow)\b/.test(body);
+---
+{show && <button data-motion-toggle class="icon-button" type="button" aria-label="画像の動きを止める">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="m-pause" d="M9 6v12M15 6v12"/><path class="m-play" d="M8 5.5v13l10.5-6.5z"/></svg>
+  <span class="tooltip" aria-hidden="true">画像の動きを止める</span>
+</button>}
+<style>
+  :global(:root:not([data-cg-motion="off"])) .m-play, :global(:root[data-cg-motion="off"]) .m-pause { display: none; }
+  /* 小さいスマホ：ボタンが 1 つ増えた分、間隔を詰めて収める */
+  @media (max-width: 379px) {
+    :global(.product-header:has([data-motion-toggle])) { column-gap: 4px !important; }
+    :global(.product-header:has([data-motion-toggle]) .product-actions) { gap: 0 !important; }
+    :global(.product-header:has([data-motion-toggle]) .product-shop span) { display: none; }
+  }
+</style>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+  if (button) {
+    const KEY = 'lism-cg-motion';
+    const set = (value: string) => {
+      document.documentElement.dataset.cgMotion = value;
+      const text = value === 'off' ? '画像を動かす' : '画像の動きを止める';
+      button.ariaLabel = text;
+      button.querySelector('.tooltip')!.textContent = text;
+    };
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
+    set(saved === 'on' || saved === 'off' ? saved : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+    button.addEventListener('click', () => {
+      const value = document.documentElement.dataset.cgMotion === 'off' ? 'on' : 'off';
+      set(value);
+      try { localStorage.setItem(KEY, value); } catch {}
+    });
+  }
+</script>

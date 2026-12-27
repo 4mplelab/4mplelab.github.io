@@ -1,0 +1,130 @@
+{
+ "all": {
+  "how-fit": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "すき間や浮きがない",
+     "at": [
+      0.4823,
+      0.9
+     ],
+     "to": [
+      0.4823,
+      0.5973
+     ],
+     "dir": "down",
+     "first": false
+    }
+   ]
+  },
+  "how-power": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ON",
+     "at": [
+      0.2532,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "OFF",
+     "at": [
+      0.564,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "電源スイッチ",
+     "at": [
+      0.472,
+      0.1
+     ],
+     "to": [
+      0.472,
+      0.6151
+     ],
+     "dir": "up",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "how-insert": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "すき間に先を5mmほど入れる",
+     "at": [
+      0.46,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "how-lever": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "持ち手を持ち上げる",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "how-claws": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "奥の爪を斜めに差し込む",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "how-press": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "手前を押し込む",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  }
+ }
+}

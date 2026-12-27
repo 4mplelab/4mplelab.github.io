@@ -1,0 +1,148 @@
+{
+ "all": {
+  "key-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "基板",
+     "at": [
+      0.5,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "key-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "ケース",
+     "at": [
+      0.3216,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "スイッチプレート",
+     "at": [
+      0.6784,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "key-done": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "key-plate": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "スイッチプレート",
+     "at": [
+      0.8,
+      0.3737
+     ],
+     "to": [
+      0.6288,
+      0.3737
+     ],
+     "dir": "right",
+     "first": true
+    },
+    {
+     "text": "キースイッチ（裏）",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "key-pcb": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "基板",
+     "at": [
+      0.8,
+      0.3138
+     ],
+     "to": [
+      0.6307,
+      0.3138
+     ],
+     "dir": "right",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "key-solder": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "はんだ",
+     "at": [
+      0.16,
+      0.2847
+     ],
+     "to": [
+      0.2511,
+      0.2847
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "2か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "key-case": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "FFCコネクタ",
+     "at": [
+      0.18,
+      0.4555
+     ],
+     "to": [
+      0.577,
+      0.4555
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  }
+ }
+}

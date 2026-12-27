@@ -1,0 +1,250 @@
+{
+ "all": {
+  "henc-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "基板",
+     "at": [
+      0.2365,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "エンコーダー",
+     "at": [
+      0.4445,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "スイッチ",
+     "at": [
+      0.6491,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ネジ",
+     "at": [
+      0.819,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "henc-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.1834,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.4208,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ホイール",
+     "at": [
+      0.6357,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ステム",
+     "at": [
+      0.8166,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "henc-done": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "henc-place": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "エンコーダー",
+     "at": [
+      0.2,
+      0.2132
+     ],
+     "to": [
+      0.2941,
+      0.2132
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "基板に対して垂直に",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "henc-ends": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "両端の2か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "henc-pins": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "端子3か所 → スイッチ2か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "henc-stem": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ステム",
+     "at": [
+      0.8204,
+      0.22
+     ],
+     "to": [
+      0.8204,
+      0.5913
+     ],
+     "dir": "up",
+     "first": true
+    },
+    {
+     "text": "六角の先をエンコーダーの穴へ",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "henc-top": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.18,
+      0.1161
+     ],
+     "to": [
+      0.3368,
+      0.1161
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "henc-bottom": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.18,
+      0.3333
+     ],
+     "to": [
+      0.2949,
+      0.3333
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "ネジ2本",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "henc-tilt-ok": {
+   "aspect": 1.25,
+   "labels": []
+  },
+  "henc-tilt-bad": {
+   "aspect": 1.25,
+   "labels": []
+  }
+ }
+}

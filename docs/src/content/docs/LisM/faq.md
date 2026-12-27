@@ -698,7 +698,7 @@ macOS では、`LANG1` がかな、`LANG2` が英数になります。
 <div class="faq-a">
 
 19mm は、センサーの位置と FFC の取り回しがほかと違います。
-隣のキースイッチを外す手順もあるので、[専用の手順](../build_guides/units/trackball_19mm#付け替え方法)に従ってください。
+隣のキースイッチを外す手順もあるので、[専用の手順](../build_guides/units/trackball_19mm#組み立て手順)に従ってください。
 
 </div>
 </details>

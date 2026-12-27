@@ -60,13 +60,13 @@ export default defineConfig({
 									slug: 'LisM/build_guides/units/trackball_10-14mm',
 								},
 								{ label: 'トラックボール (19mm)', slug: 'LisM/build_guides/units/trackball_19mm' },
-								{ label: 'トラックボール (20mm)', slug: 'LisM/build_guides/units/trackball_20mm' },
 							],
 						},
 			],
 			customCss: [
 				'./src/styles/custom.css',
 				'./src/styles/rich.css',
+				'./src/styles/cg.css',
 			],
 			components: {
 				Footer: './src/components/Footer.astro',

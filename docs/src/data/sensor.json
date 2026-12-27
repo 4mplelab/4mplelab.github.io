@@ -1,0 +1,186 @@
+{
+ "all": {
+  "sensor-contents": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "基板",
+     "at": [
+      0.3244,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "マグネット",
+     "at": [
+      0.6756,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "sensor-parts": {
+   "aspect": 2.4,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.3216,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.6784,
+      0.88
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "sensor-done": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "sensor-glue": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "少量でOK",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "トップケース",
+     "at": [
+      0.2,
+      0.6077
+     ],
+     "to": [
+      0.326,
+      0.6077
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "sensor-magnet": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.3195,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボール側",
+     "at": [
+      0.6858,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "sensor-board": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "FFCコネクタ",
+     "at": [
+      0.8,
+      0.247
+     ],
+     "to": [
+      0.58,
+      0.247
+     ],
+     "dir": "right",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "sensor-case": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "トップケース",
+     "at": [
+      0.18,
+      0.3133
+     ],
+     "to": [
+      0.3317,
+      0.3133
+     ],
+     "dir": "left",
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "sensor-back": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "固定箇所",
+     "at": [
+      0.82,
+      0.3947
+     ],
+     "to": [
+      0.5862,
+      0.3947
+     ],
+     "dir": "right",
+     "first": false
+    },
+    {
+     "text": "固定箇所",
+     "at": [
+      0.18,
+      0.6399
+     ],
+     "to": [
+      0.3972,
+      0.6399
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ]
+  }
+ }
+}

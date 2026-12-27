@@ -1,0 +1,79 @@
+{
+ "all": {
+  "mods-ffc": {
+   "aspect": 1.9,
+   "labels": [
+    {
+     "text": "センサー",
+     "at": [
+      0.1012,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "水平",
+     "at": [
+      0.3006,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "垂直",
+     "at": [
+      0.5,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "キー",
+     "at": [
+      0.6994,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "4way",
+     "at": [
+      0.8988,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "青い面が上",
+     "at": [
+      0.2083,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "文字の面が上",
+     "at": [
+      0.6945,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  }
+ }
+}
