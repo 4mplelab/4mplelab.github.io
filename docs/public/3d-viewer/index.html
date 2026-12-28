@@ -44,13 +44,13 @@ if (window.self === window.top) {
    色と書体は 4mplelab.github.io の tokens.css と同じ。明暗は、選んだ背景に合わせる */
 .stage {
   /* --floor-* は床の明るさの補正（速い描き方・仕上げ）で、実際の描画を測って合わせた値 */
-  --stage: #ebebeb; --shadow: 0.8; --floor-raster: 1.07; --floor-finish: 1.0;
+  --stage: #d3d6d9; --shadow: 0.8; --floor-raster: 1.07; --floor-finish: 1.0;
   --surface: #fafafa; --text: #222222; --soft: #eeeeee; --muted: #686868; --accent: #9a0000;
   --border: #e2e2e2; --key-edge: rgb(0 0 0 / .16);
   color-scheme: light;
 }
 .stage[data-bg="black"] {
-  --stage: #222222; --shadow: 0.95; --floor-raster: 1.7; --floor-finish: 1.8;
+  --stage: #222222; --shadow: 0.95; --floor-raster: 1.7; --floor-finish: 1.0;
   --surface: #292929; --text: #e8e8e8; --soft: #363636; --muted: #b5b5b5; --accent: #e87979;
   --border: #3d3d3d; --key-edge: rgb(255 255 255 / .2);
   color-scheme: dark;
@@ -248,12 +248,14 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
             <div class="mod-colors" id="modColors-L" role="group" aria-label="左のモジュールの色"></div>
             <p class="mod-note" data-sensor="L" hidden>センサー側のケース</p>
             <div class="mod-colors" id="modColors-sensorL" data-sensor="L" role="group" aria-label="左のセンサー側のケースの色" hidden></div>
+            <div class="mod-colors" id="board19L" data-ball19="L" role="group" aria-label="左の 19 mm の形" hidden><button type="button" class="switch" role="switch" aria-checked="false">センサー基板 ver1用</button></div>
             <div class="mod-colors" id="modColors-siliconeL" data-silicone="L" role="group" aria-label="左のシリコンキャップ" hidden><button type="button" class="switch" role="switch" aria-checked="false">シリコンキャップ</button></div>
             <label style="margin-top:10px">右 <select id="mod-R"></select></label>
             <p class="mod-note" data-sensor="R" hidden>ボール側のケース</p>
             <div class="mod-colors" id="modColors-R" role="group" aria-label="右のモジュールの色"></div>
             <p class="mod-note" data-sensor="R" hidden>センサー側のケース</p>
             <div class="mod-colors" id="modColors-sensorR" data-sensor="R" role="group" aria-label="右のセンサー側のケースの色" hidden></div>
+            <div class="mod-colors" id="board19R" data-ball19="R" role="group" aria-label="右の 19 mm の形" hidden><button type="button" class="switch" role="switch" aria-checked="false">センサー基板 ver1用</button></div>
             <div class="mod-colors" id="modColors-siliconeR" data-silicone="R" role="group" aria-label="右のシリコンキャップ" hidden><button type="button" class="switch" role="switch" aria-checked="false">シリコンキャップ</button></div>
           </div></div>
       </div>
@@ -350,6 +352,8 @@ const PART = {
 const PRODUCTS = {
   lism: {
     battery: [14.75, 42.25, 10.25, 22.5, 0.5, 1], // 底の透け（THIN）。厚み 0.5 mm
+    // 仕上げのときだけ使う、作り込んだ部品と基板の配線の絵（export_detail.py）。仕上げを初めて使うときに読む
+    detail: { parts: "/LisM/3d-viewer/lism_detail.glb", board: "/LisM/3d-viewer/lism_board.webp" },
     name: "LisM", file: "/LisM/3d-viewer/lism_web.glb", modules: { L: "enc_v", R: "ball14" },
     parts: [PART.keycaps, PART.switches, ["topcover", "MCU カバー", ["topcover"], "LR"], PART.plate, PART.pcb,
       ["power", "電池", ["power"], "LR"], PART.bottom, PART.module, PART.ball],
@@ -370,14 +374,14 @@ const MODULES = [
   ["stick", "4way スティック"], ["key", "キースイッチ"],
   ["ball10", "トラックボール 10 mm"], ["ball12", "トラックボール 12 mm"], ["ball14", "トラックボール 14 mm"],
   ["ball19", "トラックボール 19 mm"],
-  ["ball19v5r", "トラックボール 19 mm Ring（試作）"],
-  ["ball19v5a", "トラックボール 19 mm Hood v1・v2（試作）"],
-  ["ball19v5b", "トラックボール 19 mm Hood v2 only（試作）"],
+  ["ball19v5r", "トラックボール 19 mm Box（ご自身で印刷）"],
 ];
 // モジュールの色：単色の 4 色。左右別々に選べる。選ばなければ、ケースの色に合わせる
 const MODULE_COLORS = [["black", "黒"], ["white", "白"], ["gray", "グレー"], ["light_gray", "ライトグレー"]];
 // 色を選べる所と、その材質。sensor は、トラックボール 10〜14 mm のセンサーの側のケース（ボールの側とは別の部品）
 const COLOR_SPOTS = { L: "web_base_L", R: "web_base_R", sensorL: "web_sensor_L", sensorR: "web_sensor_R" };
+// 19 mm は、センサー基板の版で形が違う（GLB では v2 基板用が ball19v5b、v1 基板用が ball19v5a）。左右別々に切り替える
+const OLD19 = { ball19v5a: true, ball19v5b: false }; // 前の URL の名前 → v1 基板用か
 const WITH_SENSOR = ["ball10", "ball12", "ball14"];
 // 4way スティックは、シリコンキャップを付けた形（GLB では stickcap）に切り替えられる。色は商品と同じ黒・白。左右別々
 const SILICONE = { black: ["黒", "#2b2b2d"], white: ["白", "#e9e8e3"] };
@@ -387,7 +391,7 @@ const LEGEND = { black: "#e4e4df", white: "#2a2a2a" };
 // ---- 描画の準備 ----
 // 埋め込むときは、URL で最初の状態を決められる。例：?product=lism&color=white_copper&cap=white&left=ball14&bg=white
 // product（この製品だけにして切り替えを出さない）・color（PALETTES の名前）・cap（white・black・6 桁の色）・case（float・flat）・
-// left・right（MODULES の名前）・leftColor・rightColor・leftSensorColor・rightSensorColor（MODULE_COLORS の名前。省略するとケースに合わせる）・leftSiliconeColor・rightSiliconeColor（SILICONE の名前。書くとシリコンキャップを付ける）・bg（white・black）・tools（open・closed）
+// left・right（MODULES の名前）・leftColor・rightColor・leftSensorColor・rightSensorColor（MODULE_COLORS の名前。省略するとケースに合わせる）・leftSiliconeColor・rightSiliconeColor（SILICONE の名前。書くとシリコンキャップを付ける）・leftBoard・rightBoard（v1 と書くと、19 mm を v1 基板用の形にする）・bg（white・black）・tools（open・closed）
 const params = new URLSearchParams(location.search);
 const embedded = window.self !== window.top && !window.claude;
 const stage = document.getElementById("stage");
@@ -483,6 +487,32 @@ RectAreaLightUniformsLib.init();
 const SKY = { intensity: 3.3, w: 0.5, h: 0.4, up: 0.55, back: 0.12 };
 const sky = new THREE.RectAreaLight(0xffffff, SKY.intensity, SKY.w, SKY.h);
 scene.add(sky);
+// ---- 仕上げだけの光 ----
+// ビルドガイドの CG と同じ考え方：やわらかい光を 1 つ、見ている人の左横・少し奥に置き、まわりからの光は弱めて、面の差と机の影を出す。
+// 見る向きを変えたら、光もいっしょに回す。at は、見ている向きから見た [右, 上, 手前]（m）
+const KEY = { intensity: 7, w: 0.95, h: 0.7, at: [-1.0, 0.75, -0.1] };
+// 光の強さ [まわり, 大きな光, 真上] に掛ける。黒いケースは暗く沈み、白いケースは白く飛びやすいので、色で変える
+const FINISH_LIGHT = { dark: [0.9, 1.0, 0.8], light: [0.4, 0.75, 0.75] };
+// 分解図は、真上の光が上の段にさえぎられて下の段が沈むので、まわりの光と、段の間に入る手前からの光を主にする
+const FINISH_LIGHT_EXPLODED = { dark: [1.5, 0.8, 0.9], light: [0.75, 0.6, 0.55] };
+let exploded = 0, explodeGoal = 0;
+const finishLights = () => {
+  const c = mats.web_base?.color, k = c ? THREE.MathUtils.smoothstep(0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, 0.1, 0.6) : 0;
+  const set = explodeGoal ? FINISH_LIGHT_EXPLODED : FINISH_LIGHT;
+  const [env, big, top] = set.dark.map((v, i) => THREE.MathUtils.lerp(v, set.light[i], k));
+  return { env: env * (stage.dataset.bg === "black" ? 1.3 : 1), big, top }; // 黒い背景は、床からの照り返しがない分を足す
+};
+const key = new THREE.RectAreaLight(0xffffff, KEY.intensity, KEY.w, KEY.h);
+// 床の中心が key から受ける光の量（面を 12 × 12 に分けて足す）
+const KEY_IRR = (() => {
+  const c = new THREE.Vector3(...KEY.at), z = c.clone().normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+  let sum = 0;
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) {
+    const p = c.clone().addScaledVector(x, ((i + 0.5) / 12 - 0.5) * KEY.w).addScaledVector(y, ((j + 0.5) / 12 - 0.5) * KEY.h), d2 = p.lengthSq(), d = p.normalize();
+    sum += d.y * d.dot(z) / d2;
+  }
+  return KEY.intensity * sum * KEY.w * KEY.h / 144 / Math.PI;
+})();
 
 const camera = new THREE.PerspectiveCamera(24, 16 / 10, 0.005, 10);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -490,7 +520,13 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 0.08;
 controls.maxDistance = 4;
-controls.addEventListener("change", () => { dirty = true; });
+// いちばん近くまで寄ると、controls は計算の端数で「動いた」と言い続ける。本当に動いたときだけ描き直す（仕上げが始まらなくなるため）
+const seen = { at: new THREE.Vector3(Infinity, 0, 0), to: new THREE.Quaternion() };
+controls.addEventListener("change", () => {
+  if (camera.position.distanceToSquared(seen.at) < 1e-14 && 1 - Math.abs(camera.quaternion.dot(seen.to)) < 1e-12) return;
+  seen.at.copy(camera.position); seen.to.copy(camera.quaternion);
+  dirty = true;
+});
 
 // 後処理：隙間の陰（GTAO）→ 色調（OutputPass）。縁のギザギザは MSAA で消す
 const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -580,8 +616,11 @@ const darkMq = matchMedia("(prefers-color-scheme: dark)");
 const floorMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), floorMat);
 // 仕上げ用の床とスイッチの筐体（仕上げは別の場面に写して描くので、材質を分けておける）
-const floorFinishMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+const floorFinishMat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 0, specularIntensity: 0 }); // てかりなし（光を強めても、床は撮影台の色のまま）
 const glassFinishMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transmission: 1, ior: 1.5, thickness: 0.001 });
+// 樹脂の映り込みの強さ。同じ光でも、仕上げは速い描き方より斜めの面が強くてかるので、弱めてそろえる
+const MATTE = 0.8;
+const keycapFinishMat = new THREE.MeshPhysicalMaterial({ roughness: 0.6, metalness: 0, specularIntensity: MATTE });
 let glassMat = null, modelRoot = null;
 floor.renderOrder = -2;
 // 離れるほど透けて背景に溶ける（低い角度から見たときに、床の端が水平線のように見えないように）
@@ -604,6 +643,15 @@ function pageIsDark() {
 }
 function setBackground(name) { bgChoice = name; applyStage(); }
 bgButtons.forEach(b => b.addEventListener("click", () => setBackground(b.dataset.bgSet)));
+function aimKey(light) {
+  const above = floor.visible;
+  light.intensity = KEY.intensity * finishLights().big * (above ? 1 : 0.35); // 裏は平らで、光をまともに受けて白く飛ぶので弱める
+  camera.updateMatrixWorld();
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize(), front = right.clone().cross(camera.up);
+  light.position.copy(floor.position).addScaledVector(right, KEY.at[0]).addScaledVector(front, KEY.at[2]);
+  light.position.y += above ? KEY.at[1] : -KEY.at[1];
+  light.lookAt(floor.position);
+}
 function applyStage() {
   const bg = bgChoice || (pageIsDark() ? "black" : "white");
   stage.dataset.bg = bg;
@@ -611,11 +659,12 @@ function applyStage() {
   const cs = getComputedStyle(stage);
   const target = untoned(cs.getPropertyValue("--stage").trim());
   scene.background = target;
+  const L = finishLights();
   const skyIrr = SKY.intensity * (SKY.w * SKY.h) / (Math.PI * SKY.up * SKY.up + SKY.w * SKY.h);
   const share = parseFloat(cs.getPropertyValue("--shadow")) || 0.8; // 光を受ける分の割合（影の濃さ）
   for (const mode of ["raster", "finish"]) {
     const gain = parseFloat(cs.getPropertyValue(mode === "raster" ? "--floor-raster" : "--floor-finish")) || 1;
-    const lit = (ENV_IRRADIANCE * ENV_INTENSITY + skyIrr) * gain;
+    const lit = (mode === "raster" ? ENV_IRRADIANCE * ENV_INTENSITY + skyIrr : ENV_IRRADIANCE * ENV_INTENSITY * L.env + skyIrr * L.top + KEY_IRR * L.big) * gain;
     const k = Math.max(target.r, target.g, target.b) || 1;
     const a = Math.min(0.95, share * k / lit);
     const color = new THREE.Color(a * target.r / k, a * target.g / k, a * target.b / k);
@@ -766,9 +815,10 @@ function shareMaterials(root) {
       if (name === "web_base") thinShader(m);
       // スイッチの透明な筐体
       if (name === "switch_glass") {
-        m.transparent = true; m.opacity = 0.2; m.depthWrite = false;
-        m.color.set("#e8edf0"); m.roughness = 0.05; m.metalness = 0;
-        m.envMapIntensity = 0.7;
+        // 面が何枚も重なるので、1 枚ごとはごく薄くする（濃いと、重なって白い塊に見える）
+        m.transparent = true; m.opacity = 0.07; m.depthWrite = false; m.side = THREE.FrontSide;
+        m.color.set("#aeb6bb"); m.roughness = 0.12; m.metalness = 0;
+        m.envMapIntensity = 0.55;
         glassMat = m;
       }
     }
@@ -797,16 +847,16 @@ async function getProduct(id) {
   }).catch(err => { delete productRoots[id]; throw err; });
 }
 async function loadModules() {
-  // v5b_web は、試作の 19 mm：Ring（v5r）・Hood v1・v2（v5a）・Hood v2 only（v5b）
-  const [root, trial] = (await Promise.all([loadModel("/LisM/3d-viewer/modules_web.glb", false), loadModel("/LisM/3d-viewer/v5b_web.glb", false)])).map(gltf => gltf.scene);
-  root.add(trial);
+  // v5b_web は 19 mm：v2 基板用（v5b）・v1 基板用（v5a）・Box（v5r）
+  const [root, ball19] = (await Promise.all([loadModel("/LisM/3d-viewer/modules_web.glb", false), loadModel("/LisM/3d-viewer/v5b_web.glb", false)])).map(gltf => gltf.scene);
+  root.add(ball19);
   shareMaterials(root);
   const list = findGroups(root);
   for (const g of [...list]) {
     const [id, side = "L"] = g.userData.module.split(/_(?=[LR]$)/); // 19 mm だけ左右で形が違う
     g.userData.module = id;
     g.userData.side = side;
-    // 試作の 19 mm は、製品によって形が違うので、製品に合う方だけを出す
+    // 19 mm は、製品によって形が違うので、製品に合う方だけを出す
     if (id.startsWith("ball19v5")) Object.assign(g.userData, { module: id.replace(/pro$/, ""), product: id.endsWith("pro") ? "pro" : "lism" });
     if (id.startsWith("ball19")) continue;
     // 右の差し込み口のぶん。形は同じで、置く場所だけ違う
@@ -844,8 +894,10 @@ async function setProduct(id) {
   if (product) modelRoot.remove(await getProduct(product));
   product = id;
   modelRoot.add(root);
+  quickRoot.clear(); quickPairs = [];
   const own = productGroups[id] ??= findGroups(root);
   groups = [...own, ...moduleGroups];
+  showDetail();
   legends = [];
   root.traverse(o => { if (o.isMesh && o.material.name === "web_legend") legends.push(o); });
   topLayer = Math.max(...own.map(g => g.userData.layer));
@@ -879,7 +931,7 @@ async function setProduct(id) {
     controls.target.add(focus().sub(f0));
     camera.position.copy(controls.target).add(arm);
   }
-  if (ptReady) buildFinishScene();
+  if (printed) buildFinishScene();
   if (first) setView("home", false);
   if (!fixedProduct) try { history.replaceState(null, "", "#" + id); } catch { /* 埋め込み先によっては変えられない */ }
   status.hidden = true;
@@ -926,6 +978,7 @@ function setPalette(id) {
   palette = id;
   applyModuleColors();
   applyCap();
+  applyStage(); // 光の強さが、ケースの色で変わる
   for (const b of palRow.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false");
 }
 for (const [id, name, base, accent] of PALETTES) {
@@ -945,6 +998,7 @@ const moduleColor = { L: toModuleColor(params.get("leftColor")), R: toModuleColo
 const toSilicone = v => SILICONE[v] ? v : "black";
 const siliconeColor = { L: toSilicone(params.get("leftSiliconeColor")), R: toSilicone(params.get("rightSiliconeColor")) };
 const siliconeOn = { L: params.has("leftSiliconeColor"), R: params.has("rightSiliconeColor") };
+const board1 = { L: params.get("leftBoard") === "v1" || !!OLD19[params.get("left")], R: params.get("rightBoard") === "v1" || !!OLD19[params.get("right")] };
 function applyModuleColors() {
   for (const [spot, name] of Object.entries(COLOR_SPOTS)) {
     const key = moduleColor[spot] || PALETTES.find(x => x[0] === palette)[2];
@@ -954,6 +1008,7 @@ function applyModuleColors() {
   }
   for (const side of "LR") {
     mats["web_silicone_" + side]?.color.set(SILICONE[siliconeColor[side]][1]);
+    document.getElementById("board19" + side).firstElementChild.setAttribute("aria-checked", board1[side] ? "true" : "false");
     const [toggle, ...dots] = document.getElementById("modColors-silicone" + side).children;
     toggle.setAttribute("aria-checked", siliconeOn[side] ? "true" : "false");
     for (const b of dots) { b.disabled = !siliconeOn[side]; b.setAttribute("aria-pressed", siliconeOn[side] && b.dataset.color === siliconeColor[side] ? "true" : "false"); }
@@ -977,6 +1032,11 @@ for (const side of "LR") for (const [id, [name, hex]] of Object.entries(SILICONE
 }
 for (const side of "LR") document.getElementById("modColors-silicone" + side).firstElementChild.addEventListener("click", () => {
   siliconeOn[side] = !siliconeOn[side];
+  applyModuleColors();
+  refreshVisible();
+});
+for (const side of "LR") document.getElementById("board19" + side).firstElementChild.addEventListener("click", () => {
+  board1[side] = !board1[side];
   applyModuleColors();
   refreshVisible();
 });
@@ -1057,7 +1117,7 @@ function buildParts(parts) {
   }
 }
 // その側に付いているか。モジュールとボールは、選んでいるものによる
-const shownModule = side => moduleChoice[side] === "stick" && siliconeOn[side] ? "stickcap" : moduleChoice[side];
+const shownModule = side => moduleChoice[side] === "stick" && siliconeOn[side] ? "stickcap" : moduleChoice[side] === "ball19" ? (board1[side] ? "ball19v5a" : "ball19v5b") : moduleChoice[side];
 const hasPart = (id, side) => id === "module" ? !!moduleChoice[side] : id === "ball" ? moduleChoice[side].startsWith("ball") : true;
 // 左右とも出ていれば true、片方だけなら mixed。付いていないモジュールは数えない
 function partState(id) {
@@ -1093,13 +1153,15 @@ function refreshVisible() {
 // ---- モジュール（左右の差し込み口に、1 つずつ付ける） ----
 let moduleChoice = { L: "", R: "" };
 const askedModules = {};
-for (const [side, key] of [["L", "left"], ["R", "right"]]) if (MODULES.some(m => m[0] === params.get(key))) askedModules[side] = params.get(key);
+const toModule = v => v in OLD19 ? "ball19" : MODULES.some(m => m[0] === v) ? v : null;
+for (const [side, key] of [["L", "left"], ["R", "right"]]) if (toModule(params.get(key)) !== null) askedModules[side] = toModule(params.get(key));
 function setModule(side, id) {
   moduleChoice[side] = id;
   document.getElementById("mod-" + side).value = id;
   for (const b of document.getElementById("modColors-" + side).children) b.disabled = !id;
   for (const e of document.querySelectorAll(`[data-sensor="${side}"]`)) e.hidden = !WITH_SENSOR.includes(id);
   for (const e of document.querySelectorAll(`[data-silicone="${side}"]`)) e.hidden = id !== "stick";
+  for (const e of document.querySelectorAll(`[data-ball19="${side}"]`)) e.hidden = id !== "ball19";
   refreshVisible();
 }
 for (const side of "LR") {
@@ -1146,7 +1208,6 @@ document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click"
 
 // ---- 分解図と、左右の間隔 ----
 const explodeBtn = document.getElementById("explode");
-let exploded = 0, explodeGoal = 0;
 const CAD_GAP = 4;   // CAD のままの左右の間隔（mm）
 let topLayer = 7;    // いちばん上（キーキャップ）の層。製品で決まる
 let gapMm = 30, stepMm = 16; // 左右の間隔と、分解図で層ごとに浮かせる高さ
@@ -1297,7 +1358,7 @@ document.addEventListener("fullscreenchange", () => {
 
 // ---- ページが新しい版に替わったときに、選んだ内容を引き継ぐ ----
 var loaded, savedState;
-const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, moduleColor, siliconeColor, siliconeOn, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
+const snapshot = () => ({ finish: finishOn, product: productWanted, modules: moduleChoice, moduleColor, siliconeColor, siliconeOn, board1, palette: paletteAuto ? null : palette, capChoice, caseName, bgChoice, gapMm, stepMm, legend: legendBtn.getAttribute("aria-checked") === "true",
   hidden: [...hiddenParts].filter(k => !(moduleAutoHidden && k.startsWith("module:"))) });
 function restore(d) {
   if (PALETTES.some(x => x[0] === d.palette)) { paletteAuto = false; setPalette(d.palette); }
@@ -1309,8 +1370,8 @@ function restore(d) {
   if (d.legend === false) setLegend(false);
   if (d.finish) { finishOn = true; updateFinishButton(); }
   for (const k of d.hidden || []) hiddenParts.add(k);
-  for (const side of "LR") { siliconeColor[side] = toSilicone(d.siliconeColor?.[side]); siliconeOn[side] = !!d.siliconeOn?.[side]; }
-  for (const side of "LR") if (MODULES.some(m => m[0] === d.modules?.[side])) setModule(side, d.modules[side]);
+  for (const side of "LR") { siliconeColor[side] = toSilicone(d.siliconeColor?.[side]); siliconeOn[side] = !!d.siliconeOn?.[side]; board1[side] = d.board1 ? !!d.board1[side] : !!OLD19[d.modules?.[side]]; }
+  for (const side of "LR") if (toModule(d.modules?.[side] ?? null) !== null) setModule(side, toModule(d.modules[side]));
   for (const spot of Object.keys(COLOR_SPOTS)) moduleColor[spot] = toModuleColor(d.moduleColor?.[spot]);
   applyModuleColors();
   if (d.caseName) setCase(d.caseName);
@@ -1352,9 +1413,10 @@ renderer.setAnimationLoop(() => {
     exploded += Math.sign(explodeGoal - exploded) * (reduce ? 1 : 0.04);
     exploded = Math.min(1, Math.max(0, exploded));
     layout();
+    if (exploded === explodeGoal) applyStage(); // 仕上げの光を、分解図用と切り替える
     if (exploded === 0 && moduleAutoHidden) { hiddenParts.delete("module:L"); hiddenParts.delete("module:R"); moduleAutoHidden = false; refreshVisible(); }
   }
-  if (controls.update()) dirty = true;
+  controls.update(); // 動いたら change で dirty になる
   // 動いている間は、速い描き方で描く
   if (dirty) {
     // 下から見るときは床を外す（床が光をさえぎって、裏が真っ黒になる）
@@ -1363,11 +1425,13 @@ renderer.setAnimationLoop(() => {
       floor.visible = above;
       if (envs) scene.environment = above ? envs.above : envs.under;
       envStale = true;
+      if (ptReady) sceneStale = true; // 仕上げの光の置き場所も変わる
     }
     dirty = false;
     camStale = true;
     idleSince = performance.now();
     watchSpeed(idleSince);
+    syncQuick();
     contact.update();
     composer.render();
     hideFinish();
@@ -1381,10 +1445,10 @@ renderer.setAnimationLoop(() => {
 
 // ---- 止まったら仕上げる（three-gpu-pathtracer の WebGPU 版） ----
 // 速い描き方（WebGL）の上に、WebGPU の絵を重ねる。WebGPU のないブラウザは速い描き方だけ
-const MAX_SAMPLES = matchMedia("(pointer: coarse)").matches ? 128 : 512;
+const MAX_SAMPLES = 64, SMOOTH = 3; // 計算の回数と、残ったざらつきのならし方の強さ
 let idleSince = 0, finishOn = false, finishAvailable = "navigator" in window && !!navigator.gpu;
 let pt = null, gpuRenderer = null, gpuCanvas = null, ptScene = null, pairs = [];
-let ptInit = null, ptReady = false, building = false, samplesNow = 0;
+let ptInit = null, ptReady = false, building = false, samplesNow = 0, smoothedAt = 0;
 const finishBtn = document.getElementById("finish");
 const finishState = document.getElementById("finishState");
 function updateFinishButton() {
@@ -1395,12 +1459,13 @@ updateFinishButton();
 finishBtn.addEventListener("click", () => {
   finishOn = !finishOn;
   updateFinishButton();
+  showDetail();
   invalidate();
 });
 function showFinish(text) { finishState.textContent = text || ""; }
 function hideFinish() {
   if (gpuCanvas) gpuCanvas.classList.remove("show");
-  samplesNow = 0;
+  samplesNow = smoothedAt = 0;
   showFinish("");
 }
 function resizeFinish() {
@@ -1416,6 +1481,12 @@ async function initFinish() {
   gpuRenderer = new GPU.WebGPURenderer({ antialias: false, trackTimestamp: true });
   await gpuRenderer.init();
   if (!gpuRenderer.backend.isWebGPUBackend) throw new Error("WebGPU が使えない");
+  // 途中で GPU が落ちたら、仕上げをやめて速い描き方に戻す
+  gpuRenderer.onDeviceLost = info => {
+    console.warn("仕上げを止めました:", info?.message);
+    finishAvailable = false;
+    updateFinishButton(); hideFinish(); showDetail();
+  };
   gpuRenderer.toneMapping = GPU.NeutralToneMapping;
   gpuCanvas = gpuRenderer.domElement;
   gpuCanvas.classList.add("finish");
@@ -1433,11 +1504,245 @@ async function initFinish() {
   pt.fadeDuration = 0;
   pt.targetFrameTime = 33; // 止まっている間は 30 コマ／秒で十分。そのぶん 1 コマで多く計算する
   pt.useMegakernel(true);  // このモデルでは、こちらが速かった
-  pt.addEventListener("progress", e => { if (e.samples) samplesNow = e.samples.min; });
 
-  printed = makePrinted(GPU, await import("three/tsl"));
-  buildFinishScene();
-  ptReady = true;
+  const T = await import("three/tsl");
+  printed = makePrinted(GPU, T);
+  floorNode = makeFloor(GPU, T);
+  makeDetail = detailMaterials(GPU, T);
+  pt.setDenoiser(smoother = makeSmoother(GPU));
+  await buildFinishScene();
+}
+// ---- 仕上げのざらつきをならす ----
+// 光の計算が少ないうちは、光にざらつきが残る。いちど部品の色で割って「光だけ」にしてから、面の向きと色が近い所どうしでならし、
+// 最後に色を掛け戻す。色で割ってあるので、印字や配線はぼけない。向きが違う所は混ぜないので、輪郭や積層痕も残る
+let smoother = null;
+const SMOOTH_STEPS = [1, 2, 4, 8]; // ならす間隔（画素）。だんだん広げる
+function makeSmoother(GPU) {
+  const code = /* wgsl */`
+struct P { step: i32, mode: i32, sigma: f32, pad: f32 };
+@group(0) @binding(0) var<uniform> u: P;
+@group(0) @binding(1) var src: texture_2d<f32>;
+@group(0) @binding(2) var aux: texture_2d_array<u32>;
+@group(0) @binding(3) var dst: texture_storage_2d<rgba16float, write>;
+struct G { albedo: vec3f, normal: vec3f };
+fn guide(q: vec2i) -> G { // three-gpu-pathtracer の auxiliary.wgsl.js と同じ並び
+  let a = unpack2x16float(textureLoad(aux, q, 0, 0).r); let b = unpack2x16float(textureLoad(aux, q, 1, 0).r);
+  return G(vec3f(a, b.x), vec3f(unpack2x16float(textureLoad(aux, q, 2, 0).r), b.y) * 2.0 - 1.0);
+}
+fn near(a: G, b: G) -> f32 { let n = a.normal - b.normal; let c = a.albedo - b.albedo; return exp(-dot(n, n) * 60.0 - dot(c, c) * 120.0); }
+fn lum(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let size = vec2i(textureDimensions(dst)); let p = vec2i(id.xy);
+  if (any(p >= size)) { return; }
+  let g = guide(p); var c = textureLoad(src, p, 0);
+  if (u.mode == 0) { // 飛び抜けて明るい点を、まわりの明るさまで抑えてから、色で割る
+    var top = 0.0;
+    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
+      if (x == 0 && y == 0) { continue; }
+      top = max(top, lum(textureLoad(src, clamp(p + vec2i(x, y), vec2i(0), size - 1), 0).rgb));
+    } }
+    let l = lum(c.rgb);
+    if (l > top) { c = vec4f(c.rgb * (top / l), c.a); }
+    // 近い所の明るさの平均も入れておく（a）。次からの見比べは、1 点の値ではなく平均どうしで行う（粒に惑わされない）
+    var mean = 0.0; var n = 0.0;
+    for (var y = -2; y <= 2; y++) { for (var x = -2; x <= 2; x++) {
+      let q = clamp(p + vec2i(x, y), vec2i(0), size - 1); let h = guide(q);
+      let w = near(g, h); mean += min(lum(textureLoad(src, q, 0).rgb / (h.albedo + 0.04)), 20.0) * w; n += w;
+    } }
+    textureStore(dst, p, vec4f(c.rgb / (g.albedo + 0.04), mean / n)); return;
+  }
+  if (u.mode == 2) { textureStore(dst, p, vec4f(c.rgb * (g.albedo + 0.04), 1.0)); return; }
+  let l = c.a; var sum = vec4f(0.0); var all = 0.0;
+  for (var y = -2; y <= 2; y++) { for (var x = -2; x <= 2; x++) {
+    let q = p + vec2i(x, y) * u.step;
+    if (any(q < vec2i(0)) || any(q >= size)) { continue; }
+    let s = textureLoad(src, q, 0);
+    let dl = (s.a - l) / (u.sigma * (0.5 * (l + s.a) + 0.03));
+    let w = exp(-0.3 * f32(x * x + y * y) - dl * dl) * near(g, guide(q));
+    sum += s * w; all += w;
+  } }
+  textureStore(dst, p, sum / all);
+}`;
+  let device, pipeline, uniforms = [], work = [], result = null;
+  return Object.assign(new THREE.EventDispatcher(), {
+    useAuxiliaryBuffers: true, running: false, complete: false, texture: null,
+    init(r) {
+      device = r.backend.device;
+      pipeline = device.createComputePipeline({ layout: "auto", compute: { module: device.createShaderModule({ code }), entryPoint: "main" } });
+      uniforms = Array.from({ length: SMOOTH_STEPS.length + 2 }, () => device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
+    },
+    reset() { this.texture = null; this.complete = false; },
+    // 計算が終わったあとに、ライブラリから呼ばれる
+    update(color, aux) { this.run(color, aux, MAX_SAMPLES); this.complete = true; return this.texture; },
+    run(color, aux, samples) {
+      const { backend } = gpuRenderer, { width, height } = color;
+      if (!result || result.image.width !== width || result.image.height !== height) {
+        work.forEach(t => t.destroy()); result?.dispose();
+        work = [0, 1].map(() => device.createTexture({ size: [width, height], format: "rgba16float", usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING }));
+        result = new GPU.ExternalTexture(work[1]);
+        result.image = { width, height };
+      }
+      gpuRenderer.initTexture(color);
+      const encoder = device.createCommandEncoder(), guide = backend.get(aux).texture.createView({ dimension: "2d-array" });
+      // 0：色で割る → 1：ならす（間隔を広げながら） → 2：色を掛け戻す
+      const passes = [[0, 1], ...SMOOTH_STEPS.map(s => [1, s]), [2, 1]];
+      let from = backend.get(color).texture;
+      passes.forEach(([mode, step], i) => {
+        const to = work[(passes.length - i) % 2];
+        const data = new ArrayBuffer(16);
+        new Int32Array(data, 0, 2).set([step, mode]);
+        new Float32Array(data, 8, 1)[0] = SMOOTH / Math.sqrt(samples) / Math.pow(step, 0.25);
+        device.queue.writeBuffer(uniforms[i], 0, data);
+        const pass = encoder.beginComputePass();
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+          { binding: 0, resource: { buffer: uniforms[i] } }, { binding: 1, resource: from.createView() }, { binding: 2, resource: guide }, { binding: 3, resource: to.createView() }] }));
+        pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8));
+        pass.end();
+        from = to;
+      });
+      device.queue.submit([encoder.finish()]);
+      this.texture = result;
+    },
+  });
+}
+// ---- 仕上げだけの、作り込んだ部品（XIAO・電池・コネクタ・基板）。形と絵は export_detail.py、作り方はビルドガイドの real.py と同じ ----
+const details = {};
+let makeDetail = null;
+function getDetail(id) {
+  const d = PRODUCTS[id].detail;
+  if (!d) return Promise.resolve(null);
+  return details[id] ??= Promise.all([loadModel(d.parts, false), fetch(d.board).then(res => readBytes(d.board, res))]).then(async ([gltf, bytes]) => {
+    const map = await boardMap(bytes), list = findGroups(gltf.scene);
+    const quick = list.map(g => g.clone()); // 動かしている間（WebGL）の分。形は共有して、材質だけ替える
+    quickMaterials(quick, map);
+    makeDetail(gltf.scene, map);
+    list.forEach((g, i) => { g.userData.quick = quick[i]; });
+    return list;
+  }).catch(err => { delete details[id]; console.warn("作り込んだ部品を読み込めません:", err); return null; }); // 読めなくても、今までの部品で仕上げる
+}
+// 基板の絵（縦横 2 枚ずつ並べた 1 枚）を、4 枚重ねの画像にする：左の表・裏、右の表・裏。赤：銅箔、緑：レジストの開口、青：白い印字。
+// 普通の画像（Texture）のまま使うと、仕上げのライブラリが別の大きな画像に詰め直し、計算が 10 倍以上遅くなる
+async function boardMap(bytes) {
+  const image = await createImageBitmap(new Blob([bytes], { type: "image/webp" }), { colorSpaceConversion: "none" });
+  const w = image.width / 2, h = image.height / 2, data = new Uint8Array(w * h * 4 * 4);
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  c.width = w; c.height = h;
+  for (let k = 0; k < 4; k++) {
+    g.drawImage(image, -(k % 2) * w, k < 2 ? -h : 0); // 左は下の段
+    data.set(g.getImageData(0, 0, w, h).data, k * w * h * 4);
+  }
+  const map = new THREE.DataArrayTexture(data, w, h, 4);
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+// 動かしている間の材質。基板は、仕上げ（boardMaterial）と同じ絵・同じ色を使う
+function quickMaterials(list, map) {
+  const tex = map.clone(); // 遠くでちらつかないように、縮めた絵も作る
+  tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
+  const board = new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0 });
+  board.onBeforeCompile = sh => {
+    sh.uniforms.boardMap = { value: tex };
+    sh.vertexShader = "varying vec3 vMm; varying vec3 vUp;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMm = position * 1000.0; vUp = normal;");
+    const c = hex => { const k = new THREE.Color(hex); return `vec3(${[k.r, k.g, k.b].map(v => v.toFixed(5)).join(", ")})`; };
+    sh.fragmentShader = `varying vec3 vMm; varying vec3 vUp; uniform mediump sampler2DArray boardMap;\n` + sh.fragmentShader
+      .replace("#include <color_fragment>", `#include <color_fragment>
+  float bRight = step(0.0, vMm.x), bEdge = step(abs(vUp.y), 0.6);
+  vec3 bUv = vec3((vMm.x + (1.0 - bRight) * 108.0 - bRight * 5.0 + 2.0) / 107.0, (vMm.z + 71.0) / 73.0, bRight * 2.0 + step(vUp.y, 0.0));
+  vec3 b = texture(boardMap, bUv).rgb;
+  float copper = smoothstep(0.38, 0.62, b.r), open = smoothstep(0.38, 0.62, b.g), pad = copper * open * (1.0 - bEdge);
+  vec3 skin = mix(${c("#121713")}, ${c("#26322c")}, copper) * vec3(0.92, 0.82, 0.88);
+  diffuseColor.rgb = mix(mix(mix(skin, ${c("#6f7263")}, max(open, bEdge)), ${c("#d2cfc6")}, pad), ${c("#dcdcd6")}, smoothstep(0.24, 0.46, b.b) * (1.0 - bEdge));`)
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness + bEdge * 0.4 - pad * 0.12;")
+      .replace("#include <metalnessmap_fragment>", "float metalnessFactor = pad;");
+  };
+  // テープは、下の部品の色に掛ける
+  const film = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.6, 0.05), blending: THREE.MultiplyBlending, premultipliedAlpha: true, transparent: true, toneMapped: false, depthWrite: false });
+  for (const g of list) g.traverse(o => { if (o.isMesh) o.material = { d_board: board, d_kapton: film }[o.material.name] || o.material; });
+}
+// 「止まったら仕上げる」がオンの間は、動かしているときも作り込んだ部品を出す（オフに戻すと、もとの部品）
+const quickRoot = new THREE.Group();
+let quickPairs = [];
+scene.add(quickRoot);
+function buildQuick(detail) {
+  quickRoot.clear();
+  quickPairs = (detail || []).map(g => {
+    const from = swapOf(g), box = new THREE.Group(), part = g.userData.quick;
+    part.position.copy(g.position).sub(new THREE.Vector3(from.userData.baseX, from.userData.baseY, from.position.z));
+    box.add(part); quickRoot.add(box);
+    return [from, box];
+  });
+  showDetail();
+}
+const swapOf = g => groups.find(o => o.userData.swap && o.userData.group === g.userData.group && o.userData.side === g.userData.side);
+function showDetail() {
+  const on = quickRoot.visible = finishOn && finishAvailable && quickPairs.length > 0;
+  // もとの部品は、表示の印（visible）を変えずに、カメラに映らない層へ移す
+  for (const g of groups) if (g.userData.swap) g.traverse(o => o.layers.set(on ? 1 : 0));
+  contact.invalidate();
+  invalidate();
+}
+function syncQuick() { for (const [from, box] of quickPairs) { box.visible = from.visible; box.position.copy(from.position); } }
+function detailMaterials(GPU, T) {
+  const { float, vec2, vec3, vec4, mix, positionLocal, normalLocal, normalView, cameraViewMatrix, cameraWorldMatrix, mx_noise_float, mx_noise_vec3, texture, attribute, uv, metalness } = T;
+  const rgb = hex => { const c = new THREE.Color(hex); return vec3(c.r, c.g, c.b); };
+  const mm = positionLocal.mul(1000);
+  // 面の向きを、傾き g の分だけ変える（g は部品の向き。部品は回さないので、そのまま世界の向き）
+  const bend = g => { const n = normalView.transformDirection(cameraWorldMatrix).toVar(); return n.sub(g.sub(n.mul(g.dot(n)))).normalize().transformDirection(cameraViewMatrix); };
+  // [つやのむら, 傾き, 細かさ（1 mm あたり。負なら筋）]
+  const LOOK = {
+    d_foil: [0.05, 0.05, 0.5], d_lid: [0.05, 0.028, 0.45], d_usb: [0.05, 0.05, -0.5],
+    d_plated: [0.05, 0.06, 0.9], d_solder: [0.04, 0.05, 1.2], d_terminal: [0.04, 0.05, 1.2],
+  };
+  function boardMaterial(map) {
+    const m = new GPU.MeshStandardNodeMaterial();
+    const right = mm.x.greaterThan(0).select(1, 0), up = normalLocal.y, back = up.lessThan(0).select(1, 0);
+    const page = right.mul(2).add(back).toInt().toVar(); // 絵は、外形より 2 mm 外から（107 × 73 mm）。上が奥
+    const at = (dx, dz) => texture(map, vec2(mm.x.add(dx).add(right.oneMinus().mul(108)).sub(right.mul(5)).add(2).div(107), mm.z.add(dz).add(71).div(73))).depth(page).level(0);
+    const c = at(0, 0).toVar(), copper = c.r.smoothstep(0.38, 0.62).toVar(), open = c.g.smoothstep(0.38, 0.62).toVar();
+    const edge = up.abs().lessThan(0.6).select(1, 0).toVar(), pad = copper.mul(open).mul(edge.oneMinus()).toVar();
+    const fr4 = rgb("#6f7263");
+    const skin = mix(rgb("#121713"), rgb("#26322c"), copper).mul(vec3(0.92, 0.82, 0.88)); // 実物の、緑っぽさのある黒
+    m.colorNode = vec4(mix(mix(mix(skin, fr4, open.max(edge)), rgb("#d2cfc6"), pad), rgb("#dcdcd6"), c.b.smoothstep(0.24, 0.46).mul(edge.oneMinus())), 1);
+    m.metalnessNode = pad;
+    const grain = mx_noise_float(mm.mul(0.6));
+    m.roughnessNode = float(0.38).add(grain.mul(0.08)).add(edge.mul(0.4)).sub(metalness.mul(0.12)); // metalness は、上で計算した値
+    // 配線の上は、わずかに盛り上がる（0.035 mm）
+    const e = 0.12, k = 0.035 / e;
+    m.normalNode = bend(vec3(at(e, 0).r.sub(c.r), 0, at(0, e).r.sub(c.r)).mul(edge.oneMinus().mul(k)));
+    return m;
+  }
+  // ほかの部品は、材質を 1 つにまとめる（質感の計算が違う材質は、数が増えるほど仕上げが遅くなる）。
+  // 色・金属・つや・むら・傾き・細かさは、点ごとの値（color・uv・uv1）に入れておく
+  const one = new GPU.MeshPhysicalNodeMaterial();
+  {
+    const c = attribute("color", "vec4"), a = uv(0), b = uv(1);
+    const p = mm.mul(vec3(b.y, b.y, b.y.lessThan(0).select(-0.1, 1).mul(b.y).abs())); // 細かさが負なら、奥行きの向きに伸びた筋
+    one.colorNode = vec4(c.rgb, 1);
+    one.metalnessNode = c.a;
+    one.roughnessNode = a.x.add(mx_noise_float(p.mul(1.7)).mul(a.y));
+    one.normalNode = bend(mx_noise_vec3(p).mul(b.x));
+  }
+  // 黄色い耐熱テープ：下の部品が透けて、しわだけが光る
+  const film = new GPU.MeshPhysicalNodeMaterial({ color: new THREE.Color(1.0, 0.72, 0.09), transmission: 1, thickness: 0, ior: 1.5, roughness: 0.12, side: THREE.DoubleSide });
+  film.normalNode = bend(mx_noise_vec3(mm.mul(0.55)).mul(0.16));
+  return (root, map) => {
+    const board = boardMaterial(map);
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const src = o.material;
+      if (src.name === "d_board" || src.name === "d_kapton") { o.material = src.name === "d_board" ? board : film; return; }
+      o.material = one;
+      const g = o.geometry, n = g.attributes.position.count;
+      if (g.attributes.uv1) return; // 左右で同じ形を使っている
+      const [mura, tilt, fine] = LOOK[src.name] || (src.metalness > 0.5 ? [0.05, 0.04, 0.8] : [0.1, 0.03, 1.1]);
+      const fill = (name, v) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n * v.length).map((_, i) => v[i % v.length]), v.length));
+      fill("color", [src.color.r, src.color.g, src.color.b, src.metalness]);
+      fill("uv", [src.roughness, mura]);
+      fill("uv1", [tilt, fine]);
+    });
+  };
 }
 // 3D プリントの表面（仕上げだけ）。商品画像（lism_pro_scene.py の add_surface）と同じ式で、位置から光の当たり方を変える。
 //   側面：積層痕（本体 0.2 mm、モジュール 0.1 mm）。層ごとに膨らみの強さがばらつく。上を向いた面ほど弱い。
@@ -1447,6 +1752,17 @@ async function initFinish() {
 //         あわせて、45° に並ぶ印刷の筋（BED_LINE の [間隔, 傾き, 濃淡]）と、薄い所の透け（THIN）
 //   アクセントの天面：外形に沿った、ノズルの幅ごとの線（ほかの天面はアイロンでなめらか）
 const LAYER_H = 0.0002, PEI = [[1300, 0.22, 0.6], [4200, 0.3, 0.4]], PEI_SHADE = 0.4, BED_LINE = [0.00045, 0.1, 0.05], TOP_PITCH = 0.0004, PRINT_DEPTH = 0.000042 * 0.65; // 深さは商品画像の 65%（同じにすると、黒で荒れて見える）
+// 仕上げの床：離れるほど、光を受ける分を減らして撮影台の色にする（透けさせると、計算の粒が残る）。色は floorFinishMat から写す
+let floorNode = null;
+function makeFloor(GPU, T) {
+  const { uniform, positionLocal, float, mix, vec4 } = T;
+  const m = new GPU.MeshPhysicalNodeMaterial({ roughness: 1, metalness: 0, specularIntensity: 0 });
+  const u = m.userData.u = { color: uniform(new THREE.Color()), glow: uniform(new THREE.Color()), stage: uniform(new THREE.Color()) };
+  const fade = float(1).sub(positionLocal.xz.length().div(2).smoothstep(0.08, 0.34)).toVar();
+  m.colorNode = vec4(u.color.mul(fade), 1);
+  m.emissiveNode = mix(u.stage, u.glow, fade);
+  return m;
+}
 let printed = null; // { web_base, web_accent, COLOR_SPOTS の材質 }
 function makePrinted(GPU, T) {
   const { float, vec3, positionWorld, normalView, cameraViewMatrix, cameraWorldMatrix, uv, mx_noise_vec3, uniform, vec4 } = T;
@@ -1468,7 +1784,7 @@ function makePrinted(GPU, T) {
     const slope = f.sin().negate().mul(vary).mul(side).mul(PRINT_DEPTH * Math.PI / LAYER_H);
     // 傾きは積層の高さによらず同じ（薄い層は、山も低い）
     let grad = up.mul(slope);
-    const m = new GPU.MeshStandardNodeMaterial();
+    const m = new GPU.MeshPhysicalNodeMaterial({ specularIntensity: lines ? 1 : MATTE });
     if (!lines) {
       let shade = float(0);
       const bed = nUp.lessThan(-0.95).and(uv(0).y.lessThan(0.5)).select(1, 0);
@@ -1510,6 +1826,9 @@ function makePrinted(GPU, T) {
 }
 // 色とつやは、速い描き方の材質に合わせる
 function syncPrinted() {
+  keycapFinishMat.color.copy(mats.web_keycap.color);
+  const u = floorNode.userData.u;
+  u.color.value.copy(floorFinishMat.color); u.glow.value.copy(floorFinishMat.emissive); u.stage.value.copy(scene.background);
   for (const [name, m] of Object.entries(printed)) {
     m.color.copy(mats[name].color); m.userData.tint?.value.copy(m.color); m.metalness = mats[name].metalness; m.roughness = mats[name].roughness;
     for (const [k, u] of Object.entries(m.userData.thin || {})) u.value = thinOf[name][k].value;
@@ -1529,7 +1848,10 @@ function addOutline(mesh) {
   mesh.geometry = g;
 }
 // 仕上げ用の場面：形と材質は共有し、床・スイッチの筐体・印刷する部品だけ仕上げ用の材質にする。製品を替えたら作り直す
-function buildFinishScene() {
+async function buildFinishScene() {
+  ptReady = false;
+  const id = product, detail = await getDetail(id);
+  if (id !== product) return; // 待っている間に、別の製品へ切り替わった（そちらで作り直している）
   ptScene = new THREE.Scene();
   const ptRoot = modelRoot.clone();
   const a = [], b = [];
@@ -1539,22 +1861,43 @@ function buildFinishScene() {
   ptRoot.traverse(o => {
     if (!o.isMesh) return;
     if (o.material === glassMat) o.material = glassFinishMat;
+    else if (o.material === mats.web_keycap) o.material = keycapFinishMat;
     else if (printed[o.material.name]) {
       if (o.material.name === "web_accent") addOutline(o);
       o.material = printed[o.material.name];
     }
   });
+  // 作り込んだ部品に入れ替える。もとの部品（swap の印）と同じ層・同じ側なので、分解図でもいっしょに動く
+  if (detail) {
+    pairs = pairs.filter(([o, c]) => { if (o.userData.swap) c.visible = false; return !o.userData.swap; });
+    for (const g of detail) {
+      const from = swapOf(g);
+      const box = new THREE.Group(), part = g.clone(); // 作り直すたびに使うので、もとの位置は変えない
+      box.add(part);
+      part.position.sub(new THREE.Vector3(from.userData.baseX, from.userData.baseY, from.position.z));
+      ptRoot.add(box);
+      pairs.push([from, box]);
+    }
+  }
   syncPrinted();
-  const ptFloor = new THREE.Mesh(floor.geometry, floorFinishMat);
+  const ptFloor = new THREE.Mesh(floor.geometry, floorNode);
   ptFloor.position.copy(floor.position);
   pairs.push([floor, ptFloor]);
-  ptScene.add(ptRoot, ptFloor, sky.clone());
+  const top = finishSky = sky.clone();
+  ptScene.add(ptRoot, ptFloor, top, key);
   syncEnv();
   sceneStale = true;
+  ptReady = true;
+  buildQuick(detail);
 }
+let finishSky = null;
 function syncEnv() {
+  finishSky.intensity = SKY.intensity * finishLights().top;
   ptScene.environment = scene.environment;
-  ptScene.environmentIntensity = scene.environmentIntensity;
+  // 下から見るときは、大きな光も下へ回し、まわりの光は弱めない
+  const above = floor.visible;
+  ptScene.environmentIntensity = ENV_INTENSITY * (above ? finishLights().env : 1);
+  aimKey(key);
   ptScene.environmentRotation.copy(scene.environmentRotation);
   ptScene.background = scene.background;
 }
@@ -1575,7 +1918,7 @@ function finish() {
     ptInit = initFinish().catch(err => {
       console.warn("仕上げは使えません:", err);
       finishAvailable = false;
-      updateFinishButton();
+      updateFinishButton(); showDetail();
       showFinish("");
     });
     return;
@@ -1590,19 +1933,23 @@ function finish() {
     setTimeout(() => {
       syncEnv(); syncPrinted();
       pt.setScene(ptScene, camera).then(() => { building = false; }, err => {
-        console.warn(err); building = false; finishAvailable = false; updateFinishButton();
+        console.warn(err); building = false; finishAvailable = false; updateFinishButton(); showDetail();
       });
     }, 30);
     return;
   }
   if (moved) pt.updateTransforms();
-  if (camStale) { pt.updateCamera(); camStale = false; }
+  if (camStale) { aimKey(key); key.updateMatrixWorld(); pt.updateLights(); pt.updateCamera(); camStale = false; }
   if (matStale) { syncPrinted(); pt.updateMaterials(); matStale = false; }
-  if (envStale) { syncEnv(); pt.updateEnvironment(); envStale = false; }
+  if (envStale) { syncEnv(); pt.updateLights(); pt.updateEnvironment(); envStale = false; }
   if (pt.complete) { showFinish(""); return; }
+  // 回数は、やり直すたびに新しくなる値から読む（progress の知らせは、前の向きの分が遅れて届き、まだ空の絵をならして真っ黒になる）
+  samplesNow = pt._lastSampleCounts.min || 0;
+  // 途中の絵も、計算が倍に増えるたびにならす
+  if (samplesNow >= smoothedAt * 2 && samplesNow >= 4 && samplesNow < MAX_SAMPLES) { smoothedAt = samplesNow; smoother.run(pt._renderInput(), pt._pathTracer.auxTarget, samplesNow); }
   pt.renderSample();
   // ある程度たまったら、仕上げの絵を浮かび上がらせる
-  if (samplesNow >= 6) gpuCanvas.classList.add("show");
+  if (smoothedAt) gpuCanvas.classList.add("show");
   showFinish(`仕上げ中 ${Math.min(99, Math.round(samplesNow / MAX_SAMPLES * 100))}%`);
 }
 </script>
