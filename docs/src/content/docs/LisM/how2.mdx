@@ -235,15 +235,17 @@ FFCをケース内へ収め、挟まないように避けてください。
 <details class="details-card">
     <summary>公式 ZMK 版のファームウェアを使っている場合</summary>
 
-公式 ZMK 版（ZMK Studio 用）は、モジュールごとにファームウェアが分かれています。  
+公式 ZMK 版は、モジュールごとにファームウェアが分かれています。  
 付け替えたら、左右それぞれのモジュールに合ったファームウェアを書き込んでください。  
-ファームウェアは [zmk-config-LisM のリリース](https://github.com/4mplelab/zmk-config-LisM/releases)の、名前が `-zmk` で終わる版にあります。
+ファームウェアは [v1.2.1 のリリース](https://github.com/4mplelab/zmk-config-LisM/releases/tag/v1.2.1)の `firmware.zip` に入っています。
 
 | モジュール | 左手側ファームウェア | 右手側ファームウェア |
 | :--- | :--- | :--- |
-| トラックボール | `lism-left-per-trackball-<版>.uf2` | `lism-right-cen-trackball-<版>.uf2` |
-| 4wayスティック | `lism-left-per-4waystick-<版>.uf2` | `lism-right-cen-4waystick-<版>.uf2` |
-| 非トラックボール（エンコーダー・キースイッチ） | `lism-left-per-non-trackball-<版>.uf2` | `lism-right-cen-non-trackball-<版>.uf2` |
+| トラックボール | `lism_left_peripheral_trackball.uf2` | `lism_right_central_trackball.uf2` |
+| 4wayスティック | `lism_left_peripheral_4waystick.uf2` | `lism_right_central_4waystick.uf2` |
+| 非トラックボール（エンコーダー・キースイッチ） | `lism_left_peripheral_non_trackball.uf2` | `lism_right_central_non_trackball.uf2` |
+
+ZMK Studio でキーマップを変える場合は、右手側だけ、名前の最後に `_studio` が付いたものを使ってください。
 
 書き込み方は[ファームウェアの書き込み手順](../firmware#ファームウェアの書き込み手順)を参照してください。
 
