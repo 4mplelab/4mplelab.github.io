@@ -108,11 +108,11 @@ export default defineConfig({
 				},
 				{
 					tag: 'script',
-					attrs: { async: true, src: 'https://base-shop-4mple-lab.pages.dev/js/ogp-card.js' },
+					attrs: { defer: true, src: 'https://base-shop-4mple-lab.pages.dev/js/ogp-card.js' },
 				},
 				{
 					tag: 'script',
-					attrs: { async: true, src: 'https://base-shop-4mple-lab.pages.dev/js/ogp-card-renderer.js' },
+					attrs: { defer: true, src: 'https://base-shop-4mple-lab.pages.dev/js/ogp-card-renderer.js' },
 				},
 				{
 					tag: 'link',

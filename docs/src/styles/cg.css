@@ -16,6 +16,8 @@
 /* 線の端に、名前を付ける */
 .cg-label.to-up { --t: 26px; --b: 4px; transform: translate(-50%, -100%); } .cg-label.to-down { --t: 4px; --b: 26px; transform: translate(-50%, 0); }
 .cg-label.to-left { --l: calc(var(--w) + 4px); --r: 4px; transform: translate(-100%, -50%); } .cg-label.to-right { --l: 4px; --r: calc(var(--w) + 4px); transform: translate(0, -50%); }
+.cg-br { display: none; }
+@container (max-width: 480px) { .cg-br { display: inline; } .cg-label:has(.cg-br) { --w: var(--n) !important; --b: 20px; text-align: center; line-height: 1.35; } }
 .cg-first { transition: opacity .2s; }
 .is-moving .cg-first { opacity: 0; }
 
@@ -27,20 +29,34 @@
 .cg-pause .p-play { display: none; fill: currentColor; stroke-width: 1; }
 .is-paused .cg-pause { width: 40px; height: 40px; background: rgb(255 255 255 / .85); }
 :root[data-theme="dark"] .is-paused .cg-pause { background: rgb(0 0 0 / .7); }
+/* 右下に 2 行の名前が来る絵（左側用）は、重ならないように左下へ */
+@container (max-width: 480px) { [data-side="left"]:has(.cg-br) > .cg-pause { right: auto; left: 8px; } }
 .is-paused .p-play { display: inline; } .is-paused .p-pause { display: none; }
+
+/* CG と実物の写真の切り替え。停止ボタンと並べる。下の説明に重ならないように、どちらも右上へ */
+.cg-swap { position: absolute; z-index: 1; top: 8px; right: 44px; display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px 0 9px; border: 0; border-radius: 14px; font: inherit; font-size: 12px; font-weight: 700; line-height: 1; color: #333; background: rgb(255 255 255 / .85); cursor: pointer; }
+:root[data-theme="dark"] .cg-swap { color: #eee; background: rgb(0 0 0 / .7); }
+.cg-swap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cg-swap svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.has-photo .cg-pause { top: 8px; bottom: auto; }
+.has-photo .is-paused .cg-pause { width: 28px; height: 28px; }   /* 隣のボタンに重ならない大きさのまま */
+.cg:not(.is-photo) :is(.cg-photo, .cg-photo-note), .is-photo .cg-side > :not(.cg-photo, .cg-photo-note, .cg-swap) { display: none !important; }
+.is-photo .cg-swap { right: 8px; }
+.cg-photo-note { z-index: 1; left: 50%; top: 44px; transform: translateX(-50%); }   /* 下側のペーストを隠さない */
 
 /* 右・左の切り替え */
 :root:not([data-ball-side="left"]) :is([data-side="left"], .only-left),
 :root[data-ball-side="left"] :is([data-side="right"], .only-right) { display: none; }
-.guide-switches { display: flex; flex-wrap: wrap; gap: 10px; margin: 1.25rem 0; }
-.side-switch { display: flex; align-items: center; gap: 2px; width: fit-content; margin: 0; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--soft); }
-.side-switch legend { float: left; padding: 0 10px; font-size: 12px; color: var(--muted); }
-.side-switch label { cursor: pointer; }
+/* 見た目はタブ（custom.css の starlight-tabs）と同じ */
+.side-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 1.25rem 0; padding: 14px 16px 16px; border: 0; border-radius: 12px; background: var(--tab-band); }
+.side-switch legend { float: left; width: 100%; margin-bottom: 2px; padding: 0; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--tab-ink); }
+.side-switch label { position: relative; flex: 1 1 auto; cursor: pointer; }
 .side-switch input { position: absolute; opacity: 0; pointer-events: none; }
-.side-switch span { display: block; padding: 5px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.side-switch input:checked + span { color: var(--bg, #fff); background: var(--text); }
-.side-switch :is(legend, span) { white-space: nowrap; }
-.side-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side-switch span { display: flex; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--tab-edge); border-bottom-width: 4px; border-radius: 9px; font-size: 15px; font-weight: 700; white-space: nowrap; color: var(--tab-ink); background: var(--tab-btn); }
+.side-switch input:not(:checked) + span:hover { border-color: var(--tab-on); }
+.side-switch input:checked + span { border-color: var(--tab-on) var(--tab-on) var(--tab-press); color: var(--tab-on-ink); background: var(--tab-on); }
+.side-switch input:checked + span::before { content: ""; flex: none; width: 13px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.side-switch input:focus-visible + span { outline: 3px solid #6ea8ff; outline-offset: 2px; }
 
 .cg + p > .rich-caption { margin-top: -8px !important; margin-bottom: 1.25rem !important; }
 .sl-markdown-content :is(p:has(> .rich-caption), .rich-caption) + .starlight-aside { margin-top: 1.25rem; }
@@ -80,4 +96,4 @@
   .is-still .sflow-steps { grid-template-columns: repeat(3, 1fr); }
   .is-still .sflow-steps a { justify-content: flex-start; font-size: 12px; white-space: nowrap; }
 }
-@media (max-width: 34rem) { .side-switch legend { padding: 0 6px; font-size: 11px; } .side-switch span { padding: 5px 9px; font-size: 12px; }  .cg-pair { gap: 8px; } .cg figcaption { font-size: 12px; } .cg-pause { width: 24px; height: 24px; } }
+@media (max-width: 34rem) { .side-switch { padding: 12px; gap: 6px; } .side-switch legend { font-size: 14px; } .side-switch span { padding: 8px 9px; font-size: 13px; }  .cg-pair { gap: 8px; } .cg figcaption { font-size: 12px; } .cg-pause, .has-photo .is-paused .cg-pause { width: 24px; height: 24px; } .cg-swap { right: 38px; height: 24px; font-size: 11px; } }

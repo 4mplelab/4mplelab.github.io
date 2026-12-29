@@ -1,7 +1,7 @@
 ---
 slug: LisM/build_guides/main
 title: LisM 本体 ビルドガイド
-description: LisM本体の組み立て手順。必要な部品・工具の確認から、基板とケースの組み立てまでを写真付きで案内します。
+description: LisM本体の組み立て手順。必要な部品・工具の確認から、基板とケースの組み立てまでを画像付きで案内します。
 ---
 
 import CaseFittingNotice from '../../../../components/CaseFittingNotice.astro';
@@ -9,6 +9,7 @@ import CaseFittingNotice from '../../../../components/CaseFittingNotice.astro';
 import { Aside } from '@astrojs/starlight/components';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { LinkButton } from '@astrojs/starlight/components';
+import Cg from '../../../../components/guide/Cg.astro';
 
 ## はじめに
 
@@ -29,7 +30,9 @@ import { LinkButton } from '@astrojs/starlight/components';
 <Tabs syncKey="pcb_version">
 <TabItem label="ver 1.2.0">
 
-![内容物](img/main01_v1.1.0-hamekomi.png)
+<Cg name="main-contents" alt="内容物：XIAO 2個、ソケット 40個、メイン基板、紙ステンシル 2枚" />
+
+<Cg name="main-contents2" alt="内容物：FFC 4本、電源スイッチ 2個、リセットスイッチ 2個、コネクタ 2個、光ファイバー、スパッジャー、ケーブル 2本" />
 
 | 部品名 | 数量 | 備考 |
 | :--- | :--- | :--- |
@@ -100,8 +103,9 @@ import { LinkButton } from '@astrojs/starlight/components';
 <Tabs syncKey="case_version">
     <TabItem label="2026.03以降">
     スイッチプレート・マイコンカバー・電源スイッチカバーは`フローティングデザイン`と`フラットデザイン`で共通です。  
-    部品も共通のため、画像は`フラットデザイン`を使用します。  
-    ![ケース](img/main02_202603.png)
+    部品も共通のため、画像は`フローティングデザイン`を使用します。  
+
+    <Cg name="main-parts" alt="ケースの部品：ボトムケース、スイッチプレート、マイコンカバー、電源スイッチカバーが左右1つずつ、マグネットカバーが8個" />
 
     | 部品名 | モデル名 | 備考 |
     | :--- | :--- | :--- |
@@ -163,11 +167,14 @@ import { LinkButton } from '@astrojs/starlight/components';
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
 | USB-C ケーブル | 1 | パソコンとの接続用 |
-| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
-| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ<br />(オプション未選択の方)  |
+| 弱粘着の両面テープ | - | バッテリーの固定用 |
+| 収縮チューブ | - | バッテリーにコネクタを付ける場合のみ |
+| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がおすすめ |
+| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がおすすめ<br />(オプション未選択の方)  |
+| <span class="optional-label">任意</span> 接着剤 | - | 光ファイバーの固定用 |
 
 **バッテリーについて**  
-組み立てオプション OP3-A / OP3-Bをご利用されない場合、下記いずれかをご用意ください。  
+組み立てオプション OP3-A / OP3-B を選択されていない場合は、下記のいずれかをご用意ください。  
 
 - 3.7V リチウムポリマーバッテリー（302025型〜302040型）
 - リチウムイオンコインバッテリー LIR1655 保護回路基板
@@ -176,13 +183,14 @@ import { LinkButton } from '@astrojs/starlight/components';
 <TabItem label="ver 1.1.0">
 | 部品 | 数量 | 備考 |
 | :--- | :--- | :--- |
-| 3.7Vリチウムポリマーバッテリー | 2 | 302040 ~ 302030型を推奨 (組み立てOP3を選択された方は取り付け済)|
+| 3.7Vリチウムポリマーバッテリー | 2 | 302030型〜302040型を推奨 (組み立てOP3を選択された方は取り付け済)|
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
 | USB-C ケーブル | 1 | パソコンとの接続用 |
-| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
-| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ |
-| <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([オススメ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
+| 収縮チューブ | - | バッテリーにコネクタを付ける場合のみ |
+| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がおすすめ |
+| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がおすすめ |
+| <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([おすすめ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
 
 </TabItem>
 <TabItem label="ver 1.0.0">
@@ -193,9 +201,10 @@ import { LinkButton } from '@astrojs/starlight/components';
 | キースイッチ | 40 | Kailh Choc V1 または V2 |
 | キーキャップ | 40 | 16.5mm x 16.5mm以下を推奨 |
 | USB-C ケーブル | 1 | パソコンとの接続用 |
-| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がオススメ |
-| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がオススメ |
-| <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([オススメ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
+| 収縮チューブ | - | バッテリーにコネクタを付ける場合のみ |
+| <span class="optional-label">任意</span> 滑り止め | - | [GRIPLUS（グリップラス）](https://link.amazon/B0e3jILCp)<span class="disclosure-badge">広告</span>がおすすめ |
+| <span class="optional-label">任意</span> 左右連結用マグネット 10x1mm | 8 | [共計技研 N54マグネット](https://link.amazon/B03loZTkU)<span class="disclosure-badge">広告</span>がおすすめ |
+| <span class="optional-label">任意</span> 接着剤 | - | マグネット固定用 ([おすすめ](https://link.amazon/B00IsKbqJ)<span class="disclosure-badge">広告</span>) |
 
 </TabItem>
 </Tabs>
@@ -207,8 +216,9 @@ import { LinkButton } from '@astrojs/starlight/components';
 *   はんだ
 *   ピンセット
 *   ニッパー
-*   ドライバー (+)
+*   ペンチ（基板の切り離し用）
 *   やすり
+*   テスター（あると、ショートの確認ができます）
 
 **リフローを行う場合:**
 
@@ -223,7 +233,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 ## 組み立て手順
 
 <div class="rich rich-in flow">
-<a class="flow-step" href="#1-xiaoとjstコネクタのリフロー"><span class="flow-n">1</span><span class="flow-t">XIAOとJSTコネクタのリフロー</span></a>
+<a class="flow-step" href="#1-表面実装リフロー"><span class="flow-n">1</span><span class="flow-t">表面実装<wbr /><span style="white-space:nowrap">（リフロー）</span></span></a>
 <a class="flow-step" href="#2-基板の切り離し"><span class="flow-n">2</span><span class="flow-t">基板の切り離し</span></a>
 <a class="flow-step" href="#3-各種部品のはんだ付け"><span class="flow-n">3</span><span class="flow-t">各種部品のはんだ付け</span></a>
 <a class="flow-step" href="#4-バッテリーの準備"><span class="flow-n">4</span><span class="flow-t">バッテリーの準備</span></a>
@@ -253,54 +263,78 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 </div>
 </Aside>
 
-### 1. XIAOとJSTコネクタのリフロー
+### 1. 表面実装（リフロー）
 
 メイン基板にXIAOとコネクタをリフローで取り付けます。**(v1.1.0以降は電源スイッチも)**  
 コネクタや電源スイッチは通常のはんだごてでも取り付け可能ですが、XIAOはリフローが必須です。
 
 1.  付属の紙ステンシルを基板の指定の場所にテープなどでしっかりと固定します。  
     基板とステンシルの間に浮きがないように注意してください。  
-    ![ステンシル固定](img/main-build01-01.jpeg)
-2.  ステンシルの上からヘラなどではんだペーストを塗布します。  
-    ![はんだペースト塗布](img/main-build01-02.jpeg)  
-3.  ステンシルをゆっくりと剥がし、XIAO・コネクタ・電源スイッチを所定の位置に載せます。  
+
+    <Cg name="main-stencil" alt="紙ステンシルを基板の指定の場所に置き、四方をテープで固定する" />
+
+2.  ステンシルの穴の上に、はんだペーストを置きます。  
+
+    <Cg name="main-squeeze" alt="シリンジで、はんだペーストをステンシルの穴の列に沿って置く" />
+
+3.  ヘラやプラスチックカードなどで、はんだペーストを穴に刷り込みます。  
+    すべての穴が、すき間なく埋まるようにしてください。  
+
+    <Cg name="main-paste" alt="カードなどで、はんだペーストをステンシルの穴に刷り込む" photo="main-build01-paste.jpg" photoAlt="実物の写真：左はカードで刷り込んだあと、右はペーストを置いたところ" photoNote="左：刷り込んだあと　右：置いたところ" />
+
+4.  ステンシルをゆっくりと剥がし、XIAO・コネクタ・電源スイッチを所定の位置に載せます。  
 
     <Aside type="tip" title="ブリッジしてしまった場合は、爪楊枝でブリッジ箇所のはんだを取り除いてください">
     特に背面パッド(BAT, RESET)がブリッジしていると致命的です。
     </Aside>
 
-    ![XIAO配置](img/main-build01-03.jpg)
+    <Cg name="main-place" alt="XIAOを、はんだペーストの上に真上から載せる" photo="main-build01-pads.jpg" photoAlt="実物の写真：ステンシルを剥がしたあとの、はんだペーストの乗り具合" photoNote="ステンシルを剥がしたあと" />
 
     <Aside type="caution" title="XIAOは載せた後はなるべく動かさない">
     背面のRESETパッドがブリッジしやすいです。
     </Aside>
 
-4.  ホットプレートで加熱し、リフローを行います。  
+5.  ホットプレートで加熱し、リフローを行います。  
     温度や時間は、使用するはんだペーストの仕様に従ってください。  
-    ![リフロー](img/main-build01-04.jpeg)  
+
+    <Cg name="main-heat" alt="基板のXIAO側だけを、ホットプレートに載せる" />
 
     <Aside type="caution" title="裏面のダイオードがホットプレートに当たらないように注意してください">
     </Aside>
 
     <Aside type="note" title="リセットがショートしていないか確認">
-    テスターを使用して、基板裏のリセットボタン部分がショートしていないか確認することをお勧めします。  
+    テスターを使用して、基板裏のリセットボタン部分がショートしていないか確認することをおすすめします。  
     ショートしている場合、XIAOの背面パッド(RESET)がブリッジしている可能性が高いので、再リフローしてください。  
-    ![リセット確認](img/main-build01-05.jpg)
+
+    <Cg name="main-tester" alt="基板裏のリセットスイッチの2つの端子に、テスターの棒を当てる" />
+
     </Aside>
 
 ### 2. 基板の切り離し
 1. ペンチなどで折り、左右に分割してください。  
    固い場合は、カッターで軽く切り込みを入れると割りやすくなります。  
-   ![基板の分割](img/main-build02-01.jpg)
+
+   <Cg name="main-joints" alt="左右の基板は、赤い6か所で枠とつながっている" />
+
+   <Cg name="main-snap" alt="枠のつなぎ目をペンチでつまみ、ミシン目で折って外す" />
+
 
 1. 分割した部分をやすりで滑らかに整えてください。  
-   ![やすりがけ](img/main-build02-02.jpeg)
+
+   <Cg name="main-file" alt="折ったあとに残ったでっぱりを、やすりで平らに削る" />
+
 
 ### 3. 各種部品のはんだ付け
 
 #### キーソケット
-1. 基板のシルク（印字）に合わせて、すべてのソケットをはんだ付けします。  
-   ![キーソケットのはんだ付け](img/main-build03-socket.jpg)
+1. 基板のシルク（印字）に合わせて、すべてのソケットをはんだ付けします。
+
+   <Cg name="main-socket" alt="ソケットを印字の向きに合わせて置き、両端の2か所をはんだ付けする" />
+
+   <div class="cg-pair">
+   <Cg name="main-socket-ok" badge="ok" note="印字の形に合っている" alt="よい例：ソケットの形が、基板の印字に合っている" />
+   <Cg name="main-socket-bad" badge="ng" note="逆向き。印字からずれている" alt="悪い例：ソケットが逆向きで、基板の印字からずれている" />
+   </div>
 
 #### リセットスイッチ
 
@@ -308,8 +342,9 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 このスイッチを取り付けると、ケースを付けたまま底面からアクセスできます。
 </Aside>
 
-1. XIAOの裏`SW_REST1`へスイッチの両端をはんだ付けしてください。  
-   ![リセットスイッチのはんだ付け](img/main-build03-rest.jpeg)
+1. XIAOの裏`SW_REST1`へスイッチの両端をはんだ付けしてください。
+
+   <Cg name="main-reset" alt="基板の裏のSW_REST1へリセットスイッチを置き、両端の2か所をはんだ付けする" />
 
 <details class="details-card">
     <summary>(v1.0.0のみ) 電源スイッチ</summary>
@@ -330,26 +365,34 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 </Aside>
 
 1. 同梱のコネクタ付き配線を2cm程度の長さでカットして被覆を剥いてください。  
-   ![配線のカット](img/main-build04-01.jpeg)
+
+   <Cg name="main-wire" alt="コネクタ付きの配線を2cmくらいで切り、先の被覆を剥く" />
 2. (必要に応じて)予備はんだを付けてください。  
-   ![予備はんだ](img/main-build04-02.jpg)
+
+   <Cg name="main-tin" alt="剥いた線の先に、はんだを付けておく" />
 3. 収縮チューブを通した後、バッテリーの配線とはんだ付けしてください。
-   ![バッテリー配線のはんだ付け](img/main-build04-03.jpg)  
+
+   <Cg name="main-splice" alt="収縮チューブを先に通し、赤と赤、黒と黒をはんだ付けする" />  
 4. 収縮チューブで絶縁してください。  
-   配線の長さは、合計で3~4cm程度が理想です。  
-   ![収縮チューブでの絶縁](img/main-build04-04.jpeg)
+   配線の長さは、合計で3〜4cm程度が理想です。  
+
+   <Cg name="main-shrink" alt="収縮チューブをつなぎ目にかぶせ、温めて縮める。配線は合計3〜4cm" />
+
 
 ### 5. FFCケーブルの取り付け
 
 <Aside type="caution" title="FFCコネクタのアクチュエータは壊れやすいのでご注意ください">
 </Aside>
 
-1. 10cmのFFCをコネクタに取り付けてください。  
-   (モジュールを固定で使用する場合は5cmのFFCを使用してもOKです。)  
-    ![FFC](img/main-build05-01.jpeg)
+1. コネクタのフタ（アクチュエータ）を起こし、10cmのFFCを奥まで差し込んでから、フタを倒して固定してください。  
+   （モジュールを付け替えずに使う場合は、5cmのFFCでもOKです。ver 1.2.0には同梱していません。）
 
-2. 画像のようにケーブルを折り曲げておくと、ケース内で取り回しがしやすくなります。    
-    ![FFC_bend](img/main-build05-02.jpeg)
+    <Cg name="main-ffc" alt="コネクタのフタを起こし、青い面を上にしてFFCを差し込み、フタを倒す" />
+
+2. 画像のようにケーブルを折り曲げておくと、ケース内で取り回しがしやすくなります。
+
+    <Cg name="main-fold" alt="FFCを3か所で直角に折り、手前の切り欠きへ通した形" />
+
 
 ### 6. ケースの組み立て
 
@@ -359,13 +402,17 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 1. 左右連結用マグネット(10mm x 1mm)  
     <Tabs>
         <TabItem label="取り付ける場合">
-        1. 左右が引っ付くように極性に注意して左右4か所ずつ押し込んで取り付けてください。  
-            ![magnet_set](img/main-build06-202603-bottom-mag01.jpeg)  
+        1. 左右がくっつくように極性に注意して、左右4か所ずつ押し込んでください。
+
+            <Cg name="main-magnet" alt="ボトムケースの穴へ、マグネットを左右4か所ずつ押し込む" />
+
         </TabItem>
         <TabItem label="取り付けない場合">
         1. マグネットカバーを左右4か所ずつ押し込んで取り付けてください。  
-           取り外し用の切り欠きの向きはどの向きでも問題ありません。  
-            ![magnet_set](img/main-build06-202603-bottom-mag02.jpeg)  
+           取り外し用の切り欠きの向きはどの向きでも問題ありません。
+
+            <Cg name="main-filler" alt="ボトムケースの穴へ、マグネットカバーを左右4か所ずつ押し込む" />
+
         </TabItem>
     </Tabs>
 
@@ -378,8 +425,8 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 <Aside type="caution" title="マグネットの極性に注意">
 </Aside>
 
-<Aside type="tip" title="底面同士を引っ付けるには">
-左右の全てを同じ極性にしてしまうと、底面を合わせると反発して引っ付けることができません。  
+<Aside type="tip" title="底面同士をくっつけるには">
+左右のすべてを同じ極性にすると、底面を合わせたときに反発して、くっつきません。  
 そこで、以下のポストのようにマグネットを取り付けると解決できます。  
 
 <blockquote class="twitter-tweet">
@@ -399,33 +446,43 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 
 </details>
 
-2.  バッテリーを置き、電源スイッチカバーをボトムケースに取り付けます。  
-    電源スイッチカバーはOFF側(手前側)に緑がくるように取り付けてください。  
-    ![pwr_switch](img/main-build06-202603-03.jpeg)  
+2.  バッテリーを、弱粘着の両面テープで軽く固定します。
 
-3.  電源スイッチと電源スイッチカバーの位置を合わせ、組み立てた基板をケースに載せます。  
-    ![基板の配置](img/main-build06-202603-04.jpeg)  
-    ![基板の配置](img/main-build06-202603-05.jpeg)
+    <Cg name="main-tape" alt="ボトムケースに弱粘着の両面テープを貼り、バッテリーを軽く固定する" />
 
-4. 赤丸箇所を押し込み(初回は固いです)、バッテリーを接続します。  
-    ![バッテリー](img/main-build06-202603-06.jpeg)
+3.  電源スイッチカバーをボトムケースに取り付けます。  
+    電源スイッチカバーはOFF側(手前側)に緑がくるように取り付けてください。
+
+    <Cg name="main-power" alt="緑を手前にして、電源スイッチカバーをケースの内側から穴へはめる" />
+
+4.  電源スイッチと電源スイッチカバーの位置を合わせ、組み立てた基板をケースに載せます。
+
+    <Cg name="main-board" alt="電源スイッチの側を先に合わせてから、反対側を下ろして基板を載せる" />
+
+5. 赤丸の3か所を押し込み(初回は固いです)、バッテリーを接続します。
+
+    <Cg name="main-press" alt="基板の赤丸の3か所を押し込んで、ケースの突起にはめる" />
 
    
     <Aside type="caution" title="電源OFF・極性確認！！">
         接続前に電源がOFFになっていること、  
-        基板の印字`+`とバッテリーの`赤`線が接続されることを確認してください。  
-        ![warn_battery_line](img/main-build06-202603-07.png)
+        基板の印字`+`とバッテリーの`赤`線が接続されることを確認してください。
+
+        <Cg name="main-battery" alt="電源をOFFにして、赤い線が＋側になる向きで、バッテリーのプラグを差し込む" />
+
     </Aside>
 
 #### 6-2 スイッチプレート・マイコンカバー
-1. スイッチプレートを載せ、ツメ8か所で固定します。
-    ![switch_plate](img/main-build06-202603-08.jpeg)  
-    ![ツメ](img/main-build06-202603-tsume.png)
+1. スイッチプレートを載せ、ツメ8か所で固定します。  
+   奥のツメを入れ、真ん中を持ち上げて山なりにしたまま、手前の角を片方ずつはめてください。
+
+    <Cg name="main-plate" alt="奥のツメを入れ、真ん中を持ち上げて山なりにし、手前の角を片方ずつはめる" />
+
+    <Cg name="main-tabs" alt="左右のスイッチプレートとボトムケースの、ツメの位置（左右8か所ずつ）" />
 
     <Aside type="caution" title="ツメは折れやすいので注意！！">
      上から押し込むと折れやすいです。  
-     スイッチプレートの中央部を山なりにして挿入すると折れにくいです。
-     ![やまなり](img/main-build06-202603-yama.png)
+     手前を一気に押し込まず、中央部を山なりにして、角からはめると折れにくいです。
     </Aside>
 
 2. <span class="optional-label">任意</span> マイコンカバーのLED穴へ光ファイバーを挿入  
@@ -440,14 +497,17 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
     </Aside>
 
     1. 光ファイバーの先端へ接着剤を塗布し、カバーの裏から挿入してください。  
-       ツライチより少し入ったくらいが理想です。  
-       ![fiber](img/main-build06-202609-fiber01.jpeg)
+       カバーの表の面より、少し中に入るくらいが理想です。
 
-    2. 固定されたら、1~1.5mmほど残してニッパーなどで切ってください。
-       ![fiber](img/main-build06-202609-fiber02.jpeg)
+       <Cg name="main-fiber" alt="光ファイバーの先に接着剤を付けて、マイコンカバーの裏から穴へ差し込む" />
 
-3. マイコンカバーを載せ、押さえて嵌めます。  
-    ![mcu_cover](img/main-build06-202603-mcucover.png)
+    2. 固定されたら、1〜1.5mmほど残してニッパーなどで切ってください。
+
+       <Cg name="main-fiber-cut" alt="断面：光ファイバーの先は表の面より少し中、裏は1〜1.5mm残して切る" />
+
+3. マイコンカバーを載せ、押さえてはめます。
+
+    <Cg name="main-cover" alt="マイコンカバーの奥を先に合わせ、手前を押さえてはめる" />
 
 </TabItem>
 <TabItem label="2026.02以前">
@@ -491,7 +551,7 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 1. トップケースをスイッチ側からひっかけるようにして装着し、ボトムケースにはめ込みます。  
     ![top_case](img/main-build06-float01.jpeg)
    
-2. マイコンカバーを載せ、四隅を押さえて嵌めます。  
+2. マイコンカバーを載せ、四隅を押さえてはめます。  
     ![mcu_cover](img/main-build06-float02.jpeg)
 </TabItem>
 <TabItem label="フラットデザイン">
@@ -509,9 +569,12 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 </Tabs>
 
 ### 7. FFCケーブル収納
-1. 画像を参考に引き出しやすい折り方で収納してください。  
-   ![FFCケーブルの収納1](img/main-build07-01.jpeg)
-   ![FFCケーブルの収納2](img/main-build07-02.jpeg)
+1. 画像を参考に引き出しやすい折り方で収納してください。
+
+   <Cg name="main-store1" alt="モジュールの場所から出たFFCを、じゃばらに折る" />
+
+   <Cg name="main-store2" alt="折ったFFCを重ねて、モジュールの場所に収める" />
+
    
 
 ### 8. 仕上げ
@@ -523,3 +586,5 @@ VTuberの `にょろ` 様が、実際の組み立て配信を行ってくださ�
 パソコンに接続して、左右それぞれにファームウェアを書き込みます。  
 ファームウェアは、どのモジュールを使う場合も同じです。モジュールの違いは、書き込んだあとに [4mple Keeb Studio](../../firmware#キーボードの設定を変える) で選びます。  
 ダウンロードと書き込みの手順は、[ファームウェアの更新](../../firmware#ファームウェアの更新)の「ファームウェアの書き換え方」を参照してください。
+
+<span class="rich-caption">このページの画像の一部は3DCGです。実物とは、質感などが異なる場合があります。</span>

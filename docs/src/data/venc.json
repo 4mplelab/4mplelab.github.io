@@ -135,6 +135,29 @@
    "clip": true,
    "hold": 1.2
   },
+  "venc-tab": {
+   "aspect": 1.5,
+   "labels": [],
+   "clip": true,
+   "hold": 0.0
+  },
+  "venc-bend": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "内側へ折る",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
   "venc-solder": {
    "aspect": 1.5,
    "labels": [
@@ -261,29 +284,6 @@
    ],
    "clip": true,
    "hold": 1.2
-  },
-  "venc-bend": {
-   "aspect": 1.5,
-   "labels": [
-    {
-     "text": "内側へ折る",
-     "at": [
-      0.5,
-      0.92
-     ],
-     "to": null,
-     "dir": null,
-     "first": false
-    }
-   ],
-   "clip": true,
-   "hold": 1.2
-  },
-  "venc-tab": {
-   "aspect": 1.5,
-   "labels": [],
-   "clip": true,
-   "hold": 0.0
   }
  }
 }

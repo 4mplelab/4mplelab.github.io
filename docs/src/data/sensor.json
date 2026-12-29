@@ -54,6 +54,37 @@
    "aspect": 1.5,
    "labels": []
   },
+  "sensor-back": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "固定箇所",
+     "at": [
+      0.82,
+      0.3947
+     ],
+     "to": [
+      0.5862,
+      0.3947
+     ],
+     "dir": "right",
+     "first": false
+    },
+    {
+     "text": "固定箇所",
+     "at": [
+      0.18,
+      0.6399
+     ],
+     "to": [
+      0.3972,
+      0.6399
+     ],
+     "dir": "left",
+     "first": false
+    }
+   ]
+  },
   "sensor-glue": {
    "aspect": 1.5,
    "labels": [
@@ -150,37 +181,6 @@
    ],
    "clip": true,
    "hold": 1.2
-  },
-  "sensor-back": {
-   "aspect": 1.5,
-   "labels": [
-    {
-     "text": "固定箇所",
-     "at": [
-      0.82,
-      0.3947
-     ],
-     "to": [
-      0.5862,
-      0.3947
-     ],
-     "dir": "right",
-     "first": false
-    },
-    {
-     "text": "固定箇所",
-     "at": [
-      0.18,
-      0.6399
-     ],
-     "to": [
-      0.3972,
-      0.6399
-     ],
-     "dir": "left",
-     "first": false
-    }
-   ]
   }
  }
 }

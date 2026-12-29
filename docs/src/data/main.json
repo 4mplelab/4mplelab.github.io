@@ -1,0 +1,1009 @@
+{
+ "all": {
+  "main-contents": {
+   "aspect": 1.72,
+   "labels": [
+    {
+     "text": "XIAO ×2",
+     "at": [
+      0.1221,
+      0.07
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ソケット ×40",
+     "at": [
+      0.1221,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "メイン基板",
+     "at": [
+      0.4803,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "紙ステンシル ×2",
+     "at": [
+      0.8746,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-contents2": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "FFC ×4",
+     "at": [
+      0.3351,
+      0.2868217054263566
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "電源スイッチ ×2",
+     "at": [
+      0.1804,
+      0.4534883720930233
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "リセットスイッチ ×2",
+     "at": [
+      0.5412,
+      0.4534883720930233
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "コネクタ ×2",
+     "at": [
+      0.1804,
+      0.6550387596899225
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "光ファイバー",
+     "at": [
+      0.5412,
+      0.6550387596899225
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "スパッジャー",
+     "at": [
+      0.4278,
+      0.8953488372093024
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ケーブル ×2",
+     "at": [
+      0.866,
+      0.8953488372093024
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-parts": {
+   "aspect": 1.28,
+   "labels": [
+    {
+     "text": "ボトムケース 左",
+     "at": [
+      0.2699,
+      0.045
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース 右",
+     "at": [
+      0.7301,
+      0.045
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "スイッチプレート 左",
+     "at": [
+      0.236,
+      0.475
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "スイッチプレート 右",
+     "at": [
+      0.764,
+      0.475
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "マイコンカバー",
+     "at": [
+      0.5,
+      0.6
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "電源スイッチカバー ×2",
+     "at": [
+      0.5,
+      0.862
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "マグネットカバー ×8",
+     "at": [
+      0.5,
+      0.955
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-joints": {
+   "aspect": 1.45,
+   "labels": [
+    {
+     "text": "赤い6か所で、枠とつながっている",
+     "at": [
+      0.5,
+      0.945
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-wire": {
+   "aspect": 1.7,
+   "labels": [
+    {
+     "text": "2cmくらいで切る",
+     "at": [
+      0.441,
+      0.1
+     ],
+     "to": [
+      0.441,
+      0.1362
+     ],
+     "dir": "up",
+     "first": false
+    },
+    {
+     "text": "先の被覆を剥く",
+     "at": [
+      0.8,
+      0.1
+     ],
+     "to": null,
+     "dir": null,
+     "first": true
+    }
+   ]
+  },
+  "main-socket-ok": {
+   "aspect": 1.25,
+   "labels": []
+  },
+  "main-socket-bad": {
+   "aspect": 1.25,
+   "labels": []
+  },
+  "main-fold": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "3か所を折る",
+     "at": [
+      0.24,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-tabs": {
+   "aspect": 1.28,
+   "labels": [
+    {
+     "text": "スイッチプレート",
+     "at": [
+      0.5,
+      0.045
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "ボトムケース",
+     "at": [
+      0.5,
+      0.5
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "左側",
+     "at": [
+      0.2638,
+      0.96
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "右側",
+     "at": [
+      0.7362,
+      0.96
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-fiber-cut": {
+   "aspect": 2.0,
+   "labels": [
+    {
+     "text": "表の面より少し中",
+     "at": [
+      0.5728,
+      0.09
+     ],
+     "to": [
+      0.5728,
+      0.2913
+     ],
+     "dir": "up",
+     "first": false
+    },
+    {
+     "text": "1〜1.5mm残して切る",
+     "at": [
+      0.5731,
+      0.91
+     ],
+     "to": [
+      0.5731,
+      0.6848
+     ],
+     "dir": "down",
+     "first": false
+    }
+   ]
+  },
+  "main-store1": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "main-store2": {
+   "aspect": 1.5,
+   "labels": []
+  },
+  "main-battery": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "赤い線が＋側",
+     "at": [
+      0.17,
+      0.8415
+     ],
+     "to": [
+      0.4142,
+      0.8415
+     ],
+     "dir": "left",
+     "first": false
+    },
+    {
+     "text": "＋の印字",
+     "at": [
+      0.17,
+      0.2768
+     ],
+     "to": [
+      0.3455,
+      0.2768
+     ],
+     "dir": "left",
+     "first": false
+    },
+    {
+     "text": "電源はOFF",
+     "at": [
+      0.85,
+      0.4592
+     ],
+     "to": [
+      0.8187,
+      0.4592
+     ],
+     "dir": "right",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-plate": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "1. 奥のツメを入れる",
+     "at": [
+      0.62,
+      0.07
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. 真ん中を持ち上げて、山なりにする",
+     "at": [
+      0.62,
+      0.18
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "3. 手前の角を、片方ずつはめる",
+     "at": [
+      0.27,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-socket": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "印字の向きに合わせる",
+     "at": [
+      0.5,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "両端の2か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-reset": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "リセットスイッチ",
+     "at": [
+      0.72,
+      0.2298
+     ],
+     "to": [
+      0.5852,
+      0.2298
+     ],
+     "dir": "right",
+     "first": true
+    },
+    {
+     "text": "両端の2か所",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-ffc": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "1. フタを起こす",
+     "at": [
+      0.2,
+      0.68
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. 青い面を上にして差し込む",
+     "at": [
+      0.2,
+      0.81
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "3. フタを倒す",
+     "at": [
+      0.2,
+      0.94
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-magnet": {
+   "aspect": 2.1,
+   "labels": [
+    {
+     "text": "マグネット",
+     "at": [
+      0.1,
+      0.07
+     ],
+     "to": null,
+     "dir": null,
+     "first": true
+    },
+    {
+     "text": "左右4か所ずつ",
+     "at": [
+      0.5,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-filler": {
+   "aspect": 2.1,
+   "labels": [
+    {
+     "text": "マグネットカバー",
+     "at": [
+      0.1,
+      0.07
+     ],
+     "to": null,
+     "dir": null,
+     "first": true
+    },
+    {
+     "text": "左右4か所ずつ",
+     "at": [
+      0.5,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-power": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "緑が手前（OFF側）",
+     "at": [
+      0.21,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "内側から穴へ",
+     "at": [
+      0.22,
+      0.09
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-board": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "1. 電源スイッチの位置を合わせる",
+     "at": [
+      0.6,
+      0.07
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. 反対側を下ろす",
+     "at": [
+      0.26,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-press": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "3か所を押し込む",
+     "at": [
+      0.5,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-fiber": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "光ファイバー",
+     "at": [
+      0.8,
+      0.1516
+     ],
+     "to": [
+      0.5332,
+      0.1516
+     ],
+     "dir": "right",
+     "first": true
+    },
+    {
+     "text": "先に接着剤",
+     "at": [
+      0.2,
+      0.3385
+     ],
+     "to": [
+      0.5191,
+      0.3385
+     ],
+     "dir": "left",
+     "first": true
+    },
+    {
+     "text": "マイコンカバーの裏",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-cover": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "1. 奥を合わせる",
+     "at": [
+      0.72,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. 手前を押さえる",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-snap": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "ペンチでつまんで折る",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-file": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "残ったでっぱりを、平らに削る",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-tape": {
+   "aspect": 1.4,
+   "labels": [
+    {
+     "text": "1. 弱粘着の両面テープを貼る",
+     "at": [
+      0.27,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. バッテリーを軽く固定する",
+     "at": [
+      0.27,
+      0.2
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-tin": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "先にはんだを付けておく",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-splice": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "赤と赤、黒と黒をつなぐ",
+     "at": [
+      0.5,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "収縮チューブを先に通す",
+     "at": [
+      0.72,
+      0.09
+     ],
+     "to": null,
+     "dir": null,
+     "first": true
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-shrink": {
+   "aspect": 1.6,
+   "labels": [
+    {
+     "text": "1. つなぎ目にかぶせる",
+     "at": [
+      0.27,
+      0.08
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "2. 温めて縮める",
+     "at": [
+      0.27,
+      0.19
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "配線は合計3〜4cm",
+     "at": [
+      0.27,
+      0.92
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-heat": {
+   "aspect": 1.6,
+   "labels": [
+    {
+     "text": "ホットプレートに載せるのは、XIAOの側だけ",
+     "at": [
+      0.5,
+      0.95
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "裏面にダイオードがある部分は、外に出す",
+     "at": [
+      0.5,
+      0.06
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ]
+  },
+  "main-stencil": {
+   "aspect": 1.6,
+   "labels": [
+    {
+     "text": "すき間ができないように、テープで固定",
+     "at": [
+      0.5,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-squeeze": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "穴の上に、はんだペーストを置く",
+     "at": [
+      0.5,
+      0.91
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  },
+  "main-paste": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "はんだペースト",
+     "at": [
+      0.8,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "すき間なく、穴に刷り込む",
+     "at": [
+      0.27,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-place": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "載せたら、なるべく動かさない",
+     "at": [
+      0.7,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "コネクタ",
+     "at": [
+      0.2113,
+      0.1
+     ],
+     "to": [
+      0.2113,
+      0.5796
+     ],
+     "dir": "up",
+     "first": false
+    },
+    {
+     "text": "電源スイッチ",
+     "at": [
+      0.2545,
+      0.8
+     ],
+     "to": [
+      0.2545,
+      0.7498
+     ],
+     "dir": "down",
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
+  },
+  "main-tester": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "2つの端子に当てて、導通がないことを確認",
+     "at": [
+      0.5,
+      0.93
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 0.0
+  }
+ }
+}

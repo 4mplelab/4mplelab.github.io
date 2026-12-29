@@ -158,33 +158,6 @@
    "clip": true,
    "hold": 1.2
   },
-  "ball-magnet": {
-   "aspect": 1.5,
-   "labels": [
-    {
-     "text": "ケース（裏）",
-     "at": [
-      0.3324,
-      0.9
-     ],
-     "to": null,
-     "dir": null,
-     "first": false
-    },
-    {
-     "text": "センサー",
-     "at": [
-      0.6858,
-      0.9
-     ],
-     "to": null,
-     "dir": null,
-     "first": false
-    }
-   ],
-   "clip": true,
-   "hold": 1.2
-  },
   "ball-bearing": {
    "aspect": 1.5,
    "labels": [
@@ -248,6 +221,33 @@
    ],
    "clip": true,
    "hold": 0.0
+  },
+  "ball-magnet": {
+   "aspect": 1.5,
+   "labels": [
+    {
+     "text": "ケース（裏）",
+     "at": [
+      0.3324,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    },
+    {
+     "text": "センサー",
+     "at": [
+      0.6858,
+      0.9
+     ],
+     "to": null,
+     "dir": null,
+     "first": false
+    }
+   ],
+   "clip": true,
+   "hold": 1.2
   },
   "ball-out": {
    "aspect": 1.5,

@@ -10,6 +10,32 @@ starlight-tabs > *:not(.tablist-wrapper) {
   }
 }
 
+/* タブ：スクロール中でも選ぶ所だと気付くように、幅いっぱいの帯に、問いかけと、キーキャップの形の大きなボタンを入れる。切り替わる範囲は枠で囲む */
+/* 色：帯・帯の文字・ボタンの地・ボタンの枠・選んだボタンの地と文字・選んだボタンの下の縁（19 mm の .side-switch でも使う） */
+:root { --tab-band: #e9eaec; --tab-ink: #222; --tab-btn: #fff; --tab-edge: #c9ccd1; --tab-on: #222; --tab-on-ink: #fff; --tab-press: #000; }
+:root[data-theme="dark"] { --tab-band: #35373a; --tab-ink: #fff; --tab-btn: #45484c; --tab-edge: #62666b; --tab-on: #f2f2f2; --tab-on-ink: #1d1d1f; --tab-press: #a9adb2; }
+starlight-tabs { display: block; margin: 1.5rem 0; }
+.sl-markdown-content starlight-tabs > .tablist-wrapper { display: flex; flex-direction: column; margin: 0; padding: 14px 16px 16px; border: 0; border-radius: 12px 12px 0 0; background: var(--tab-band); overflow: visible; }
+starlight-tabs > .tablist-wrapper::before { content: "あてはまるほうを選んでください"; display: block; margin-bottom: 10px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--tab-ink); }
+starlight-tabs > .tablist-wrapper::after, .side-switch legend::before { content: "SELECT"; display: block; order: -1; margin-bottom: 2px; font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: .16em; color: var(--accent); }
+starlight-tabs[data-sync-key="pcb_version"] > .tablist-wrapper::before { content: "お手元の基板のバージョンを選んでください"; }
+starlight-tabs[data-sync-key="case_version"] > .tablist-wrapper::before { content: "お手元のケースの時期を選んでください"; }
+starlight-tabs[data-sync-key="sensor_case_version"] > .tablist-wrapper::before { content: "お手元のケースの種類を選んでください"; }
+.sl-markdown-content starlight-tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.sl-markdown-content starlight-tabs .tab { flex: 1 1 auto; margin: 0; }
+.sl-markdown-content starlight-tabs .tab > [role="tab"] { display: flex; box-sizing: border-box; width: 100%; align-items: center; justify-content: center; gap: 7px; min-height: 48px; margin: 0; padding: 8px 14px; border: 1.5px solid var(--tab-edge); border-bottom-width: 4px; border-radius: 9px; box-shadow: none; font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; color: var(--tab-ink); background: var(--tab-btn); text-decoration: none; }
+.sl-markdown-content starlight-tabs .tab > [role="tab"][aria-selected="false"]:hover { border-color: var(--tab-on); }
+.sl-markdown-content starlight-tabs .tab > [role="tab"][aria-selected="true"] { border-color: var(--tab-on) var(--tab-on) var(--tab-press); color: var(--tab-on-ink); background: var(--tab-on); }
+.sl-markdown-content starlight-tabs .tab > [role="tab"][aria-selected="true"]::before { content: ""; flex: none; width: 13px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.sl-markdown-content starlight-tabs .tab > [role="tab"]:focus-visible { outline: 3px solid #6ea8ff; outline-offset: 2px; }
+.sl-markdown-content starlight-tabs > [role="tabpanel"] { margin-top: 0; padding-inline: calc(1rem - 2px); border: 2px solid var(--tab-band); border-top: 0; border-radius: 0 0 12px 12px; }
+@media (max-width: 34rem) {
+  .sl-markdown-content starlight-tabs > .tablist-wrapper { padding: 12px; }
+  .sl-markdown-content starlight-tabs [role="tablist"] { gap: 6px; }
+  .sl-markdown-content starlight-tabs .tab > [role="tab"] { padding: 8px 9px; font-size: 13px; }
+  starlight-tabs > .tablist-wrapper::before { font-size: 14px; }
+}
+
 /* Custom styles for images in markdown content */
 .sl-markdown-content img:not([src$=".svg"]):not(.no-style):not([class^="ogp-card"]) {
   display: block;

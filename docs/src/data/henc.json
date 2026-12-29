@@ -94,6 +94,14 @@
    "aspect": 1.5,
    "labels": []
   },
+  "henc-tilt-ok": {
+   "aspect": 1.25,
+   "labels": []
+  },
+  "henc-tilt-bad": {
+   "aspect": 1.25,
+   "labels": []
+  },
   "henc-place": {
    "aspect": 1.5,
    "labels": [
@@ -237,14 +245,6 @@
    ],
    "clip": true,
    "hold": 0.0
-  },
-  "henc-tilt-ok": {
-   "aspect": 1.25,
-   "labels": []
-  },
-  "henc-tilt-bad": {
-   "aspect": 1.25,
-   "labels": []
   }
  }
 }
