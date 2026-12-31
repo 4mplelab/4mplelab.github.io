@@ -44,7 +44,8 @@ header.header { padding:0 !important; backdrop-filter:none; border-bottom:0; }
 }
 @media (max-width:1023px) {
   :root[data-has-sidebar] { --sl-content-inline-start:0px; }
-  .sidebar-pane { width:min(320px, calc(100vw - 48px)); visibility:hidden; border-inline-end:1px solid var(--border); }
+  /* Starlight makes this a popover below 50em, which the browser hides and centres. sidebar.ts opens it instead. */
+  .sidebar-pane { display:block; margin:0; inset-inline-end:auto; width:min(320px, calc(100vw - 48px)); visibility:hidden; border-inline-end:1px solid var(--border); }
   [data-sidebar-open='true'] .sidebar-pane { visibility:visible; }
   body.guide-menu-open { overflow:hidden; }
 }
