@@ -100,9 +100,9 @@ h1 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
 .tools { position: absolute; right: 16px; top: 16px; width: 304px; max-height: calc(100% - 108px); display: flex; flex-direction: column;
   border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
 .tabs { flex: none; display: flex; align-items: center; padding: 0 6px 0 8px; }
-.tabs [role="tab"] { position: relative; flex: 1 0 auto; min-height: 44px; padding: 0 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tabs [role="tab"] { position: relative; flex: 1 0 auto; min-height: 44px; padding: 0 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tabs [aria-selected="true"] { color: var(--text); font-weight: 700; }
-.tabs [aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; background: var(--accent); }
+.tabs [aria-selected="true"]::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: -1px; height: 2px; background: var(--accent); }
 #fold { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); }
 #fold svg { transition: transform .2s; }
 .tools.closed #fold svg { transform: rotate(180deg); }
@@ -156,6 +156,19 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
 .sides { display: flex; gap: 4px; }
 .sides button { width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); text-decoration: line-through; }
 .sides button[aria-pressed="true"] { background: var(--soft); color: var(--text); text-decoration: none; }
+/* 電源と LED */
+.power .sides button { text-decoration: none; }
+.leds { display: grid; gap: 2px; margin: 8px 0 0; }
+.leds p { display: grid; grid-template-columns: auto 10px 1fr; gap: 10px; align-items: center; margin: 0; min-height: 24px; font-size: 12px; }
+.leds i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, transparent); box-shadow: 0 0 0 1px var(--border), 0 0 8px var(--c, transparent); }
+/* モジュールを動かす */
+.acts { display: flex; align-items: center; gap: 4px; min-height: 34px; }
+.acts + .acts { margin-top: 4px; }
+.acts span { width: 20px; flex: none; }
+.acts button { min-width: 34px; height: 30px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.acts button:active, .acts button.on { background: var(--soft); }
+.acts em { font-style: normal; font-size: 12px; color: var(--muted); }
+.near { display: flex; gap: 8px; margin-top: 10px; }
 .parts-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
 .text { min-height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; justify-self: start; }
 
@@ -169,7 +182,8 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
 .camera code { font: 11px ui-monospace, Menlo, monospace; user-select: all; }
 
 @media (pointer: coarse) {
-  .seg button, .views button, .switch, .sides button, .text { min-height: 40px; }
+  .seg button, .views button, .switch, .sides button, .text, .acts button { min-height: 40px; }
+  .acts button { min-width: 42px; }
   .sides button { width: 42px; }
   select { min-height: 44px; font-size: 16px; }
   input[type="range"] { height: 40px; }
@@ -258,6 +272,11 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
             <div class="mod-colors" id="board19R" data-ball19="R" role="group" aria-label="右の 19 mm の形" hidden><button type="button" class="switch" role="switch" aria-checked="false">センサー基板 ver1用</button></div>
             <div class="mod-colors" id="modColors-siliconeR" data-silicone="R" role="group" aria-label="右のシリコンキャップ" hidden><button type="button" class="switch" role="switch" aria-checked="false">シリコンキャップ</button></div>
           </div></div>
+        <div><h2>動かす</h2>
+          <div class="acts" id="acts-L" role="group" aria-label="左のモジュールを動かす"></div>
+          <div class="acts" id="acts-R" role="group" aria-label="右のモジュールを動かす"></div>
+          <p class="help" id="acts-help" style="margin-top:6px"></p>
+          <div class="near"><button type="button" class="text" data-look="L">左に寄る</button><button type="button" class="text" data-look="R">右に寄る</button></div></div>
       </div>
       <div class="pane" data-pane="部品">
         <div>
@@ -265,6 +284,18 @@ select { width: 100%; min-height: 34px; padding: 0 8px; border-radius: 8px; bord
           <div id="parts"></div>
         </div>
         <button type="button" class="text" id="showAll" disabled>すべて表示</button>
+      </div>
+      <div class="pane" data-pane="電源" id="powerPane">
+        <div>
+          <div class="part power"><button type="button" class="switch" role="switch" id="power" aria-checked="false">電源</button>
+            <div class="sides"><button type="button" id="power-L" data-power="L" aria-pressed="false" aria-label="左の電源">左</button><button type="button" id="power-R" data-power="R" aria-pressed="false" aria-label="右の電源">右</button></div></div>
+          <p class="help" id="power-help"></p>
+          <div class="leds"><p>左の LED<i id="led-L"></i><span id="ledText-L"></span></p><p>右の LED<i id="led-R"></i><span id="ledText-R"></span></p></div>
+          <div class="near"><button type="button" class="text" data-near="L">左のスイッチを見る</button><button type="button" class="text" data-near="R">右のスイッチを見る</button></div>
+        </div>
+        <div><h2>電池残量</h2><div class="seg" id="battery" role="group" aria-label="電池残量"></div></div>
+        <div><h2>接続状態</h2><div class="seg" id="host" role="group" aria-label="接続状態"></div>
+          <p class="help" style="margin-top:8px">右の LED に出ます。左の LED は、右手とつながっていれば青、いなければ赤です。</p></div>
       </div>
       <div class="pane" data-pane="表示">
         <div class="line"><span>背景</span>
@@ -354,6 +385,7 @@ const PRODUCTS = {
     battery: [14.75, 42.25, 10.25, 22.5, 0.5, 1], // 底の透け（THIN）。厚み 0.5 mm
     // 仕上げのときだけ使う、作り込んだ部品と基板の配線の絵（export_detail.py）。仕上げを初めて使うときに読む
     detail: { parts: "/LisM/3d-viewer/lism_detail.glb", board: "/LisM/3d-viewer/lism_board.webp" },
+    power: true, // 電源スイッチと LED を動かせる（GLB の psw の印と、MCU カバーの web_led）
     name: "LisM", file: "/LisM/3d-viewer/lism_web.glb", modules: { L: "enc_v", R: "ball14" },
     parts: [PART.keycaps, PART.switches, ["topcover", "MCU カバー", ["topcover"], "LR"], PART.plate, PART.pcb,
       ["power", "電池", ["power"], "LR"], PART.bottom, PART.module, PART.ball],
@@ -514,6 +546,9 @@ const KEY_IRR = (() => {
   return KEY.intensity * sum * KEY.w * KEY.h / 144 / Math.PI;
 })();
 
+const halos = new THREE.Group(); // LED のにじみ（「電源スイッチと LED」）
+scene.add(halos);
+
 const camera = new THREE.PerspectiveCamera(24, 16 / 10, 0.005, 10);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -541,7 +576,7 @@ const gtaoSetSize = gtao.setSize.bind(gtao);
 gtao.setSize = (w, h) => { const k = Math.min(1, Math.sqrt(AO_PIXELS / (w * h))); gtaoSetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
 // 床は陰の計算から外す（透けて見えない端まで拾って、線になる。床の影は接地影で付けている）
 const gtaoOverride = gtao._renderOverride;
-gtao._renderOverride = function (...a) { const v = floor.visible; floor.visible = false; gtaoOverride.apply(this, a); floor.visible = v; };
+gtao._renderOverride = function (...a) { const v = floor.visible; floor.visible = halos.visible = false; gtaoOverride.apply(this, a); floor.visible = v; halos.visible = true; };
 composer.addPass(gtao);
 composer.addPass(new OutputPass());
 
@@ -736,13 +771,13 @@ const contact = (() => {
       if (!needs) return;
       needs = false;
       const bg = scene.background, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
-      plane.visible = false; scene.background = null; scene.overrideMaterial = depthMat;
+      plane.visible = halos.visible = false; scene.background = null; scene.overrideMaterial = depthMat;
       renderer.setClearColor(0x000000, 0);
       renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
       scene.overrideMaterial = null;
       blur(1.6); blur(0.6);
       renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
-      scene.background = bg; plane.visible = true;
+      scene.background = bg; plane.visible = halos.visible = true;
     },
   };
 })();
@@ -832,6 +867,7 @@ function findGroups(root) {
     if (o.userData.layer === undefined) return;
     o.userData.baseX = o.position.x;
     o.userData.baseY = o.position.y;
+    o.userData.baseZ = o.position.z;
     list.push(o);
   });
   return list;
@@ -872,12 +908,13 @@ async function loadModules() {
     thinShader(m, thinOf[name]);
   }
   if (mats.web_silicone) for (const side of "LR") { const m = mats["web_silicone_" + side] = mats.web_silicone.clone(); m.name = "web_silicone_" + side; }
+  for (const side of "LR") mats["web_ball_" + side] = ballMaterial(side);
   sideMaterials(list);
   moduleGroups = list;
   return root;
 }
 function sideMaterials(list) {
-  for (const g of list) g.traverse(o => { if ([mats.web_base, mats.web_sensor, mats.web_silicone].includes(o.material)) o.material = mats[o.material.name + "_" + g.userData.side]; });
+  for (const g of list) g.traverse(o => { if ([mats.web_base, mats.web_sensor, mats.web_silicone, mats.web_ball].includes(o.material)) o.material = mats[o.material.name + "_" + g.userData.side]; });
 }
 async function setProduct(id) {
   if (id === productWanted) return;
@@ -897,6 +934,7 @@ async function setProduct(id) {
   quickRoot.clear(); quickPairs = [];
   const own = productGroups[id] ??= findGroups(root);
   groups = [...own, ...moduleGroups];
+  setupPower(own);
   showDetail();
   legends = [];
   root.traverse(o => { if (o.isMesh && o.material.name === "web_legend") legends.push(o); });
@@ -1129,10 +1167,8 @@ function refreshVisible() {
   for (const g of groups) {
     const u = g.userData;
     const on = !hiddenParts.has(partOf[u.group] + ":" + u.side);
-    // ボールだけ隠せる（中のベアリングが見える）
-    if (u.module) g.traverse(o => { if (o.isMesh && o.material.name === "web_ball") o.visible = !hiddenParts.has("ball:" + u.side); });
-    // 19 mm のフタは、フローティングのときだけ付ける（u.case）
-    if (u.module) g.visible = on && shownModule(u.side) === u.module && (!u.case || u.case === caseName) && (!u.product || u.product === product);
+    // 19 mm のフタは、フローティングのときだけ付ける（u.case）。ボールだけ隠せる（中のベアリングが見える）
+    if (u.module) g.visible = on && !(u.move === "ball" && hiddenParts.has("ball:" + u.side)) && shownModule(u.side) === u.module && (!u.case || u.case === caseName) && (!u.product || u.product === product);
     // 19 mm のトラックボールが掛かるキーは、付けている間だけ外す
     else if (u.hook) g.visible = on && !(moduleChoice[u.side].startsWith("ball19") && !hiddenParts.has("module:" + u.side));
     else g.visible = on && (!u.case || u.case === caseName);
@@ -1146,6 +1182,8 @@ function refreshVisible() {
     for (const side of "LR") document.getElementById(`part-${id}-${side}`).disabled = !hasPart(id, side);
   }
   showAllBtn.disabled = hiddenParts.size === 0;
+  for (const side of "LR") showLed(side);
+  findMovers();
   contact.invalidate();
   invalidate();
 }
@@ -1222,7 +1260,7 @@ function layout() {
   for (const g of groups) {
     const u = g.userData;
     g.position.x = u.baseX + (u.side === "L" ? -1 : 1) * (dx - (slide[u.group] || 0) / 1000 * k);
-    g.position.y = u.baseY + u.layer * stepMm / 1000 * k;
+    g.position.y = u.baseY + u.layer * stepMm / 1000 * k - (u.down || 0);
   }
   contact.invalidate();
   invalidate();
@@ -1276,9 +1314,398 @@ function setExplode(on) {
   reframe(() => { explodeGoal = on ? 1 : 0; }, true);
   explodeBtn.setAttribute("aria-pressed", on ? "true" : "false");
   document.getElementById("stepRow").hidden = !on;
+  if (on) for (const side of "LR") setPower(side, false); // 基板から離れるので、電源は切る
+  showPower();
   if (on && !hiddenParts.has("module:L") && !hiddenParts.has("module:R")) hideModules();
 }
 explodeBtn.addEventListener("click", () => setExplode(!explodeGoal));
+
+// ---- 電源スイッチと LED ----
+// 色・順番・時間は、FW（zmk-vfx-status-led）の標準の設定と同じ：電池残量 2 秒 → 0.5 秒消える → 接続状態 2 秒
+const KNOB = 0.002; // つまみが奥へ動く量（m）。奥が ON
+const LED_ON = 2000, LED_OFF = 500, LED_BOOT = 700;
+const LED_COLORS = { green: ["緑", "#00d94a"], yellow: ["黄", "#ffc400"], red: ["赤", "#ff2a1f"], blue: ["青", "#1f5cff"] };
+const BATTERY = { high: ["30%以上", "green"], medium: ["20〜29%", "yellow"], low: ["20%未満", "red"] };
+const HOST = { connected: ["接続済み", "blue"], open: ["待機中", "yellow"], lost: ["未接続", "red"] };
+const levels = { battery: "high", host: "connected" };
+// wait は、次の知らせまで待つ時刻。queue は、これから出す知らせ（battery・host）、now は出している知らせ
+const half = Object.fromEntries([..."LR"].map(side => [side, { on: false, knob: 0, queue: [], now: null, wait: 0, psw: null, rod: null, cover: null, mat: null, glow: null, light: null }]));
+{
+  const c = document.createElement("canvas"), n = c.width = c.height = 128, g = c.getContext("2d");
+  const fade = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  for (let i = 0; i <= 12; i++) fade.addColorStop(i / 12, `rgba(255,255,255,${((1 - i / 12) ** 2.4).toFixed(3)})`);
+  g.fillStyle = fade; g.fillRect(0, 0, n, n);
+  const map = new THREE.CanvasTexture(c);
+  for (const side of "LR") {
+    const h = half[side];
+    h.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.75 }));
+    h.glow.scale.setScalar(0.009); h.glow.visible = false;
+    h.light = new THREE.PointLight(0xffffff, 0, 0.03); // カバーやキーに映る光。数を変えると材質を作り直すので、消すときは強さを 0 にする
+    halos.add(h.glow, h.light);
+  }
+}
+const hasPower = () => !!PRODUCTS[product]?.power;
+function setupPower(own) {
+  for (const side of "LR") {
+    const h = half[side];
+    Object.assign(h, { on: false, knob: 0, queue: [], now: null, psw: null, rod: null, cover: null });
+    if (!hasPower()) continue;
+    h.psw = own.find(g => g.userData.psw && g.userData.side === side);
+    h.psw.position.z = h.psw.userData.baseZ;
+    h.cover = own.find(g => g.userData.group === "topcover" && g.userData.side === side);
+    h.cover.traverse(o => { if (o.isMesh && o.material.name.startsWith("web_led")) h.rod = o; });
+    if (!h.mat) { h.mat = h.rod.material.clone(); h.mat.name = "web_led_" + side; h.mat.userData.off = h.mat.color.clone(); }
+    h.rod.material = h.mat; // 左右で別々に光らせる
+  }
+  const t = panes.findIndex(p => p.id === "powerPane");
+  tabBox.children[t].hidden = !hasPower();
+  if (!hasPower() && tab === t) showTab(0);
+  showPower();
+}
+const colorOf = (side, kind) => kind === "battery" ? BATTERY[levels.battery][1] : side === "R" ? HOST[levels.host][1] : half.R.on ? "blue" : "red";
+// kind を出す。同じ知らせが待っていれば足さない
+function queueLed(side, kind, delay = 0) {
+  const h = half[side];
+  if (!h.on || h.queue.includes(kind)) return;
+  if (!h.now) h.wait = Math.max(h.wait, performance.now() + delay);
+  h.queue.push(kind);
+}
+function setPower(side, on) {
+  const h = half[side];
+  if (!h.psw || h.on === on) return;
+  h.on = on; h.queue = []; h.now = null; h.wait = 0;
+  if (on) { queueLed(side, "battery", LED_BOOT); queueLed(side, "host"); }
+  if (side === "R") queueLed("L", "host", on ? LED_BOOT : 0); // 右手との接続が変わると、左の LED が知らせる
+  showLed(side); showPower();
+}
+// 待っている知らせを、時間どおりに出す。光っている間は true
+function stepPower(now) {
+  let busy = false;
+  for (const side of "LR") {
+    const h = half[side];
+    if (!h.psw) continue;
+    const goal = h.on ? 1 : 0;
+    if (h.knob !== goal) {
+      h.knob = Math.min(1, Math.max(0, h.knob + Math.sign(goal - h.knob) * 0.09));
+      h.psw.position.z = h.psw.userData.baseZ - KNOB * ease(h.knob);
+      invalidate();
+    }
+    if (h.now && now >= h.wait) { h.now = null; h.wait = now + LED_OFF; showLed(side); }
+    else if (!h.now && h.queue.length && now >= h.wait) { h.now = h.queue.shift(); h.wait = now + LED_ON; showLed(side); }
+    busy ||= !!h.now || h.queue.length > 0;
+  }
+  return busy;
+}
+function showLed(side) {
+  const h = half[side], name = h.now && colorOf(side, h.now), hex = name && LED_COLORS[name][1];
+  const dot = document.getElementById("led-" + side), text = document.getElementById("ledText-" + side);
+  name ? dot.style.setProperty("--c", hex) : dot.style.removeProperty("--c");
+  text.textContent = name ? `${LED_COLORS[name][0]}：${h.now === "battery" ? "電池残量 " + BATTERY[levels.battery][0] : side === "R" ? HOST[levels.host][0] : half.R.on ? "右手と接続済み" : "右手と未接続"}` : h.on ? "消灯（電源 ON）" : "消灯（電源 OFF）";
+  const lit = !!name && !!h.cover?.visible;
+  h.glow.visible = lit;
+  h.light.intensity = lit ? 2.5e-5 : 0;
+  if (!h.mat) return;
+  h.mat.color.copy(h.mat.userData.off); h.mat.emissive.set(0x000000);
+  if (lit) {
+    h.mat.color.set(0x000000); h.mat.emissive.set(hex); h.glow.material.color.set(hex); h.light.color.set(hex);
+  }
+  matStale = true;
+  invalidate();
+}
+// にじみは、光ファイバーの上の端から、カメラの側に浮かせる（低い角度ほど大きく。下の端がカバーに埋もれて、まっすぐ切れないように）
+function placeHalos() {
+  for (const side of "LR") {
+    const h = half[side];
+    if (!h.glow.visible) continue;
+    const box = new THREE.Box3().setFromObject(h.rod), at = box.getCenter(new THREE.Vector3()).setY(box.max.y);
+    h.light.position.copy(at).y += 0.0015;
+    const to = camera.position.clone().sub(at).normalize();
+    h.glow.position.copy(at).addScaledVector(to, Math.min(0.012, 0.001 + 0.0045 * Math.sqrt(1 - to.y * to.y) / Math.max(0.05, to.y)));
+  }
+}
+const powerBtn = document.getElementById("power"), powerSides = document.querySelectorAll("[data-power]");
+function showPower() {
+  const on = [half.L.on, half.R.on], off = !!explodeGoal;
+  powerBtn.setAttribute("aria-checked", on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false");
+  powerBtn.disabled = off;
+  for (const b of powerSides) { b.setAttribute("aria-pressed", half[b.dataset.power].on ? "true" : "false"); b.disabled = off; }
+  for (const b of document.querySelectorAll("[data-near]")) b.disabled = off;
+  document.getElementById("power-help").textContent = off ? "分解図を閉じると使えます。" : "本体の側面のスイッチを押しても切り替わります。";
+  for (const [id, list] of [["battery", BATTERY], ["host", HOST]]) for (const b of document.getElementById(id).children) b.setAttribute("aria-pressed", b.dataset.level === levels[id] ? "true" : "false");
+}
+powerBtn.addEventListener("click", () => { const on = !(half.L.on && half.R.on); setPower("R", on); setPower("L", on); });
+for (const b of powerSides) b.addEventListener("click", () => setPower(b.dataset.power, !half[b.dataset.power].on));
+for (const [id, list] of [["battery", BATTERY], ["host", HOST]]) for (const [level, [name]] of Object.entries(list)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = `${id}-${level}`; b.dataset.level = level; b.textContent = name;
+  // 選んだら、電源の入っている側の LED で、すぐ見せる
+  b.addEventListener("click", () => {
+    levels[id] = level;
+    for (const side of id === "host" ? "R" : "LR") { const h = half[side]; h.queue = []; h.now = null; h.wait = 0; queueLed(side, id); showLed(side); }
+    showPower();
+  });
+  document.getElementById(id).append(b);
+}
+const knobAt = side => new THREE.Box3().setFromObject(half[side].psw).getCenter(new THREE.Vector3()).setX(half[side].psw.position.x + (side === "L" ? -0.0021 : 0.0021));
+// スイッチと LED の両方が見える向きへ寄る。スイッチは、左右の間を向いた面にある
+function nearSwitch(side) {
+  const s = side === "L" ? 1 : -1, aim = knobAt(side).add(new THREE.Vector3(-s * 0.004, 0.002, -0.011));
+  if (tween?.fromO) { off.copy(offTo); applyLens(); }
+  tween = { from: camera.position.clone(), to: aim.clone().addScaledVector(new THREE.Vector3(s, 0.8, 0.55).normalize(), 0.24), fromT: controls.target.clone(), toT: aim, t: 0 };
+}
+for (const b of document.querySelectorAll("[data-near]")) b.addEventListener("click", () => nearSwitch(b.dataset.near));
+// 画面のその位置に、電源スイッチがあるか（小さいので、まわり 14 px まで。ほかの部品に隠れていれば押せない）
+const ray = new THREE.Raycaster();
+function switchAt(e) {
+  if (!hasPower() || explodeGoal || exploded) return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  for (const side of "LR") {
+    if (!half[side].psw.visible) continue;
+    const at = knobAt(side), p = at.clone().project(camera);
+    const x = (p.x + 1) / 2 * r.width + r.left, y = (1 - p.y) / 2 * r.height + r.top;
+    const size = 0.0025 / at.distanceTo(camera.position) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * r.height / 2;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > Math.max(14, size)) continue;
+    const list = [], to = at.clone().sub(camera.position), far = to.length();
+    modelRoot.traverseVisible(o => { if (o.isMesh) list.push(o); });
+    ray.set(camera.position, to.normalize()); ray.far = far - 0.0025;
+    if (!ray.intersectObjects(list, false).length) return side;
+  }
+  return null;
+}
+let pressed = null;
+renderer.domElement.addEventListener("pointerdown", e => { pressed = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!pressed || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5) return; // 回したとき
+  const side = switchAt(e);
+  if (side) setPower(side, !half[side].on);
+});
+renderer.domElement.addEventListener("pointermove", e => { if (!e.buttons) renderer.domElement.style.cursor = switchAt(e) ? "pointer" : moverAt(e) ? "grab" : ""; });
+
+// ---- モジュールの動き ----
+// 動く部品は、書き出しで別のまとまりにしてある（GLB の move の印。原点は、回る・傾く中心）。
+// 1 クリックの角度とキーのストロークは、同梱・対応の部品の仕様のとおり：水平 EC05E1220203 は 1 周 12、垂直 EC12E2440301 は 24（押し込みなし）、Choc V2 は 3.2 mm。
+// 4way スティック（SKRHADE010）は 0.25 mm・押し込み 0.15 mm、水平のスイッチもごく小さいので、見て分かるように少し大きくしてある
+const DETENT = { wheel: Math.PI / 6, knob: Math.PI / 12 };
+const CLICK = 0.2; // 1 クリックにかける時間（秒）。山が細かい（水平は 18°、垂直は 10° おき）ので、これより速いと逆回りに見える
+const KEY_DOWN = 0.0032, STICK_DOWN = 0.0004, STICK_LEAN = 0.1;
+const WHEEL_TILT = 0.045, WHEEL_ARM = 0.0069; // 水平は、左のエンコーダーを支点に、右の端が下がる
+const ROLL = 7; // ボタンで転がす速さ（rad/秒）
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+const ARROWS = [["←", "左へ", [-1, 0]], ["↑", "奥へ", [0, -1]], ["↓", "手前へ", [0, 1]], ["→", "右へ", [1, 0]]];
+const PUSH = ["押す", "", { press: true }];
+const ACTIONS = {
+  wheel: [["↑", "奥へ回す", { turn: -1 }], ["↓", "手前へ回す", { turn: 1 }], PUSH],
+  knob: [["↺", "左へ回す", { turn: 1 }], ["↻", "右へ回す", { turn: -1 }]],
+  stick: [...ARROWS.map(([t, n, to]) => [t, n + "倒す", { lean: to }]), PUSH],
+  key: [PUSH],
+  ball: ARROWS.map(([t, n, to]) => [t, n + "転がす", { roll: to }]),
+};
+// hold は、いま押しているボタンや指の動き。すぐ離しても見えるように、last を until まで続ける
+const motion = Object.fromEntries([..."LR"].map(side => [side, { g: null, kind: "", shown: null }]));
+const markU = { L: { value: 0 }, R: { value: 0 } };
+// 無地のボールは回っても見分けられないので、転がっている間だけ点を出す（実物にはない目印。止まると消え、仕上げの絵には出ない）
+function ballMaterial(side) {
+  const m = mats.web_ball.clone(), g = (1 + Math.sqrt(5)) / 2, f = v => v.toFixed(5);
+  m.name = "web_ball_" + side;
+  const dots = [[0, 1, g], [1, g, 0], [g, 0, 1], [1, 1, 1], [0, g, 1 / g], [g, 1 / g, 0], [1 / g, 0, g]].map(d => `d = max(d, dot(q, vec3(${d.map(v => f(v / Math.hypot(...d))).join(", ")})));`);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.ballMark = markU[side];
+    sh.vertexShader = "varying vec3 vBall;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvBall = position;");
+    sh.fragmentShader = "varying vec3 vBall; uniform float ballMark;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+if (ballMark > 0.0) {
+  vec3 q = abs(normalize(vBall)); float d = 0.0;
+  ${dots.join("\n  ")}
+  float e = fwidth(d) + 1e-5;
+  diffuseColor.rgb *= 1.0 - 0.25 * ballMark * smoothstep(0.9945 - e, 0.9945 + e, d);
+}`);
+  };
+  return m;
+}
+// いま付いているモジュールの、動く部品を選び直す。替わったら、前の部品は元の姿勢に戻す
+function findMovers() {
+  let changed = false;
+  for (const side of "LR") {
+    const a = motion[side], g = moduleGroups.find(o => o.userData.move && o.userData.side === side && o.visible) || null;
+    if (a.g === g && a.shown !== null && (g || a.shown === (moduleChoice[side] ? "非表示" : "なし"))) continue;
+    if (a.g) { a.g.quaternion.identity(); a.g.position.y += a.g.userData.down || 0; a.g.userData.down = 0; }
+    Object.assign(a, { g, kind: g?.userData.move || "", angle: 0, goal: 0, press: 0, lean: new THREE.Vector2(), spin: new THREE.Vector3(), hold: null, last: null, until: 0, next: 0 });
+    markU[side].value = 0;
+    const shown = a.kind || (moduleChoice[side] ? "非表示" : "なし");
+    if (a.shown !== shown) { a.shown = shown; buildActions(side); changed = true; }
+  }
+  if (!changed) return;
+  const kinds = [motion.L.kind, motion.R.kind];
+  document.getElementById("acts-help").textContent = kinds.some(Boolean) ? "3D のモジュールを直接なぞったり押したりしても動きます。" + (kinds.includes("ball") ? "ボールの点は動きの目印で、実物にはありません。" : "") : "モジュールを付けて、表示していると動かせます。";
+}
+function setHold(side, hold) {
+  const a = motion[side], now = performance.now();
+  if (hold) { a.last = hold; a.until = now + 130; if (hold.turn) { a.goal += hold.turn * DETENT[a.kind]; a.next = now + 300; } }
+  a.hold = hold;
+}
+function buildActions(side) {
+  const box = document.getElementById("acts-" + side), word = side === "L" ? "左" : "右", kind = motion[side].kind;
+  const label = document.createElement("span");
+  label.textContent = word;
+  box.replaceChildren(label);
+  document.querySelector(`[data-look="${side}"]`).disabled = !kind;
+  if (!kind) { const none = document.createElement("em"); none.textContent = motion[side].shown; box.append(none); return; }
+  for (const [text, name, hold] of ACTIONS[kind]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.title = name || text;
+    b.setAttribute("aria-label", `${word}を${name || text}`);
+    const start = () => { b.classList.add("on"); setHold(side, hold); }, stop = () => { b.classList.remove("on"); if (motion[side].hold === hold) setHold(side, null); };
+    // 押している間だけ動かす。キーボードと読み上げソフトでも使えるようにする
+    b.addEventListener("pointerdown", e => { if (e.button) return; b.setPointerCapture(e.pointerId); start(); });
+    for (const k of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) b.addEventListener(k, stop);
+    const key = e => e.key === "Enter" || e.key === " ";
+    b.addEventListener("keydown", e => { if (key(e)) { e.preventDefault(); if (!e.repeat) start(); } });
+    b.addEventListener("keyup", e => { if (key(e)) { e.preventDefault(); stop(); } });
+    b.addEventListener("click", e => { if (!e.detail) { start(); stop(); } });
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    box.append(b);
+  }
+}
+const turnBy = new THREE.Quaternion(), rollTo = new THREE.Vector3();
+function rollBall(a, w, k = 1) { // w：回す軸 × 角度（rad）
+  const n = w.length() * k;
+  if (n) a.g.quaternion.premultiply(turnBy.setFromAxisAngle(rollTo.copy(w).normalize(), n)).normalize();
+}
+let motionAt = 0;
+function stepMotion(now) {
+  const dt = Math.min(0.05, (now - motionAt) / 1000);
+  motionAt = now;
+  for (const side of "LR") {
+    const a = motion[side], g = a.g;
+    if (!g) continue;
+    const hold = a.hold || (now < a.until ? a.last : null), grabbed = grab?.side === side;
+    // 「視差効果を減らす」の設定でも、途中は省かない（小さく、自分で動かしたときだけの動き。省くと、ホイールが逆回りに見える）。惰性だけ止める
+    const near = (v, to, t) => { const n = v + (to - v) * (1 - Math.exp(-dt / t)); return Math.abs(n - to) < 1e-4 ? to : n; };
+    if (a.kind === "ball") {
+      const mark = markU[side], roll = hold?.roll;
+      if (roll) a.spin.lerp(new THREE.Vector3(roll[1], 0, -roll[0]).multiplyScalar(ROLL), 1 - Math.exp(-dt / 0.06));
+      else if (!grabbed) a.spin.multiplyScalar(reduce ? 0 : Math.exp(-dt / 0.28));
+      if (a.spin.length() < 0.05) a.spin.set(0, 0, 0);
+      if (!grabbed) rollBall(a, a.spin, dt);
+      const to = roll || grabbed || a.spin.lengthSq() ? 1 : 0, was = mark.value;
+      mark.value = Math.abs(near(was, to, to ? 0.05 : 0.35) - to) < 0.01 ? to : near(was, to, to ? 0.05 : 0.35);
+      if (to || was !== mark.value) invalidate();
+      continue;
+    }
+    // 押し続けている間は、着く直前に次のクリックを足して、途切れずに回す
+    if (a.hold?.turn && now > a.next && Math.abs(a.goal - a.angle) <= DETENT[a.kind] / CLICK * dt) a.goal += a.hold.turn * DETENT[a.kind];
+    const lean = hold?.lean || [0, 0], was = [a.angle, a.press, a.lean.x, a.lean.y];
+    // 一定の速さで回す。なぞって先へ進んだときだけ、遅れないように速める
+    const rest = a.goal - a.angle, step = DETENT[a.kind] / CLICK * dt * (grab?.side === side ? Math.max(1, Math.abs(rest) / DETENT[a.kind]) : 1);
+    a.angle = !(Math.abs(rest) > step) ? a.goal : a.angle + Math.sign(rest) * step;
+    a.press = near(a.press, hold?.press ? 1 : 0, 0.03);
+    a.lean.set(near(a.lean.x, lean[0], 0.035), near(a.lean.y, lean[1], 0.035));
+    if (was[0] === a.angle && was[1] === a.press && was[2] === a.lean.x && was[3] === a.lean.y) continue;
+    let down = a.press * { key: KEY_DOWN, stick: STICK_DOWN, wheel: WHEEL_ARM * Math.sin(WHEEL_TILT), knob: 0 }[a.kind];
+    if (a.kind === "knob") g.quaternion.setFromAxisAngle(Y, a.angle);
+    if (a.kind === "wheel") g.quaternion.setFromAxisAngle(Z, -WHEEL_TILT * a.press).multiply(turnBy.setFromAxisAngle(X, a.angle));
+    if (a.kind === "stick") g.quaternion.setFromAxisAngle(Z, -STICK_LEAN * a.lean.x).multiply(turnBy.setFromAxisAngle(X, STICK_LEAN * a.lean.y));
+    g.position.y += (g.userData.down || 0) - down;
+    g.userData.down = down;
+    invalidate();
+  }
+}
+// 動く部品の大きさ（画面の px）と、画面のその位置にあるか。ほかの部品に隠れていれば触れない
+const sphere = new THREE.Sphere(), pointer = new THREE.Vector2();
+const pxPerM = at => renderer.domElement.clientHeight / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / at.distanceTo(camera.position);
+function moverAt(e) {
+  if (exploded !== explodeGoal) return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+  ray.far = Infinity;
+  ray.setFromCamera(pointer, camera);
+  for (const side of "LR") {
+    const g = motion[side].g;
+    if (!g) continue;
+    new THREE.Box3().setFromObject(g).getBoundingSphere(sphere);
+    if (!ray.ray.intersectsSphere(sphere)) continue;
+    // 指では、小さく見えているときは製品を回す方を優先する
+    if (e.pointerType === "touch" && sphere.radius * pxPerM(sphere.center) < 18) continue;
+    const hit = ray.intersectObject(g, true)[0];
+    if (!hit) continue;
+    const list = [];
+    modelRoot.traverseVisible(o => { if (o.isMesh && o.material !== glassMat) list.push(o); });
+    ray.far = hit.distance - 0.0002;
+    if (!ray.intersectObjects(list, false).length) return { side, at: hit.point };
+  }
+  return null;
+}
+// 直接さわる：なぞると回る・傾く・転がる。動かさずに離すと押し込み（キーは触れている間ずっと）
+let grab = null;
+function endGrab(tap) {
+  const { side, moved } = grab, a = motion[side];
+  grab = null;
+  controls.enabled = true;
+  renderer.domElement.style.cursor = "";
+  if (tap && !moved && ACTIONS[a.kind]?.includes(PUSH) && a.kind !== "key") setHold(side, PUSH[2]);
+  setHold(side, null);
+}
+stage.addEventListener("pointerdown", e => {
+  if (e.target !== renderer.domElement || !e.isTrusted) return;
+  if (grab) { // 2 本目の指：寄る操作に切り替える。1 本目も、製品を回す側に渡し直す
+    const first = grab.last;
+    endGrab(false);
+    renderer.domElement.dispatchEvent(new PointerEvent("pointerdown", { pointerId: first.pointerId, pointerType: first.pointerType, clientX: first.clientX, clientY: first.clientY, button: 0, buttons: 1, bubbles: true }));
+    return;
+  }
+  if (!e.isPrimary || e.button || e.ctrlKey || e.metaKey || e.shiftKey || switchAt(e)) return;
+  const hit = moverAt(e);
+  if (!hit) return;
+  const a = motion[hit.side], c = a.g.getWorldPosition(new THREE.Vector3());
+  grab = { side: hit.side, id: e.pointerId, x: e.clientX, y: e.clientY, last: e, moved: false, from: a.goal, t: e.timeStamp };
+  controls.enabled = false; // 触っている間は、製品を回さない
+  renderer.domElement.setPointerCapture(e.pointerId);
+  renderer.domElement.style.cursor = "grabbing";
+  tween = null;
+  const px = pxPerM(c);
+  if (a.kind === "ball") { a.spin.set(0, 0, 0); grab.r = a.g.geometry.boundingBox.max.x * px; }
+  if (DETENT[a.kind]) {
+    // 触った所が指についてくる向き（画面の上）と、1 px あたりの角度。中心に近すぎる所は、手前の面を触ったとみなす
+    const axis = a.kind === "knob" ? Y : X, flat = v => v.addScaledVector(axis, -v.dot(axis)), n = flat(hit.at.clone().sub(c));
+    if (n.length() < 0.004) n.copy(flat(camera.position.clone().sub(c))).setLength(0.008);
+    const t = axis.clone().cross(n).normalize().transformDirection(camera.matrixWorldInverse);
+    grab.dir = new THREE.Vector2(t.x, -t.y).normalize();
+    grab.r = n.length() * px;
+  }
+  if (a.kind === "key") setHold(hit.side, PUSH[2]);
+}, { capture: true });
+stage.addEventListener("pointermove", e => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const a = motion[grab.side], dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+  const mx = e.clientX - grab.last.clientX, my = e.clientY - grab.last.clientY, dt = Math.max(0.004, (e.timeStamp - grab.last.timeStamp) / 1000);
+  grab.last = e;
+  if (!grab.moved && Math.hypot(dx, dy) < 5) return;
+  grab.moved = true;
+  if (!a.g) return;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  if (a.kind === "ball") {
+    const w = right.multiplyScalar(my).addScaledVector(up, mx).divideScalar(grab.r);
+    rollBall(a, w);
+    a.spin.lerp(w.divideScalar(dt).clampLength(0, 25), 0.5);
+  } else if (a.kind === "stick") {
+    // 画面の向きを、置いた面の向きに直し、いちばん近い 4 方向へ倒す
+    const ahead = Y.clone().cross(right).multiplyScalar(up.y < 0 ? -1 : 1), v = right.multiplyScalar(dx).addScaledVector(ahead, -dy);
+    const to = Math.hypot(dx, dy) < 10 ? null : Math.abs(v.x) > Math.abs(v.z) ? [Math.sign(v.x), 0] : [0, Math.sign(v.z)];
+    a.hold = to && { lean: to };
+  } else if (grab.dir) a.goal = grab.from + Math.round((dx * grab.dir.x + dy * grab.dir.y) / grab.r / DETENT[a.kind]) * DETENT[a.kind];
+}, { capture: true });
+stage.addEventListener("pointerup", e => {
+  if (e.pointerId !== grab?.id) return;
+  if (e.timeStamp - grab.last.timeStamp > 60) motion[grab.side].spin?.set(0, 0, 0); // 止めてから離したら、転がさない
+  endGrab(true);
+}, { capture: true });
+stage.addEventListener("pointercancel", e => { if (e.pointerId === grab?.id) endGrab(false); }, { capture: true });
+// モジュールが大きく見える向きへ寄る
+function lookModule(side) {
+  const aim = motion[side].g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.003, 0));
+  if (tween?.fromO) { off.copy(offTo); applyLens(); }
+  tween = { from: camera.position.clone(), to: aim.clone().addScaledVector(new THREE.Vector3(0.3, 0.85, 1).normalize(), 0.2), fromT: controls.target.clone(), toT: aim, t: 0 };
+}
+for (const b of document.querySelectorAll("[data-look]")) b.addEventListener("click", () => lookModule(b.dataset.look));
 
 // ---- この角度を使う（Blender の座標・mm に直す） ----
 const toBlender = v => [v.x * 1000, -v.z * 1000, v.y * 1000].map(n => n.toFixed(1)).join(",");
@@ -1319,7 +1746,9 @@ panes.forEach((p, i) => {
   b.addEventListener("keydown", e => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!d) return;
-    showTab((i + d + panes.length) % panes.length);
+    let k = i;
+    do k = (k + d + panes.length) % panes.length; while (tabBox.children[k].hidden);
+    showTab(k);
     tabBox.children[tab].focus();
   });
   tabBox.append(b);
@@ -1416,6 +1845,9 @@ renderer.setAnimationLoop(() => {
     if (exploded === explodeGoal) applyStage(); // 仕上げの光を、分解図用と切り替える
     if (exploded === 0 && moduleAutoHidden) { hiddenParts.delete("module:L"); hiddenParts.delete("module:R"); moduleAutoHidden = false; refreshVisible(); }
   }
+  // LED が順に光っている間は、仕上げを待つ
+  if (stepPower(performance.now())) idleSince = performance.now();
+  stepMotion(performance.now());
   controls.update(); // 動いたら change で dirty になる
   // 動いている間は、速い描き方で描く
   if (dirty) {
@@ -1432,6 +1864,7 @@ renderer.setAnimationLoop(() => {
     idleSince = performance.now();
     watchSpeed(idleSince);
     syncQuick();
+    placeHalos();
     contact.update();
     composer.render();
     hideFinish();
@@ -1907,6 +2340,7 @@ function syncScene() {
   for (const [o, c] of pairs) {
     if (o.visible !== c.visible) { c.visible = o.visible; vis = true; }
     if (!c.position.equals(o.position)) { c.position.copy(o.position); moved = true; }
+    if (o.userData.move && !c.quaternion.equals(o.quaternion)) { c.quaternion.copy(o.quaternion); moved = true; }
   }
   return { vis, moved };
 }
